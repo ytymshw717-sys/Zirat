@@ -7459,5 +7459,34 @@ bindAim2(spBtn,'spin');
 })();
 </script>
 
+<style id="zFeel">
+@keyframes zOvIn{from{opacity:0;transform:scale(1.025) translateY(8px)}to{opacity:1;transform:none}}
+#ov.zIn{animation:zOvIn .28s cubic-bezier(.2,.8,.3,1)}
+.zTap{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;z-index:99999;
+background:radial-gradient(circle,#fff 0,rgba(255,224,102,.9) 40%,rgba(255,224,102,0) 70%);animation:zTap .45s ease-out forwards}
+@keyframes zTap{to{transform:scale(5);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ov.zIn{animation:none}.zTap{display:none}}
+</style>
+<script id="zFeelJs">
+(function(){
+var ov=document.getElementById("ov");if(!ov)return;
+var rm=false;try{rm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+var last="";
+new MutationObserver(function(){
+ if(rm||ov.classList.contains("hide"))return;
+ var k=ov.children.length+":"+(ov.firstElementChild?ov.firstElementChild.className:"");
+ if(k===last)return;last=k;
+ ov.classList.remove("zIn");void ov.offsetWidth;ov.classList.add("zIn");
+}).observe(ov,{childList:true});
+document.addEventListener("pointerdown",function(e){
+ var b=e.target&&e.target.closest&&e.target.closest("#ov button,#ov .isT,#ov [data-a],#ov .lsM,#ov .vsX");
+ if(!b||!ov.contains(b))return;
+ if(navigator.vibrate){try{navigator.vibrate(6);}catch(x){}}
+ if(rm)return;
+ var d=document.createElement("div");d.className="zTap";d.style.left=e.clientX+"px";d.style.top=e.clientY+"px";
+ document.body.appendChild(d);setTimeout(function(){d.remove();},480);
+},true);
+})();
+</script>
 </body>
 </html>
