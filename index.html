@@ -7466,6 +7466,9 @@ bindAim2(spBtn,'spin');
 background:radial-gradient(circle,#fff 0,rgba(255,224,102,.9) 40%,rgba(255,224,102,0) 70%);animation:zTap .45s ease-out forwards}
 @keyframes zTap{to{transform:scale(5);opacity:0}}
 @media (prefers-reduced-motion:reduce){#ov.zIn{animation:none}.zTap{display:none}}
+@keyframes zEndPop{0%{opacity:0;transform:translateY(14px) scale(.9)}60%{opacity:1;transform:translateY(-2px) scale(1.04)}100%{opacity:1;transform:none}}
+#ov .vsP.zEnd,#ov .lsP.zEnd{animation:zEndPop .5s .25s cubic-bezier(.2,.9,.3,1.2) backwards}
+@media (prefers-reduced-motion:reduce){#ov .vsP.zEnd,#ov .lsP.zEnd{animation:none}}
 </style>
 <script id="zFeelJs">
 (function(){
@@ -7486,6 +7489,21 @@ document.addEventListener("pointerdown",function(e){
  var d=document.createElement("div");d.className="zTap";d.style.left=e.clientX+"px";d.style.top=e.clientY+"px";
  document.body.appendChild(d);setTimeout(function(){d.remove();},480);
 },true);
+/* end-screen count-up + win haptics */
+function zCount(el){
+ var m=el.textContent.match(/\d+/);if(!m)return;var n=+m[0];if(n<2)return;
+ var pre=el.textContent.slice(0,m.index),post=el.textContent.slice(m.index+m[0].length),t0=null,D=Math.min(1100,400+n*3);
+ function f(t){if(t0==null)t0=t;var k=Math.min(1,(t-t0)/D);k=1-Math.pow(1-k,3);
+  el.textContent=pre+Math.round(n*k)+post;if(k<1)requestAnimationFrame(f);}
+ el.textContent=pre+"0"+post;setTimeout(function(){requestAnimationFrame(f);},300);
+}
+new MutationObserver(function(){
+ var p=ov.querySelector(".vsP,.lsP");if(!p||p.classList.contains("zEnd"))return;
+ p.classList.add("zEnd");
+ if(ov.querySelector(".vsP")&&navigator.vibrate){try{navigator.vibrate([20,50,20,50,70]);}catch(x){}}
+ if(rm)return;
+ p.querySelectorAll("b,small").forEach(function(e){if(/\d/.test(e.textContent)&&!/שיא|מקום/.test(e.textContent))zCount(e);});
+}).observe(ov,{childList:true});
 })();
 </script>
 </body>
