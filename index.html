@@ -7469,6 +7469,11 @@ background:radial-gradient(circle,#fff 0,rgba(255,224,102,.9) 40%,rgba(255,224,1
 @keyframes zEndPop{0%{opacity:0;transform:translateY(14px) scale(.9)}60%{opacity:1;transform:translateY(-2px) scale(1.04)}100%{opacity:1;transform:none}}
 #ov .vsP.zEnd,#ov .lsP.zEnd{animation:zEndPop .5s .25s cubic-bezier(.2,.9,.3,1.2) backwards}
 @media (prefers-reduced-motion:reduce){#ov .vsP.zEnd,#ov .lsP.zEnd{animation:none}}
+@keyframes zKen{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.05)}}
+#ov .spl.zSpl .splA{animation:zKen 3.2s ease-out forwards}
+.zFly{position:absolute;bottom:-12px;width:6px;height:6px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff,rgba(255,214,90,.85) 45%,rgba(255,214,90,0) 70%);opacity:0;animation:zFly var(--d) var(--w) linear infinite}
+@keyframes zFly{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translate(var(--x),-105vh) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ov .spl.zSpl .splA{animation:none}.zFly{display:none}}
 </style>
 <script id="zFeelJs">
 (function(){
@@ -7503,6 +7508,14 @@ new MutationObserver(function(){
  if(ov.querySelector(".vsP")&&navigator.vibrate){try{navigator.vibrate([20,50,20,50,70]);}catch(x){}}
  if(rm)return;
  p.querySelectorAll("b,small").forEach(function(e){if(/\d/.test(e.textContent)&&!/שיא|מקום/.test(e.textContent))zCount(e);});
+}).observe(ov,{childList:true});
+/* splash: slow camera drift + fireflies */
+new MutationObserver(function(){
+ var sp=ov.querySelector(".spl");if(!sp||sp.classList.contains("zSpl")||rm)return;
+ sp.classList.add("zSpl");
+ for(var i=0;i<14;i++){var f=document.createElement("span");f.className="zFly";
+  f.style.cssText="left:"+(Math.random()*100)+"%;--d:"+(6+Math.random()*6).toFixed(1)+"s;--w:-"+(Math.random()*8).toFixed(1)+"s;--x:"+Math.round(Math.random()*80-40)+"px";
+  sp.appendChild(f);}
 }).observe(ov,{childList:true});
 })();
 </script>
