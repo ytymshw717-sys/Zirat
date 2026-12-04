@@ -1,2 +1,2 @@
 # ערכת פיתוח – זירת גיבורים
-הגרסה האחרונה: zirat_dev_kit_v72.zip. הסיכום להמשך: SUMMARY.md
+הערכה הישנה: zirat_dev_kit_v72.zip (בסיס בלבד; ראו אזהרה ב-SUMMARY.md, ה-index.html ב-main הוא המקור). הסיכום להמשך: SUMMARY.md
