@@ -547,6 +547,21 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 #gad{position:relative}#gad .cnt{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#1a1238;color:#fff;font:900 12px/20px ZiratF,system-ui,sans-serif;box-shadow:0 0 0 2px #fff;text-align:center}
 #afb{display:inline-flex;align-items:center;gap:4px}#afb .afI,#pz .pzI{display:inline-flex;width:20px;height:20px}#afb .afI .ico,#pz .pzI .ico{width:100%;height:100%;filter:none}
 #afb .afI .ico circle,#afb .afI .ico g{stroke:#fff}
+
+/* v78 battle action buttons: glossy highlight, outer ring, clear press / cooldown / ready states */
+#atk,#spb,#sup,#gad{-webkit-tap-highlight-color:transparent;transition:filter .08s,transform .08s}
+#atk{box-shadow:0 0 0 4px #2a0a10,0 0 0 7px rgba(255,255,255,.28),0 0 22px rgba(255,50,50,.8),0 6px 0 #4a0710,inset 0 -8px 12px rgba(0,0,0,.28),inset 0 5px 8px rgba(255,255,255,.4)}
+#atk:after{content:"";position:absolute;left:14%;top:8%;width:46%;height:24%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));transform:rotate(-18deg);pointer-events:none}
+#atk.on{transform:scale(.93) translateY(3px);filter:brightness(1.15);box-shadow:0 0 0 4px #2a0a10,0 0 0 7px rgba(255,255,255,.4),0 0 30px rgba(255,90,90,.95),0 2px 0 #4a0710,inset 0 -8px 12px rgba(0,0,0,.28),inset 0 5px 8px rgba(255,255,255,.4)}
+#spb{box-shadow:0 0 0 3px #2a0850,0 0 0 5px rgba(255,255,255,.25),0 0 16px rgba(190,100,255,.8),0 5px 0 #2a0850,inset 0 4px 6px rgba(255,255,255,.4)}
+#spb:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid rgba(225,170,255,.9);pointer-events:none;animation:v78rdy 1.4s ease-in-out infinite}
+#spb.cool:after{display:none}
+#spb.cool{filter:saturate(.5) brightness(.85);box-shadow:0 0 0 3px #1d2547,0 4px 0 #0a1030}
+#spb.on{transform:scale(.92) translateY(3px)}
+#sup.rdy:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid rgba(255,214,60,.95);pointer-events:none;animation:v78rdy 1.1s ease-in-out infinite}
+
+@keyframes v78rdy{0%,100%{transform:scale(.96);opacity:.9}50%{transform:scale(1.1);opacity:.25}}
+@media (prefers-reduced-motion:reduce){#spb:after,#sup.rdy:after{animation:none}}
 </style>
 </head>
 <body>
