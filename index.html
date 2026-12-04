@@ -7519,5 +7519,20 @@ new MutationObserver(function(){
 }).observe(ov,{childList:true});
 })();
 </script>
+<style id="zUX">
+/* UX pass: keyboard focus, bigger touch targets, no accidental selection/zoom, smoother press feedback */
+#ov,#ctl,#top{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ov button,#ov [data-a]{touch-action:manipulation}
+#ov button:focus-visible,#ov [data-a]:focus-visible,#top button:focus-visible{outline:3px solid #ffe066;outline-offset:2px;border-radius:12px;box-shadow:0 0 0 5px rgba(255,224,102,.28)}
+#ov button:focus:not(:focus-visible){outline:none}
+#ov .mPlus,#ov .chip{position:relative}
+#ov .mPlus::after,#ov .chip.mGear::after{content:"";position:absolute;inset:-8px}
+#ov .mPill{touch-action:manipulation}
+@media (hover:hover){#ov button:not(:disabled):hover{filter:brightness(1.12)}}
+#ov button{transition:transform .12s ease,filter .15s ease}
+#ov button:not(:disabled):active{transform:scale(.96);filter:brightness(.94)}
+#ov button:disabled{cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){#ov button{transition:none}#ov button:not(:disabled):active{transform:none}}
+</style>
 </body>
 </html>
