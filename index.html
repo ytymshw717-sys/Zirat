@@ -7231,14 +7231,17 @@ function draw3(){
 function tName(q,t,c){ctx.font='bold 10px ZiratF,system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(t,q[0],q[1]-11);ctx.fillStyle=c;ctx.fillText(t,q[0],q[1]-11);}
 /* v77 hero tag like the reference: name, level badge, rounded HP pill with the number, ammo bars under the feet */
 function rrp(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
-function hTag(q,nm,hp,mh,lv,col,me){var x=q[0],y=q[1]-10,w=me?56:48,h=me?12:10,f=Math.max(0,Math.min(1,hp/(mh||1))),x0=x-w/2+(lv?7:0);
+function hTag(q,nm,hp,mh,lv,col,me,o){var x=q[0],y=q[1]-10,w=me?66:54,h=me?15:12,f=Math.max(0,Math.min(1,hp/(mh||1))),x0=x-w/2+(lv?9:0);
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
- if(nm){ctx.font='800 11px '+UIF;ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(10,8,30,.85)';ctx.strokeText(nm,x,y-h-4);ctx.fillStyle='#ffffff';ctx.fillText(nm,x,y-h-4);}
+ if(nm){ctx.font='800 '+(me?13:11.5)+'px '+UIF;ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(10,8,30,.85)';ctx.strokeText(nm,x,y-h-4);ctx.fillStyle='#ffffff';ctx.fillText(nm,x,y-h-4);}
  rrp(x0-1.5,y-h/2-1.5,w+3,h+3,(h+3)/2);ctx.fillStyle='#0f0d26';ctx.fill();
  rrp(x0,y-h/2,w,h,h/2);ctx.fillStyle='#2a2748';ctx.fill();
- if(f>0){ctx.save();rrp(x0,y-h/2,w,h,h/2);ctx.clip();var gr=ctx.createLinearGradient(0,y-h/2,0,y+h/2);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);ctx.fillStyle=gr;ctx.fillRect(x0,y-h/2,w*f,h);ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x0,y-h/2,w*f,h*.35);ctx.restore();}
- ctx.font='800 '+(me?9.5:8.5)+'px '+UIF;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.55)';var tx=''+Math.max(0,Math.ceil(hp)).toLocaleString('en-US');ctx.strokeText(tx,x0+w/2,y+.5);ctx.fillStyle='#ffffff';ctx.fillText(tx,x0+w/2,y+.5);
- if(lv){var bx=x0-4,R=8.5;ctx.beginPath();for(var i=0;i<6;i++){var a=i/6*6.283+Math.PI/6;ctx.lineTo(bx+Math.cos(a)*R,y+Math.sin(a)*R);}ctx.closePath();ctx.fillStyle='#7c3aed';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#0f0d26';ctx.stroke();ctx.font='900 9px '+UIF;ctx.fillStyle='#fff';ctx.fillText(''+lv,bx,y+.5);}
+ if(o){if(o._hg==null||o._hg<f)o._hg=f;else o._hg+=(f-o._hg)*.07;}var low=f>0&&f<.3,cc=col;if(low&&me)cc=['#fb923c','#dc2626'];
+ if(o&&o._hg>f+.004){ctx.save();rrp(x0,y-h/2,w,h,h/2);ctx.clip();ctx.fillStyle='#fff3c4';ctx.fillRect(x0,y-h/2,w*o._hg,h);ctx.restore();}
+ if(f>0){ctx.save();rrp(x0,y-h/2,w,h,h/2);ctx.clip();var gr=ctx.createLinearGradient(0,y-h/2,0,y+h/2);gr.addColorStop(0,cc[0]);gr.addColorStop(1,cc[1]);ctx.fillStyle=gr;ctx.fillRect(x0,y-h/2,w*f,h);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(x0,y-h/2,w*f,h*.36);ctx.restore();}
+ if(low&&me){ctx.save();rrp(x0,y-h/2,w,h,h/2);ctx.lineWidth=2;ctx.strokeStyle='rgba(255,70,70,'+(.45+.45*Math.sin(Date.now()/160))+')';ctx.stroke();ctx.restore();}
+ ctx.font='800 '+(me?11:9.5)+'px '+UIF;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.55)';var tx=''+Math.max(0,Math.ceil(hp)).toLocaleString('en-US');ctx.strokeText(tx,x0+w/2,y+.5);ctx.fillStyle='#ffffff';ctx.fillText(tx,x0+w/2,y+.5);
+ if(lv){var bx=x0-4,R=me?11:9.5;ctx.beginPath();for(var i=0;i<6;i++){var a=i/6*6.283+Math.PI/6;ctx.lineTo(bx+Math.cos(a)*R,y+Math.sin(a)*R);}ctx.closePath();ctx.fillStyle='#7c3aed';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#0f0d26';ctx.stroke();ctx.font='900 '+(me?12:10)+'px '+UIF;ctx.fillStyle='#fff';ctx.fillText(''+lv,bx,y+.5);}
  ctx.restore();}
 function amBar(q,p){var n=3,sw=15,g=3,W2=n*sw+(n-1)*g,x=q[0]-W2/2,y=q[1]+9,am=p.am==null?3:p.am,fl=p.amE>0;
  ctx.save();for(var i=0;i<n;i++){var xi=x+i*(sw+g),f=Math.max(0,Math.min(1,am-i));rrp(xi-1,y-1,sw+2,7,3);ctx.fillStyle='#0f0d26';ctx.fill();rrp(xi,y,sw,5,2.5);ctx.fillStyle=fl?'#7f1d1d':'#3b3657';ctx.fill();
@@ -7249,9 +7252,9 @@ var TGC={me:['#4ade80','#16a34a'],al:['#60a5fa','#2563eb'],en:['#f87171','#dc262
 function overlay3(){
  var P=window.G3.r3proj,q;
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
- ps.forEach(function(p,pi){if(p.hp>0){q=P(p.x,p.y,1.72*p.r/14);var me=pi===0&&!p.net;if(q[2])hTag(q,(NG.on&&ngLabel(p))||(me?(sv.nm||p.ch.nk):p.ch.nk),p.hp,p.mhp,(sv.lv&&sel[pi]!=null?(sv.lv[sel[pi]]||0)+1:0),me?TGC.me:TGC.al,me);if(me&&!NG.cli){var qf=P(p.x,p.y,0);if(qf[2])amBar(qf,p);}}});
- enemies.forEach(function(e){if(e.hid)return;if(e.ch){q=P(e.x,e.y,1.72);if(q[2])hTag(q,e.nm||e.ch.nk,Math.max(0,e.hp)*10,(e.maxhp||1)*10,0,TGC.en,false);return;}q=P(e.x,e.y,e.r*(1/40)*2.6+.15);if(q[2])bar(q[0]-e.r,q[1]-6,e.r*2,4,e.hp/e.maxhp);});
- tbots.forEach(function(b){if(b.hp<=0)return;q=P(b.x,b.y,1.72);if(q[2])hTag(q,b.nm||b.ch.nk,b.hp,(b.mhp||b.maxhp||1),0,TGC.al,false);});
+ ps.forEach(function(p,pi){if(p.hp>0){q=P(p.x,p.y,1.72*p.r/14);var me=pi===0&&!p.net;if(q[2])hTag(q,(NG.on&&ngLabel(p))||(me?(sv.nm||p.ch.nk):p.ch.nk),p.hp,p.mhp,(sv.lv&&sel[pi]!=null?(sv.lv[sel[pi]]||0)+1:0),me?TGC.me:TGC.al,me,p);if(me&&!NG.cli){var qf=P(p.x,p.y,0);if(qf[2])amBar(qf,p);}}});
+ enemies.forEach(function(e){if(e.hid)return;if(e.ch){q=P(e.x,e.y,1.72);if(q[2])hTag(q,e.nm||e.ch.nk,Math.max(0,e.hp)*10,(e.maxhp||1)*10,0,TGC.en,false,e);return;}q=P(e.x,e.y,e.r*(1/40)*2.6+.15);if(q[2])bar(q[0]-e.r,q[1]-6,e.r*2,4,e.hp/e.maxhp);});
+ tbots.forEach(function(b){if(b.hp<=0)return;q=P(b.x,b.y,1.72);if(q[2])hTag(q,b.nm||b.ch.nk,b.hp,(b.mhp||b.maxhp||1),0,TGC.al,false,b);});
  obs.forEach(function(o){if(!o.br||o.hp>=o.mh)return;q=P(o.x,o.y,1.1);if(q[2])bar(q[0]-14,q[1]-4,28,4,o.hp/o.mh);});
  ps.forEach(function(p){if(p.hp>0&&p.inBush){q=P(p.x,p.y,1.72*p.r/14);if(q[2]){ctx.font='14px ZiratF,system-ui';ctx.textAlign='center';ctx.globalAlpha=p.rev>0?.45:1;ctx.fillText('🌿',q[0]+22,q[1]-2);ctx.globalAlpha=1;}}});
  structs.forEach(function(s){if(s.hp<=0)return;var k=s.kind==='keep';q=P(s.x,s.y,(k?2.1:1.6)*1.35);if(!q[2])return;bar(q[0]-s.r,q[1]-8,s.r*2,5,s.hp/s.maxhp);if(s.lock){ctx.font='16px ZiratF,system-ui';ctx.textAlign='center';ctx.fillText('🔒',q[0],q[1]-14);}});
