@@ -4987,6 +4987,22 @@ function afTgt(pl){var ch=pl.ch,k=ch.kind,i,e,d,L=[],c=pl._af;
   else{if(a.n>b.n||(a.n===b.n&&a.d<b.d))best=a;}});
  pl._af=best.e;pl._afT=performance.now();return best.e;}
 window.__afDbg=function(){var p=ps[0],t=p&&p._af;return t?{x:t.x,y:t.y,hp:t.hp,hero:p.ch.nk,kind:p.ch.kind}:null;};
+/* v84 direction marker: three chevrons on the ground ahead of the hero while moving. Light heroes get long sharp ones, heavy heroes short wide ones, tinted from the hero's own colour */
+function hLight(c){var m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c||'');if(!m)return '#e2e8f0';var r=parseInt(m[1],16),g=parseInt(m[2],16),b=parseInt(m[3],16),k=.5;return 'rgb('+Math.round(r+(255-r)*k)+','+Math.round(g+(255-g)*k)+','+Math.round(b+(255-b)*k)+')';}
+function dirPt(x,y){var sx=x-camX,sy=(y-camY)*T25;
+ if(r3A()){var q=window.G3.r3proj(x,y,0);return [q[0],q[1],q[2]];}
+ if(YAW){var r0=x-camX-VW/2,r1=y-camY-VHW()/2,yc=Math.cos(YAW),ys=Math.sin(YAW);sx=VW/2+r0*yc-r1*ys;sy=(VHW()/2+r0*ys+r1*yc)*T25;}
+ return [sx,sy,true];}
+function dirMark(){var p=ps[0];if(state!=='play'||!p||p.hp<=0||p.net)return;
+ var mx=p.mvx||0,my=p.mvy||0,v=Math.hypot(mx,my);if(v<.2)return;
+ var a=dirPt(p.x,p.y),b=dirPt(p.x+mx/v*40,p.y+my/v*40);if(!a[2]||!b[2])return;
+ var ux=b[0]-a[0],uy=b[1]-a[1],ul=Math.hypot(ux,uy);if(ul<1)return;ux/=ul;uy/=ul;
+ var nx=-uy,ny=ux,t=Math.max(0,Math.min(1,(hWt(p.ch)[0]-.04)/.07)),w=10+5*t,sz=15-5*t,col=hLight(p.ch.col);
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=col;
+ for(var i=0;i<3;i++){var d=34+i*18,cx=a[0]+ux*d,cy=a[1]+uy*d+4;ctx.globalAlpha=Math.min(1,v)*(1-i*.28);
+  ctx.beginPath();ctx.moveTo(cx-ux*sz*.5+nx*w,cy-uy*sz*.5+ny*w*.55);ctx.lineTo(cx+ux*sz*.5,cy+uy*sz*.5);ctx.lineTo(cx-ux*sz*.5-nx*w,cy-uy*sz*.5-ny*w*.55);
+  ctx.strokeStyle='rgba(10,14,42,.75)';ctx.lineWidth=7.5-i;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=4.4-i*.7;ctx.stroke();}
+ ctx.restore();}
 /* the lock mark: a spinning ring on the target and a small badge with the hero's emoji, in the hero's colour (only while auto-fire is on) */
 function afMark(){var p=ps[0],t=p&&p._af;if(!sv.cfg.af||state!=='play'||!p||p.hp<=0||!afOk(t)||performance.now()-(p._afT||0)>1800)return;
  if(Math.hypot(t.x-p.x,t.y-p.y)>afRng(p.ch,t)*1.3)return;
@@ -5882,7 +5898,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='83',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='84',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -7474,7 +7490,7 @@ function hud71(){
  y+=33;
  if(Q){segPill([['🎯 '+Q.t+' ('+Math.min(Q.p,Q.g)+'/'+Q.g+')','#fde68a']],cx,y,22,'800 12.5px ZiratF,system-ui,Arial',12,false,'rgba(12,16,46,.86)','rgba(232,184,74,.7)');y+=26;}
  KF.forEach(function(k){ctx.globalAlpha=Math.min(1,k.t*2);segPill(k.s,cx,y,17,'800 10.5px ZiratF,system-ui,Arial',9,false,'rgba(8,10,30,.72)','rgba(255,255,255,.18)');y+=20;});ctx.globalAlpha=1;
- emDraw(dt,y);afMark();
+ emDraw(dt,y);afMark();dirMark();
 }
 
 // loop
