@@ -5756,11 +5756,20 @@ function skins(idx,msg){
 function skinBuy(idx,k){if(skOwned(idx,k))return;var pr=skinPrice(k);if(pr[1]==='g'){if(sv.gold<pr[0]){beep(150,.15,'sine',.05);return;}sv.gold-=pr[0];}else{if(sv.dm<pr[0]){beep(150,.15,'sine',.05);return;}sv.dm-=pr[0];}(sv.so[idx]=sv.so[idx]||[]).push(k);sv.sk[idx]=k;save();beep(900,.15,'triangle',.06,1300);skins(idx,'נקנה!');}
 function skinEq(idx,k){if(!skOwned(idx,k))return;sv.sk[idx]=k;save();skins(idx,'נבחר');}
 var TRD=[[5,{g:80}],[12,{b:1}],[25,{d:10}],[40,{g:200}],[60,{b:1}],[85,{d:20}],[120,{b:2}],[160,{g:400}],[210,{d:30}],[270,{b:2}],[340,{g:800}],[420,{d:60}]];
+/* v85 glory path: cards instead of a bare list, a progress bar to the next reward, the next/claimable reward highlighted and scrolled into view */
+(function(){var st=document.createElement('style');st.textContent="#ov .trTop{width:min(94%,560px);display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}#ov .trTop b{font-size:20px}#ov .trBar{height:12px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden;border:1.5px solid rgba(250,204,21,.55)}#ov .trBar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);border-radius:6px}#ov .trL{width:min(94%,560px);display:flex;flex-direction:column;gap:6px;flex:none}#ov .trR{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:rgba(30,41,92,.78);border:2px solid rgba(150,170,255,.35);text-align:start}#ov .trR b{width:62px;flex:none;font-size:15px}#ov .trR span{flex:1;font-size:14px;font-weight:800}#ov .trR em{font-style:normal;min-width:64px;text-align:center;font-size:13px;color:#cbd5e1}#ov .trR.lk{opacity:.55}#ov .trR.gt{opacity:.7;border-color:rgba(134,239,172,.55)}#ov .trR.nx{border-color:#fde047;background:rgba(60,48,12,.7);box-shadow:0 0 10px rgba(253,224,71,.35)}#ov .trR.cl{border-color:#fde047;background:rgba(80,60,10,.85);box-shadow:0 0 14px rgba(253,224,71,.55)}#ov .trR .trMini{height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:4px;overflow:hidden}#ov .trR .trMini i{display:block;height:100%;background:#fde047}";document.head.appendChild(st);})();
 function troad(msg){
- state='menu';var t=trTot(),h=`<h1>🏆 שביל התהילה</h1><small>${t} גביעים${msg?' · '+msg:''}</small>`;
- TRD.forEach(function(r,i){var ok=t>=r[0],got=sv.tc[i],rw=r[1].g?'🪙 '+r[1].g:r[1].d?'💎 '+r[1].d:(r[1].b===2?'🎊 תיבת על':'📦 תיבה');
-  h+=`<div class='r' style='width:100%;opacity:${ok?1:.5}'><b style='width:56px'>🏆 ${r[0]}</b><span style='flex:1;text-align:start;font-size:13px'>${rw}</span>${got?'✅':ok?`<button class='c' style='width:auto;padding:0 10px;font-size:12px' data-a='tc:${i}'>קבל</button>`:'🔒'}</div>`;});
- h+=`<small>גביעים מתקבלים על ניצחונות והתקדמות</small><button class='c' style='width:auto;padding:0 14px' data-a='menu'>◀ חזרה</button>`;showOv(h);
+ state='menu';var t=trTot(),nxI=-1,i0;
+ for(i0=0;i0<TRD.length;i0++){if(!sv.tc[i0]&&t>=TRD[i0][0]){nxI=i0;break;}}
+ if(nxI<0)for(i0=0;i0<TRD.length;i0++){if(!sv.tc[i0]){nxI=i0;break;}}
+ var last=TRD[TRD.length-1][0],nx=nxI>=0?TRD[nxI]:null,prevT=nxI>0?TRD[nxI-1][0]:0,frac=nx?Math.max(0,Math.min(1,(t-prevT)/Math.max(1,nx[0]-prevT))):1;
+ function rwd(r){return r[1].g?'🪙 '+r[1].g:r[1].d?'💎 '+r[1].d:(r[1].b===2?'🎊 תיבת על':'📦 תיבה');}
+ var h=`<div class='trTop'><b>🏆 שביל התהילה · ${t} גביעים</b><div class='trBar'><i style='width:${Math.round(frac*100)}%'></i></div><small>${msg?msg+' · ':''}${nx?(t>=nx[0]?'🎁 יש פרס שמחכה לך!':'הפרס הבא ב־'+nx[0]+' 🏆: '+rwd(nx)+' (עוד '+(nx[0]-t)+')'):'✅ הגעת לסוף השביל!'}</small></div><div class='trL'>`;
+ TRD.forEach(function(r,i){var ok=t>=r[0],got=sv.tc[i],cls=got?'gt':ok?'cl':i===nxI?'nx':'lk',st=got?'✅ נלקח':ok?`<button class='c' style='width:auto;padding:0 12px;font-size:13px' data-a='tc:${i}'>קבל</button>`:'🔒';
+  var mini=(!ok&&i===nxI)?`<div class='trMini'><i style='width:${Math.round(frac*100)}%'></i></div>`:'';
+  h+=`<div class='trR ${cls}' data-trr='${i}'><b>🏆 ${r[0]}</b><span>${rwd(r)}${mini}</span><em>${st}</em></div>`;});
+ h+=`</div><small>גביעים מתקבלים על ניצחונות והתקדמות</small><button class='c' style='width:auto;padding:0 14px' data-a='menu'>◀ חזרה</button>`;showOv(h);
+ try{var el=ov.querySelector(".trR.cl,.trR.nx");if(el)el.scrollIntoView({block:'center'});}catch(e){}
 }
 function tclaim(i){var r=TRD[i];if(!r||sv.tc[i]||trTot()<r[0])return;sv.tc[i]=1;var m;if(r[1].g){sv.gold+=r[1].g;m='+'+r[1].g+'🪙';}else if(r[1].d){sv.dm+=r[1].d;m='+'+r[1].d+'💎';}else m=(r[1].b===2?'🎊 ':'📦 ')+giveBox(r[1].b===2);save();beep(900,.2,'triangle',.07,1400);if(!(r[1].b&&boxMsg(m,r[1].b===2?2:1,function(){troad();})))troad(m);}
 var QD=[['k1','הרוג 50 אויבים','k',50,{g:100}],['k2','הרוג 300 אויבים','k',300,{d:15}],['c1','פתח 10 תיבות','c',10,{g:150}],['w1','נצח 3 פעמים','w',3,{d:10}],['w2','נצח 10 פעמים','w',10,{d:30}],['u1','השתמש ב-20 מכות־על','s',20,{g:200}],['t1','צבור 50 גביעים','t',50,{d:20}]];
@@ -5898,7 +5907,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='84',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='85',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
