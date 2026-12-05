@@ -547,6 +547,11 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 #gad{position:relative}#gad .cnt{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#1a1238;color:#fff;font:900 12px/20px ZiratF,system-ui,sans-serif;box-shadow:0 0 0 2px #fff;text-align:center}
 #afb{display:inline-flex;align-items:center;gap:4px}#afb .afI,#pz .pzI{display:inline-flex;width:20px;height:20px}#afb .afI .ico,#pz .pzI .ico{width:100%;height:100%;filter:none}
 #afb .afI .ico circle,#afb .afI .ico g{stroke:#fff}
+/* v78 battle atmosphere: soft vignette, richer joystick */
+#wrap:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px rgba(6,8,30,.55),inset 0 -50px 60px -20px rgba(6,8,30,.35);border-radius:inherit}
+#js{box-shadow:0 0 14px rgba(80,160,255,.75),inset 0 0 14px rgba(120,190,255,.45),inset 0 0 0 10px rgba(14,28,80,.35),inset 0 0 0 12px rgba(130,190,255,.22)}
+#kn{box-shadow:0 0 0 3px rgba(120,180,255,.7),0 0 16px rgba(120,190,255,.7),0 5px 10px rgba(0,0,0,.5),inset 0 -5px 8px rgba(80,110,180,.35)}
+
 
 /* v78 battle action buttons: glossy highlight, outer ring, clear press / cooldown / ready states */
 #atk,#spb,#sup,#gad{-webkit-tap-highlight-color:transparent;transition:filter .08s,transform .08s}
