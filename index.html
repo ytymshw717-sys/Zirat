@@ -567,6 +567,11 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 
 @keyframes v78rdy{0%,100%{transform:scale(.96);opacity:.9}50%{transform:scale(1.1);opacity:.25}}
 @media (prefers-reduced-motion:reduce){#spb:after,#sup.rdy:after{animation:none}}
+/* v78 notice: compact, smaller, fades after 9s */
+#ckN{max-width:min(210px,52vw);padding:6px 8px;gap:2px;font-size:11px;opacity:.93}
+#ckN b{font-size:12px}
+#ckN span{display:none}
+#ckN button{min-height:28px;font-size:12px}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
@@ -6509,7 +6514,7 @@ ov.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest&&
 /* one-time notice: no cookies, progress stays on this device */
 function ckNote(){try{if(sv.ck||(window.__skipIntro&&!window.__ckTest)||document.getElementById('ckN'))return;var d=document.createElement('div');d.id='ckN';d.setAttribute('role','dialog');d.setAttribute('aria-label','עוגיות ופרטיות');
  d.innerHTML="<b>🍪 בלי עוגיות, בלי מעקב</b><span>ההתקדמות נשמרת רק במכשיר שלך.</span><div><button type='button' data-ck='ok'>הבנתי</button><button type='button' data-ck='more'>פרטים</button></div>";
- d.addEventListener('click',function(e){var k=e.target&&e.target.dataset&&e.target.dataset.ck;if(!k)return;e.stopPropagation();sv.ck=1;try{save();}catch(x){}d.remove();if(k==='more'&&state==='menu')legal();});document.body.appendChild(d);}catch(e){}}
+ d.addEventListener('click',function(e){var k=e.target&&e.target.dataset&&e.target.dataset.ck;if(!k)return;e.stopPropagation();sv.ck=1;try{save();}catch(x){}d.remove();if(k==='more'&&state==='menu')legal();});document.body.appendChild(d);setTimeout(function(){if(d.parentNode){sv.ck=1;try{save();}catch(x){}d.style.transition='opacity .5s';d.style.opacity='0';setTimeout(function(){d.remove();},600);}},9000);}catch(e){}}
 setTimeout(function(){whenMenu(ckNote);},1200);
 ov.addEventListener('input',function(e){var el=e.target;if(!el||!el.dataset||!el.dataset.tn)return;var k=el.dataset.tn,d=TND.filter(function(x){return x[0]===k;})[0];if(!d)return;var v=Math.max(d[2],Math.min(d[3],+el.value));var t=window.__TN||tnInit();t[k]=v;sv.cfg.tn=Object.assign({},t);var o=ov.querySelector("[data-tnv='"+k+"']");if(o)o.textContent=v.toFixed(d[4]<1?2:0)+d[6];clearTimeout(window.__tnS);window.__tnS=setTimeout(function(){try{save();}catch(x){}},400);});
 var isRRt=0;addEventListener('resize',function(){clearTimeout(isRRt);isRRt=setTimeout(function(){try{if(state!=='menu')return;var m=ov.querySelector('i[data-rr]');if(!m)return;if(isLand()!==!!ov.querySelector('.isW'))isRe(m.dataset.rr);}catch(e){}},250);});
