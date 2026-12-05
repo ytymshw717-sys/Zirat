@@ -567,6 +567,8 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 
 @keyframes v78rdy{0%,100%{transform:scale(.96);opacity:.9}50%{transform:scale(1.1);opacity:.25}}
 @media (prefers-reduced-motion:reduce){#spb:after,#sup.rdy:after{animation:none}}
+/* v78 portrait hint: smaller, fades out */
+#rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
 #ov .lsG{display:flex;align-items:center;justify-content:center;color:#2a1a00;font-size:min(2.4vw,4.2vh);font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.55)}
 #ov .lsM{display:flex;align-items:center;justify-content:center;color:#e5e7eb;font-size:min(1.9vw,3.4vh);font-weight:800;text-shadow:0 1px 3px #000}
@@ -6703,7 +6705,7 @@ function splash(){
  showOv(h);
  setTimeout(function(){if(ov.querySelector('[data-sp]'))menu();},2800);
 }
-(function(){var r=document.getElementById('rot');if(r)r.addEventListener('click',function(){r.remove();});})();
+(function(){var r=document.getElementById('rot');if(r){r.addEventListener('click',function(){r.remove();});setTimeout(function(){r.style.transition='opacity .6s';r.style.opacity='0';r.style.pointerEvents='none';setTimeout(function(){r.remove();},700);},6000);}})();
 var catRet=null;
 var MDX={survive:['גלים בלי סוף של מפלצות','#5a9bff','#1f55d6','M7.5 8.5a3.5 3.5 0 1 0 0 7c3.5 0 5.5-7 9-7a3.5 3.5 0 1 1 0 7c-3.5 0-5.5-7-9-7z'],
  team:['3 נגד 3 · ראשונים ל-10 הדחות','#ff5a4a','#c81e1e','M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2'],
