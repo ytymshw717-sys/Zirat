@@ -6840,7 +6840,7 @@ function resize(){
  /* landscape phones: the game view fills the whole width (no dark side bands); the logical view widens instead of stretching */
  var sw0=stageEl.clientWidth,sh0=stageEl.clientHeight,land=sw0>sh0*1.2&&sh0>100,nh=360,nv=land?Math.round(360*Math.max(16/9,Math.min(2.7,sw0/sh0))):640;
  /* portrait phones: the arena fills the space between the top bar and the controls (taller view, same zoom as landscape), instead of a thin 16:9 strip */
- if(!land&&sw0>100&&sh0>100){var aw=sw0-16,ah=sh0-8,ar=aw/ah;if(ar<1.2){var vw=Math.round(Math.min(640,Math.max(300,345*aw/374))),vh=Math.round(vw/ar),vmax=(sv.cfg.r3===false&&sv.cfg.v25!==false)?Math.round(540*TILT):540;if(vh>vmax){vh=vmax;vw=Math.round(vh*ar);}if(vh>360){nv=vw;nh=vh;}}}
+ if(!land&&sw0>100&&sh0>100){var aw=sw0-16,ah=sh0-8,ar=aw/ah;if(ar<1.2){var vw=Math.round(Math.min(640,Math.max(250,285*aw/374))),vh=Math.round(vw/ar),vmax=(sv.cfg.r3===false&&sv.cfg.v25!==false)?Math.round(540*TILT):540;if(vh>vmax){vh=vmax;vw=Math.round(vh*ar);}if(vh>360){nv=vw;nh=vh;}}}
  if(nv!==VW||nh!==VH){VW=nv;VH=nh;try{cv.width=VW*dpr;cv.height=VH*dpr;}catch(e){}}window.__VH=VH;
  var w=land?Math.min(sw0,sh0*VW/VH):Math.min(stageEl.clientWidth-16,(stageEl.clientHeight-8)*VW/VH);if(w<120)w=120;
  var h=w*VH/VW,wr=document.getElementById("wrap");
