@@ -4967,7 +4967,35 @@ function pqTick(dt){for(var i=pq.length-1;i>=0;i--){var q=pq[i];q.t-=dt;if(q.t>0
 /* v64 auto-aim: the same target for the red ring and the shot. Skips dead and hidden enemies, keeps the last target unless another is clearly closer, and leads moving enemies */
 var PSP={shot:520,spread:380,bomb:250,boom:400,twin:480,pierce:620,flame:260,wave:330,chain:560,bounce:470,sine:300,sonic:300,burst:580,venom:470,axe:320};
 /* v72 auto-fire: nearest visible rival inside this hero's real reach (same reach the bots use) */
-function afTgt(pl){var ch=pl.ch,b=null,bd=1e9;for(var i=0;i<enemies.length;i++){var e=enemies[i];if(e.hp<=0||e.hid||e.ghost)continue;var d=Math.hypot(e.x-pl.x,e.y-pl.y),R=ch.kind?ch.rng+8:ch.rng+(e.r||14)+2;if(d<=R&&d<bd){bd=d;b=e;}}return b;}
+/* v82 auto-fire per hero: each hero type picks its target by its own style, and the lock sticks until the target dies or leaves range */
+var AFR={bomb:'crowd',chain:'crowd',slam:'crowd',pierce:'line',sonic:'line',boom:'line',shot:'weak',homing:'weak',burst:'weak',venom:'weak',sine:'weak'};
+function afRng(ch,e){return ch.kind?ch.rng+8:ch.rng+(e.r||14)+2;}
+function afOk(e){return e&&e.hp>0&&!e.hid&&!e.ghost&&enemies.indexOf(e)>=0;}
+function afTgt(pl){var ch=pl.ch,k=ch.kind,i,e,d,L=[],c=pl._af;
+ if(afOk(c)&&Math.hypot(c.x-pl.x,c.y-pl.y)<=afRng(ch,c)*1.1){pl._afT=performance.now();return c;}
+ for(i=0;i<enemies.length;i++){e=enemies[i];if(!afOk(e))continue;d=Math.hypot(e.x-pl.x,e.y-pl.y);if(d<=afRng(ch,e))L.push({e:e,d:d,n:0});}
+ if(!L.length){pl._af=null;return null;}
+ var rule=AFR[k]||'near',best=L[0];
+ if(rule==='crowd'){var rr=k==='bomb'?(ch.br||50):k==='chain'?90:60;L.forEach(function(a){L.forEach(function(b){if(Math.hypot(a.e.x-b.e.x,a.e.y-b.e.y)<=rr)a.n++;});});}
+ else if(rule==='line'){L.forEach(function(a){var dx=a.e.x-pl.x,dy=a.e.y-pl.y,dl=Math.hypot(dx,dy)||1;L.forEach(function(b){var ex=b.e.x-pl.x,ey=b.e.y-pl.y,al=(ex*dx+ey*dy)/dl,pe=Math.abs(ex*dy-ey*dx)/dl;if(al>0&&pe<28)a.n++;});});}
+ L.forEach(function(a){var b=best;
+  if(rule==='weak'){if(a.e.hp<b.e.hp-.01||(Math.abs(a.e.hp-b.e.hp)<=.01&&a.d<b.d))best=a;}
+  else if(rule==='near'){if(a.d<b.d)best=a;}
+  else{if(a.n>b.n||(a.n===b.n&&a.d<b.d))best=a;}});
+ pl._af=best.e;pl._afT=performance.now();return best.e;}
+window.__afDbg=function(){var p=ps[0],t=p&&p._af;return t?{x:t.x,y:t.y,hp:t.hp,hero:p.ch.nk,kind:p.ch.kind}:null;};
+/* the lock mark: a spinning ring on the target and a small badge with the hero's emoji, in the hero's colour (only while auto-fire is on) */
+function afMark(){var p=ps[0],t=p&&p._af;if(!sv.cfg.af||state!=='play'||!p||p.hp<=0||!afOk(t)||performance.now()-(p._afT||0)>1800)return;
+ if(Math.hypot(t.x-p.x,t.y-p.y)>afRng(p.ch,t)*1.3)return;
+ var sx=t.x-camX,sy=(t.y-camY)*T25,sy2;
+ if(r3A()){var q=window.G3.r3proj(t.x,t.y,0);sx=q[0];sy=q[1];if(!q[2])return;}
+ else if(YAW){var r0=t.x-camX-VW/2,r1=t.y-camY-VHW()/2,yc=Math.cos(YAW),ys=Math.sin(YAW);sx=VW/2+r0*yc-r1*ys;sy=(VHW()/2+r0*ys+r1*yc)*T25;}
+ if(sx<-30||sx>VW+30||sy<-30||sy>VH+60)return;
+ var tm=performance.now()/1000,col='#facc15',rx=17+Math.sin(tm*6)*1.5,ry=rx*.5;
+ ctx.save();ctx.translate(sx,sy);ctx.lineWidth=2.6;ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=6;ctx.setLineDash([7,5]);ctx.lineDashOffset=-tm*22;
+ ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0;
+ var by=-(r3A()?58:46)+Math.sin(tm*5)*2;ctx.beginPath();ctx.arc(0,by,12.5,0,6.283);ctx.fillStyle='rgba(10,14,42,.88)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=col;ctx.stroke();
+ ctx.font='16px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(p.ch.e||'🎯',0,by+1);ctx.textBaseline='alphabetic';ctx.restore();}
 /* v77 drawn battle icons (instead of emoji): white fill, dark outline, same weight everywhere */
 var ICO=(function(){function sv(d,vb){return '<svg class="ico" viewBox="'+(vb||'0 0 48 48')+'" aria-hidden="true">'+d+'</svg>';}
  var O='stroke="#1a1238" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
@@ -5851,7 +5879,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='81',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='82',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -7443,7 +7471,7 @@ function hud71(){
  y+=33;
  if(Q){segPill([['🎯 '+Q.t+' ('+Math.min(Q.p,Q.g)+'/'+Q.g+')','#fde68a']],cx,y,22,'800 12.5px ZiratF,system-ui,Arial',12,false,'rgba(12,16,46,.86)','rgba(232,184,74,.7)');y+=26;}
  KF.forEach(function(k){ctx.globalAlpha=Math.min(1,k.t*2);segPill(k.s,cx,y,17,'800 10.5px ZiratF,system-ui,Arial',9,false,'rgba(8,10,30,.72)','rgba(255,255,255,.18)');y+=20;});ctx.globalAlpha=1;
- emDraw(dt,y);
+ emDraw(dt,y);afMark();
 }
 
 // loop
