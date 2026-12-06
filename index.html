@@ -651,6 +651,20 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 @media (orientation:landscape) and (max-height:450px){#ov.mainM .mside button b svg{width:26px;height:26px}#ov.mainM .mside button{padding:3px 2px;min-height:0}#ov.mainM .mSt{font-size:10px}#ov.mainM .mSay{top:-14%}}
 @media (orientation:landscape) and (max-height:450px){#ov.mainM .mmid>.mside:first-child{position:relative;top:12px}}
 @media (orientation:landscape) and (max-height:360px){#ov.mainM .mmid>.mside:first-child{top:24px}#ov.mainM .mSay{font-size:13px}#ov.mainM .mSt{display:none}}
+/* v79 lobby entry choreography (first visit per page load only; hidden states live only in keyframes) */
+@keyframes lbInR{from{translate:70px 0;opacity:0}}
+@keyframes lbInL{from{translate:-70px 0;opacity:0}}
+@keyframes lbInT{from{translate:0 -36px;opacity:0}}
+@keyframes lbInUp{from{translate:0 60px;opacity:0}}
+@keyframes lbPop{from{translate:0 70px;scale:.6;opacity:0}}
+#ov.mainM.lbEnter .mtop{animation:lbInT .5s cubic-bezier(.2,1.2,.4,1) backwards}
+#ov.mainM.lbEnter .mmid>.mside:first-child{animation:lbInR .6s .12s cubic-bezier(.2,1.25,.4,1) backwards}
+#ov.mainM.lbEnter .mmid>.mside:last-child{animation:lbInL .6s .2s cubic-bezier(.2,1.25,.4,1) backwards}
+#ov.mainM.lbEnter .mPanel{animation:lbInUp .6s .3s cubic-bezier(.2,1.2,.4,1) backwards}
+#ov.mainM.lbEnter .mModeW{animation:lbInUp .6s .4s cubic-bezier(.2,1.2,.4,1) backwards}
+#ov.mainM.lbEnter .play{animation:lbPop .6s .55s cubic-bezier(.2,1.5,.4,1) backwards,lbBreath 2.8s 1.2s ease-in-out infinite}
+.lowq #ov.mainM.lbEnter .mtop,.lowq #ov.mainM.lbEnter .mside,.lowq #ov.mainM.lbEnter .mPanel,.lowq #ov.mainM.lbEnter .mModeW{animation:none}
+@media (prefers-reduced-motion:reduce){#ov.mainM.lbEnter .mtop,#ov.mainM.lbEnter .mside,#ov.mainM.lbEnter .mPanel,#ov.mainM.lbEnter .mModeW,#ov.mainM.lbEnter .play{animation:none}}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
@@ -6901,6 +6915,7 @@ gift:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><
 map:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><linearGradient id='lbC' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff3cf'/><stop offset='1' stop-color='#e6c98a'/></linearGradient></defs><path d='M6 11l12-4 12 4 12-4v30l-12 4-12-4-12 4z' fill='url(#lbC)' stroke='#4a2c0a' stroke-width='2.2' stroke-linejoin='round'/><path d='M18 7v30M30 11v30' stroke='#4a2c0a' stroke-width='1.6' opacity='.55'/><path d='M12 30c4-2 6 2 10-1' fill='none' stroke='#2fa57f' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='1 4'/><path d='M27 17l8 8M35 17l-8 8' stroke='#d6401a' stroke-width='3.4' stroke-linecap='round'/></svg>",
 modes:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><path d='M10 9l26 26M38 9L12 35' stroke='#3a1408' stroke-width='9' stroke-linecap='round'/><path d='M10 9l26 26M38 9L12 35' stroke='#f1f5f9' stroke-width='5' stroke-linecap='round'/><path d='M31 31l8 8M17 31l-8 8' stroke='#3a1408' stroke-width='8' stroke-linecap='round'/><path d='M31 31l8 8M17 31l-8 8' stroke='#ffb347' stroke-width='4.4' stroke-linecap='round'/><path d='M28 28l6 6M20 28l-6 6' stroke='#3a1408' stroke-width='7' stroke-linecap='round'/><path d='M28 28l6 6M20 28l-6 6' stroke='#ffd25a' stroke-width='3.4' stroke-linecap='round'/></svg>"};
 function menu(){
+ var _sp0=!!ov.querySelector('[data-sp]');
  if(NG.on)ngEnd('ab');
  state='menu';if(!qOK){qOK=true;applyQ();}
  for(var i=0;i<4;i++)if(sv.owned.indexOf(sel[i])<0)sel[i]=sv.owned[i%sv.owned.length];
@@ -6915,7 +6930,7 @@ function menu(){
  h+=`<div class='mModeW'><button class='mc sel' id='mdSel' data-a='cat:md' style='display:flex;align-items:center;gap:8px;text-align:start;max-width:100%;min-width:0;overflow:hidden'><img src='${modeThumb(smm[0])}' width='72' height='41' style='border-radius:8px'><span>${smm[1]} <b>${smm[2]}</b>${smm[0]===ev?' 🔥':''}<br><small>קושי: ${DF[dfi][0]} · החלף ▾</small></span></button></div>`;
  h+=`<div class='mPanel'><button class='mTab' data-a='pick:0' aria-label='בחר גיבור'><i class='mPen'><svg viewBox='0 0 24 24' width='15' height='15' aria-hidden='true'><path d='M4 20l1-5L16 4l4 4L9 19z' fill='#fff' stroke='#1a4fa0' stroke-width='1.6' stroke-linejoin='round'/><path d='M14 6l4 4' stroke='#1a4fa0' stroke-width='1.6'/></svg></i><span><b>${c0.nk}</b><small>${c0.n} · ${c0.w}</small></span></button>${(!((sv.st&&sv.st.w)||0)&&!trTot())?`<div class='mGoal'>🎯 מטרה ראשונה: לנצח קרב אחד ולקחת גביע</div>`:`<div class='mCols'><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M7 3h10v6a5 5 0 0 1-10 0z' fill='#ffd25a' stroke='#5a3a08' stroke-width='1.6' stroke-linejoin='round'/><path d='M7 5H3.5c0 4 1.5 5.5 4 5.8M17 5h3.5c0 4-1.5 5.5-4 5.8' fill='none' stroke='#5a3a08' stroke-width='1.6'/><path d='M12 14v4M8 21h8M9 18h6' stroke='#5a3a08' stroke-width='2' stroke-linecap='round'/></svg> ${sv.tr[sel[0]]||0}</b><small>גביעים</small></div><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5-5.9-3.3-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z' fill='#ffe27a' stroke='#6e0f45' stroke-width='1.6' stroke-linejoin='round'/></svg> ${(sv.st&&sv.st.w)||0}</b><small>ניצחונות</small></div><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z' fill='#7ef0c4' stroke='#064d3a' stroke-width='1.6' stroke-linejoin='round'/><path d='M8 12.5l3 3 5-6' fill='none' stroke='#064d3a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg> ${lvh}</b><small>רמת גיבור</small></div></div>`}<div class='mFoot'><button class='chip' data-a='hi:${sel[0]}'>פרטים</button><button class='chip' data-a='skins:${sel[0]}'>סקינים</button><button class='chip' data-a='pick:0'>החלף גיבור</button></div></div>`;
  h+=`<button class='play' data-a='play'><i class='mTri' aria-hidden='true'></i>שחק</button></div>`;
- showOv(h);
+ showOv(h);ov.classList.toggle('lbEnter',!window.__lbSeen&&_sp0);if(_sp0)window.__lbSeen=1;
  ov.style.background='radial-gradient(circle at 50% 40%,'+wd.b+' 0%,'+wd.c+' 55%,#0b1020 100%)';
  menuDress();
 }
