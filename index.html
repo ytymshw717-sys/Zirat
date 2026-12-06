@@ -649,8 +649,8 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 .lowq #ov.mainM .mside button,.lowq #ov.mainM .play,.lowq #ov.mainM .play:after{animation:none}
 @media (prefers-reduced-motion:reduce){#ov.mainM .mside button,#ov.mainM .play,#ov.mainM .play:after{animation:none}}
 @media (orientation:landscape) and (max-height:450px){#ov.mainM .mside button b svg{width:26px;height:26px}#ov.mainM .mside button{padding:3px 2px;min-height:0}#ov.mainM .mSt{font-size:10px}#ov.mainM .mSay{top:-10%}}
-@media (orientation:landscape) and (max-height:450px){#ov.mainM .mmid>.mside:first-child{position:relative;top:22px}}
-@media (orientation:landscape) and (max-height:360px){#ov.mainM .mmid>.mside:first-child{top:24px}#ov.mainM .mSay{font-size:13px}#ov.mainM .mSt{display:none}}
+@media (orientation:landscape) and (max-height:450px){#ov.mainM .mmid>.mside:first-child{position:relative;top:30px}}
+@media (orientation:landscape) and (max-height:360px){#ov.mainM .mmid>.mside:first-child{top:32px}#ov.mainM .mSay{font-size:13px}#ov.mainM .mSt{display:none}}
 /* v79 lobby entry choreography (first visit per page load only; hidden states live only in keyframes) */
 @keyframes lbInR{from{translate:70px 0;opacity:0}}
 @keyframes lbInL{from{translate:-70px 0;opacity:0}}
@@ -696,6 +696,33 @@ body.lowq #ov.mainM .mNext.wait span{animation:none}
 @media (prefers-reduced-motion:reduce){#ov.mainM .mNext.wait span{animation:none}}
 @media (orientation:landscape) and (max-height:420px){#ov.mainM .mFoot{display:none}}
 @media (max-height:360px){#ov.mainM .mNext{margin-top:3px;padding:4px 8px 5px;font-size:11px}}
+/* neon-modern pass: dark glossy tiles, thick dark outline, glowing accents (original look, scoped to the lobby) */
+#ov.mainM .mside button[class^=sb_]{--ac:#5aa7ff;background:linear-gradient(180deg,#2c3770 0%,#1a2150 55%,#111737 100%)!important;border:3px solid #070a1c!important;border-radius:16px!important;color:#fff!important;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.6)!important;rotate:0deg!important;box-shadow:0 4px 0 #05071a,0 0 14px color-mix(in srgb,var(--ac) 45%,transparent),inset 0 2px 0 rgba(255,255,255,.22),inset 0 -3px 0 color-mix(in srgb,var(--ac) 70%,#000)!important}
+#ov.mainM .mside button.sb_shop{--ac:#ffd21f}#ov.mainM .mside button.sb_catrw{--ac:#ff4fa8}#ov.mainM .mside button.sb_cathr{--ac:#5aa7ff}#ov.mainM .mside button.sb_maps{--ac:#2ff0a8}#ov.mainM .mside button.sb_catmd{--ac:#ff7a3d}
+#ov.mainM .mside button>b{filter:drop-shadow(0 0 7px var(--ac)) saturate(1.25)}
+#ov.mainM .mside button .mSt{color:var(--ac)!important;text-shadow:0 1px 0 #000,0 0 6px color-mix(in srgb,var(--ac) 60%,transparent)!important;opacity:1!important}
+#ov.mainM .mDot{background:#ff3b6b!important;box-shadow:0 0 8px #ff3b6b}
+#ov.mainM .mCur .mPill:nth-child(n){background:linear-gradient(180deg,#1b2350,#0b1030);border:2px solid #070a1c;box-shadow:0 3px 0 #05071a,inset 0 1px 0 rgba(255,255,255,.2),0 0 12px rgba(90,160,255,.35)}
+#ov.mainM .mPill>i{filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
+#ov.mainM .mPill>b{text-shadow:0 2px 0 #000,0 0 8px rgba(255,255,255,.25)}
+#ov.mainM .mPanel{background:linear-gradient(180deg,#232c66,#121842)!important;border:3px solid #070a1c!important;box-shadow:0 5px 0 #05071a,0 0 22px rgba(110,150,255,.45),inset 0 0 0 2px rgba(130,170,255,.35)!important}
+#ov.mainM .mTab{background:linear-gradient(180deg,#8a4dff,#4a22b8)!important;border:3px solid #070a1c!important;border-radius:12px!important;color:#fff!important;box-shadow:0 3px 0 #05071a,0 0 16px rgba(160,110,255,.7),inset 0 2px 0 rgba(255,255,255,.35)!important}
+#ov.mainM .mTab:before,#ov.mainM .mTab:after{background:#3a1c8a!important;border-color:#070a1c!important}
+#ov.mainM .mTab b{color:#fff!important;text-shadow:0 2px 0 #000!important}#ov.mainM .mTab small{color:#d8c8ff!important}
+#ov.mainM .mCols>div:nth-child(n){rotate:0deg;background:linear-gradient(180deg,#1b2350,#0d1236);border:2px solid #070a1c;box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 2px 0 #05071a}
+#ov.mainM .mCols>div:nth-child(1) b{color:#ffb35a;text-shadow:0 2px 0 #000,0 0 10px rgba(255,160,60,.7)}
+#ov.mainM .mCols>div:nth-child(2) b{color:#ff7ad0;text-shadow:0 2px 0 #000,0 0 10px rgba(255,90,200,.7)}
+#ov.mainM .mCols>div:nth-child(3) b{color:#5dffc0;text-shadow:0 2px 0 #000,0 0 10px rgba(60,255,170,.7)}
+#ov.mainM .mFoot .chip{background:#1b2350;border:2px solid #070a1c;color:#fff;box-shadow:0 2px 0 #05071a}
+#ov.mainM .mGoal{background:rgba(255,210,31,.12);border:2px dashed #ffd21f;color:#ffe98a;text-shadow:0 0 8px rgba(255,210,31,.5)}
+#ov.mainM .mNext{background:linear-gradient(180deg,#1b2350,#0d1236);border:2px solid #070a1c;box-shadow:0 3px 0 #05071a,0 0 12px rgba(90,160,255,.4);color:#fff}
+#ov.mainM .mNext.wait{background:linear-gradient(180deg,#3a2410,#1c1006);border-color:#ffa23d;box-shadow:0 3px 0 #05071a,0 0 16px rgba(255,160,60,.75);color:#ffd9a0}
+#ov.mainM .mNext i b{background:linear-gradient(90deg,#2ff0ff,#8a5dff);box-shadow:0 0 8px #2ff0ff}
+#ov.mainM .play{background:linear-gradient(180deg,#fff56a 0%,#ffe21f 50%,#ffc400 100%)!important;border:4px solid #070a1c!important;color:#1a1030!important;text-shadow:0 2px 0 rgba(255,255,255,.55)!important;box-shadow:0 6px 0 #6a4600,0 0 26px rgba(255,226,31,.65),inset 0 3px 0 rgba(255,255,255,.7)!important}
+#ov.mainM #mdSel{background:linear-gradient(180deg,#2c3770,#161c46)!important;border:3px solid #070a1c!important;rotate:0deg!important;color:#fff;box-shadow:0 5px 0 #05071a,0 0 16px rgba(47,240,168,.45),inset 0 -3px 0 #2ff0a8,inset 0 2px 0 rgba(255,255,255,.2)!important}
+#ov.mainM .mGlow{filter:saturate(1.6) brightness(1.15)}
+#ov.mainM .mtop .chip.prof{background:linear-gradient(180deg,#1b2350,#0d1236)!important;border:2px solid #070a1c!important;box-shadow:0 3px 0 #05071a,0 0 12px rgba(90,160,255,.35)!important;color:#fff!important}
+#ov.mainM .mSay{border:2px solid #070a1c}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
