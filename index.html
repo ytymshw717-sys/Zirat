@@ -594,6 +594,62 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 @keyframes mSay{0%{opacity:0;transform:translateX(-50%) scale(.6)}10%{opacity:1;transform:translateX(-50%) scale(1.06)}16%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.95)}}
 .mGoal{margin:6px 8px;padding:8px 10px;border-radius:12px;background:linear-gradient(180deg,rgba(250,204,21,.22),rgba(250,204,21,.08));border:2px dashed rgba(250,204,21,.7);font-weight:900;font-size:14px;text-align:center;color:#fff}
 @media (prefers-reduced-motion:reduce){.mSay{animation:none;opacity:1;transform:translateX(-50%)}.mDot{animation:none}}
+/* v79 lobby: warm hand-made look - own colour & shape per button, original icons, ribbon + medals, life in motion */
+#ov.mainM .mside button{overflow:visible;border-width:3px;transition:filter .15s}
+#ov.mainM .mside button:before{left:8%;right:8%;top:4px;height:34%;border-radius:12px 12px 50% 50%;background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,0))}
+#ov.mainM .mside button b{filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+#ov.mainM .mside button b svg{display:block;margin:0 auto}
+#ov.mainM .mSt{color:inherit;opacity:.92;text-shadow:none}
+#ov.mainM .mside button.sb_shop{background:linear-gradient(180deg,#ffe07a 0%,#f6b930 55%,#d98a0b 100%)!important;border-color:#7a4a00;border-radius:20px 9px 20px 9px;color:#3a2000;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:0 4px 0 #7a4a00,0 7px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6);rotate:1.6deg}
+#ov.mainM .mside button.sb_catrw{background:linear-gradient(180deg,#ff9ccb 0%,#f0539b 55%,#bd2a78 100%)!important;border-color:#6e0f45;border-radius:9px 20px 9px 20px;color:#fff;text-shadow:0 2px 0 #6e0f45;box-shadow:0 4px 0 #6e0f45,0 7px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5);rotate:-1.6deg}
+#ov.mainM .mside button.sb_cathr{background:linear-gradient(180deg,#8d79ff 0%,#5b45dd 55%,#33258f 100%)!important;border-color:#ffd25a;border-radius:14px 14px 24px 24px;color:#fff;text-shadow:0 2px 0 #1a1060;box-shadow:0 4px 0 #1a1060,0 7px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.4);rotate:.8deg}
+#ov.mainM .mside button.sb_maps{background:linear-gradient(180deg,#58ecc0 0%,#22b88a 55%,#0f7a5c 100%)!important;border-color:#064d3a;border-radius:20px 9px 9px 20px;color:#fff;text-shadow:0 2px 0 #064d3a;box-shadow:0 4px 0 #064d3a,0 7px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5);rotate:-1.4deg}
+#ov.mainM .mside button.sb_catmd{background:linear-gradient(180deg,#ffb066 0%,#f2662a 55%,#c33a12 100%)!important;border-color:#6b1f08;border-radius:9px 20px 20px 9px;color:#fff;text-shadow:0 2px 0 #6b1f08;box-shadow:0 4px 0 #6b1f08,0 7px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5);rotate:1.2deg}
+#ov.mainM .mDot{top:-6px;left:-6px}
+@keyframes lbBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#ov.mainM .mside button{animation:lbBob 3.4s ease-in-out infinite}
+#ov.mainM .mside button.sb_shop{animation-duration:3.1s;animation-delay:-.3s}
+#ov.mainM .mside button.sb_catrw{animation-duration:3.7s;animation-delay:-1.6s}
+#ov.mainM .mside button.sb_cathr{animation-duration:3.3s;animation-delay:-2.2s}
+#ov.mainM .mside button.sb_maps{animation-duration:3.9s;animation-delay:-.9s}
+#ov.mainM .mside button.sb_catmd{animation-duration:3.5s;animation-delay:-2.7s}
+#ov.mainM .mside button:active{translate:0 2px;filter:brightness(1.1)}
+/* top currency chips: each its own tint */
+#ov.mainM .mCur .mPill:nth-child(1){background:linear-gradient(180deg,#5a2c0e,#2c1406);border-color:#ff9a3c;box-shadow:0 0 10px rgba(255,150,60,.4),inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 rgba(0,0,0,.5)}
+#ov.mainM .mCur .mPill:nth-child(2){background:linear-gradient(180deg,#5c4208,#2b1f03);border-color:#ffd25a;box-shadow:0 0 10px rgba(255,210,90,.4),inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 rgba(0,0,0,.5)}
+#ov.mainM .mCur .mPill:nth-child(3){background:linear-gradient(180deg,#0e4766,#082234);border-color:#4fd0ff;box-shadow:0 0 10px rgba(80,200,255,.4),inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 rgba(0,0,0,.5)}
+#ov.mainM .mtop .chip.prof{background:linear-gradient(180deg,#3b2a6e,#1c1346);border-color:#ffd25a}
+/* bottom panel: ribbon name + medals instead of a table */
+#ov.mainM .mPanel{background:linear-gradient(180deg,#2c2160,#171238);border:3px solid #f0c040;border-radius:20px 20px 14px 14px;box-shadow:0 0 0 2px #5a3a08,0 5px 0 rgba(0,0,0,.55),0 10px 18px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.18)}
+#ov.mainM .mTab{background:linear-gradient(180deg,#ffe48a,#f0b030 60%,#d68a10);border:2px solid #7a4a00;color:#3a2000;border-radius:8px;box-shadow:0 3px 0 #7a4a00,inset 0 2px 0 rgba(255,255,255,.6);overflow:visible}
+#ov.mainM .mTab:before,#ov.mainM .mTab:after{content:"";position:absolute;top:5px;bottom:-4px;width:18px;background:#c98a14;border:2px solid #7a4a00;z-index:-1}
+#ov.mainM .mTab:before{left:-14px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%)}
+#ov.mainM .mTab:after{right:-14px;clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%)}
+#ov.mainM .mTab b{color:#3a2000;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+#ov.mainM .mTab small{color:#5a3a08;opacity:1}
+#ov.mainM .mCols{gap:6px;margin-top:8px;padding:0 4px}
+#ov.mainM .mCols>div{border:0;border-radius:14px;padding:3px 4px 4px;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.4)}
+#ov.mainM .mCols>div:nth-child(1){background:linear-gradient(180deg,#a8641c,#6a3a0c);rotate:-1.5deg}
+#ov.mainM .mCols>div:nth-child(2){background:linear-gradient(180deg,#c0407f,#7a1f4d);rotate:1deg}
+#ov.mainM .mCols>div:nth-child(3){background:linear-gradient(180deg,#2aa57f,#126148);rotate:-1deg}
+#ov.mainM .mCols b{font-size:18px}
+#ov.mainM .mCols small{opacity:.95}
+#ov.mainM .mFoot .chip{background:rgba(255,230,160,.16);border:1.5px solid rgba(255,210,90,.55);color:#fff6dc}
+#ov.mainM .mGoal{background:linear-gradient(180deg,rgba(255,226,130,.3),rgba(255,190,60,.12));border:2px dashed #ffd25a;color:#fff6dc}
+/* the star: play button breathes and glints */
+#ov.mainM .play{position:relative;overflow:hidden;animation:lbBreath 2.8s ease-in-out infinite}
+#ov.mainM .play:after{content:"";position:absolute;top:-20%;bottom:-20%;width:26%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:lbGlint 4.2s ease-in-out infinite;pointer-events:none}
+@keyframes lbBreath{0%,100%{scale:1}50%{scale:1.035}}
+@keyframes lbGlint{0%,55%{left:-40%}85%,100%{left:130%}}
+#ov.mainM #mdSel{border-color:#fff3c4;rotate:-.7deg}
+/* hero speech bubble: warm paper, tilted */
+#ov.mainM .mSay,.mSay{background:#fff6dc;color:#3a2410;border:2px solid #3a2410;font-size:15px;rotate:-2deg;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#ov.mainM .mSay:after{border-top-color:#3a2410}
+.lowq #ov.mainM .mside button,.lowq #ov.mainM .play,.lowq #ov.mainM .play:after{animation:none}
+@media (prefers-reduced-motion:reduce){#ov.mainM .mside button,#ov.mainM .play,#ov.mainM .play:after{animation:none}}
+@media (orientation:landscape) and (max-height:450px){#ov.mainM .mside button b svg{width:26px;height:26px}#ov.mainM .mside button{padding:3px 2px;min-height:0}#ov.mainM .mSt{font-size:9px}#ov.mainM .mSay{top:-6%}}
+@media (orientation:landscape) and (max-height:450px){#ov.mainM .mmid>.mside:first-child{position:relative;top:12px}}
+@media (orientation:landscape) and (max-height:360px){#ov.mainM .mmid>.mside:first-child{top:24px}#ov.mainM .mSay{top:-14%;font-size:13px}}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
@@ -6838,15 +6894,20 @@ function skAll(){
  h+=`</div><button class='c' style='width:auto;padding:0 14px' data-a='menu'>◀ חזרה</button>`;showOv(h);
 }
 var SHIELD_IC="<svg viewBox='0 0 48 48' width='30' height='30' style='display:block;margin:0 auto' aria-hidden='true'><defs><linearGradient id='shG' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd36a'/><stop offset='1' stop-color='#e8740c'/></linearGradient><linearGradient id='shB' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3b6fe0'/><stop offset='1' stop-color='#1b3a8f'/></linearGradient></defs><path d='M24 3 42 9v13c0 11-8 19-18 23C14 41 6 33 6 22V9z' fill='url(#shG)' stroke='#7a3b06' stroke-width='2'/><path d='M24 9 36 13v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z' fill='url(#shB)'/><path d='M24 14l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z' fill='#ffd84a' stroke='#a35a00' stroke-width='1'/></svg>";
+var LB_IC={
+shop:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><linearGradient id='lbA' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffe48a'/><stop offset='1' stop-color='#e8960c'/></linearGradient></defs><path d='M17 12l-3 8h20l-3-8z' fill='#f2b23a' stroke='#6b3a05' stroke-width='2' stroke-linejoin='round'/><path d='M14 20C7 28 7 43 24 43s17-15 10-23z' fill='url(#lbA)' stroke='#6b3a05' stroke-width='2.2' stroke-linejoin='round'/><path d='M16 12c2-4 14-4 16 0' fill='none' stroke='#6b3a05' stroke-width='2.2' stroke-linecap='round'/><circle cx='24' cy='31' r='6.2' fill='#fff4b8' stroke='#6b3a05' stroke-width='1.8'/><path d='M24 27.2l1.2 2.5 2.7.3-2 1.8.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.8 2.7-.3z' fill='#e8960c'/></svg>",
+gift:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><linearGradient id='lbB' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ff9fd0'/><stop offset='1' stop-color='#d2347f'/></linearGradient></defs><rect x='8' y='23' width='32' height='19' rx='3' fill='url(#lbB)' stroke='#6e0f45' stroke-width='2.2'/><rect x='6' y='16' width='36' height='9' rx='3' fill='#ffb6dc' stroke='#6e0f45' stroke-width='2.2'/><rect x='21' y='16' width='6' height='26' fill='#ffe27a' stroke='#6e0f45' stroke-width='1.8'/><path d='M24 16C14 4 6 12 24 16zM24 16c10-12 18-4 0 0z' fill='#ffe27a' stroke='#6e0f45' stroke-width='2' stroke-linejoin='round'/></svg>",
+map:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><linearGradient id='lbC' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff3cf'/><stop offset='1' stop-color='#e6c98a'/></linearGradient></defs><path d='M6 11l12-4 12 4 12-4v30l-12 4-12-4-12 4z' fill='url(#lbC)' stroke='#4a2c0a' stroke-width='2.2' stroke-linejoin='round'/><path d='M18 7v30M30 11v30' stroke='#4a2c0a' stroke-width='1.6' opacity='.55'/><path d='M12 30c4-2 6 2 10-1' fill='none' stroke='#2fa57f' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='1 4'/><path d='M27 17l8 8M35 17l-8 8' stroke='#d6401a' stroke-width='3.4' stroke-linecap='round'/></svg>",
+modes:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><path d='M10 9l26 26M38 9L12 35' stroke='#3a1408' stroke-width='9' stroke-linecap='round'/><path d='M10 9l26 26M38 9L12 35' stroke='#f1f5f9' stroke-width='5' stroke-linecap='round'/><path d='M31 31l8 8M17 31l-8 8' stroke='#3a1408' stroke-width='8' stroke-linecap='round'/><path d='M31 31l8 8M17 31l-8 8' stroke='#ffb347' stroke-width='4.4' stroke-linecap='round'/><path d='M28 28l6 6M20 28l-6 6' stroke='#3a1408' stroke-width='7' stroke-linecap='round'/><path d='M28 28l6 6M20 28l-6 6' stroke='#ffd25a' stroke-width='3.4' stroke-linecap='round'/></svg>"};
 function menu(){
  if(NG.on)ngEnd('ab');
  state='menu';if(!qOK){qOK=true;applyQ();}
  for(var i=0;i<4;i++)if(sv.owned.indexOf(sel[i])<0)sel[i]=sv.owned[i%sv.owned.length];
  var c0=CH[sel[0]],lvl=Math.floor(sv.xp/120)+1,lvh=(sv.lv[sel[0]]||0)+1,av=sv.av||sel[0],ev=evNow(),wI=selMap>=0?selMap:(Math.floor(Date.now()/14400000)%WORLDS.length),wd=WORLDS[wI];
  var gOk=Date.now()-(sv.gf||0)>=4*3600000,qDn=QD.filter(function(q){return sv.qc[q[0]];}).length;
- function sb(a,ic,t,st,dot){return `<button data-a='${a}'><b>${ic}</b>${t}${st?`<small class='mSt'>${st}</small>`:''}${dot?`<i class='mDot'></i>`:''}</button>`;}
+ function sb(a,ic,t,st,dot){return `<button class='sb_${a.replace(/[^a-z]/g,'')}' data-a='${a}'><b>${ic}</b>${t}${st?`<small class='mSt'>${st}</small>`:''}${dot?`<i class='mDot'></i>`:''}</button>`;}
  var h=`<i data-menu></i><i data-main></i><div class='mtop'><button class='chip prof' data-a='prof'><img src='${prev(av,sv.sk[av]||0,48)}' width='34' height='34'><span><b>${esc(sv.nm)}</b><small>רמה ${lvl}</small></span></button><div class='r mCur' style='gap:6px;flex-wrap:nowrap'><span class='chip mPill'><i>🏆</i><b>${trTot()}</b><button class='mPlus' data-a='tr' aria-label='דרך הגביעים'>+</button></span><span class='chip mPill'><i>🪙</i><b>${sv.gold}</b><button class='mPlus' data-a='shop' aria-label='חנות'>+</button></span><span class='chip mPill'><i>💎</i><b>${sv.dm}</b><button class='mPlus' data-a='shop' aria-label='חנות'>+</button></span></div><div class='r' style='gap:4px;flex-wrap:nowrap'><button class='chip mGear' data-a='cfg' aria-label='הגדרות'>⚙️</button></div></div>`;
- h+=`<div class='mmid'><div class='mside'>${sb('shop','🛒','חנות',gOk?'מוכנה!':'',gOk)}${sb('cat:rw','🎁','פרסים',qDn+'/'+QD.length,qDn<QD.length&&false)}${sb('cat:hr',SHIELD_IC,'גיבורים')}</div><div class='mhero'><button class='mstageB' style='background:none' data-a='pick:0' aria-label='בחר גיבור'><div class='mstage' id='mStage'><img src='${prev(sel[0],sv.sk[sel[0]]||0,200)}' width='150' height='150' alt=''></div></button>${c0.cry?`<div class='mSay' aria-hidden='true'>${esc(c0.cry)}</div>`:''}</div><div class='mside'>${sb('maps','🗺️','מפות',selMap>=0?esc(wd.n):'אקראי')}${sb('cat:md','🎮','מצבים',ev===selMode?'🔥':'')}</div></div>`;
+ h+=`<div class='mmid'><div class='mside'>${sb('shop',LB_IC.shop,'חנות',gOk?'מוכנה!':'',gOk)}${sb('cat:rw',LB_IC.gift,'פרסים',qDn+'/'+QD.length,qDn<QD.length&&false)}${sb('cat:hr',SHIELD_IC,'גיבורים')}</div><div class='mhero'><button class='mstageB' style='background:none' data-a='pick:0' aria-label='בחר גיבור'><div class='mstage' id='mStage'><img src='${prev(sel[0],sv.sk[sel[0]]||0,200)}' width='150' height='150' alt=''></div></button>${(function(){var L=[];if(c0.cry){L.push(c0.cry,c0.cry);}if(gOk)L.push('מחכה לך מתנה בחנות!','מחכה לך מתנה בחנות!');if(!((sv.st&&sv.st.w)||0)&&!trTot())L.push('יאללה, הקרב הראשון מחכה!');return L.length?`<div class='mSay' aria-hidden='true'>${esc(L[Math.floor(Math.random()*L.length)])}</div>`:'';})()}</div><div class='mside'>${sb('maps',LB_IC.map,'מפות',selMap>=0?esc(wd.n):'אקראי')}${sb('cat:md',LB_IC.modes,'מצבים',ev===selMode?'🔥':'')}</div></div>`;
  np=1;h+=`<div class='mbot'>`;
  for(i=1;i<np;i++)h+=`<button class='chip' data-a='pick:${i}'><img src='${prev(sel[i],sv.sk[sel[i]]||0,40)}' width='24' height='24'> P${i+1}</button>`;
  var smm=MODES.filter(function(m){return m[0]===selMode;})[0]||MODES[0];
