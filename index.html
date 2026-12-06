@@ -2289,7 +2289,7 @@ function r3world(g){
  if(R3.world===fkey){if(R3.okey!==okey)r3obs(g,okey);return;}R3.world=fkey;R3.amb=null;
  var wg=R3.wg;while(wg.children.length)wg.remove(wg.children[0]);
  R3.own.m.forEach(function(m){m.dispose();});R3.own.g.forEach(function(x){x.dispose();});R3.own.t.forEach(function(t){t.dispose();});R3.own={m:[],g:[],t:[]};
- var own=R3.own,T=R3.T,wi=g.WI,th=arenaTheme(wi);R3.hs=th.neon?1.3:1;
+ var own=R3.own,T=R3.T,wi=g.WI,th=arenaTheme(wi);R3.hs=th.neon?1.3:1.2;
  function LM(c){var m=new THREE.MeshLambertMaterial({color:c});own.m.push(m);return m;}
  function BM(c,op){var o={color:c};if(op){o.transparent=true;o.opacity=op;}var m=new THREE.MeshBasicMaterial(o);own.m.push(m);return m;}
  R3.sc.background=new THREE.Color(th.sky);R3.sc.fog=null;
