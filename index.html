@@ -766,6 +766,14 @@ body.lowq #ov.mainM .mNext.wait span{animation:none}
 @media (orientation:landscape){#ov.mainM .mSay{left:31%;top:10%}#ov.mainM .mSay:after{left:auto;right:14px}}
 @media (orientation:landscape) and (max-height:360px){#ov.mainM .mstage canvas{top:-30px!important;height:calc(100% + 30px)!important}#ov.mainM .mSay{top:2%}}
 #ov.mainM .mNext span svg{width:19px;height:19px;vertical-align:-4px}#ov.mainM .mPill>i svg{width:27px!important;height:27px!important;display:block}#ov.mainM .mGoal svg{filter:drop-shadow(0 0 5px rgba(255,79,107,.6))}
+/* flat + skewed tiles: shape lives on ::before so hit area and press feedback stay square */
+#ov.mainM .mTools button{position:relative}
+#ov.mainM .mside button[class^=sb_],#ov.mainM .mTools button,#ov.mainM #mdSel{isolation:isolate;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#ov.mainM .mside button[class^=sb_]:before,#ov.mainM .mTools button:before,#ov.mainM #mdSel:before{content:"";display:block!important;position:absolute;inset:0;left:0;right:0;top:0;height:auto;z-index:-1;border-radius:12px;transform:skewX(-7deg);background:#2a3366;border:3px solid #070a1c;box-shadow:0 5px 0 #05071a,inset 0 -5px 0 var(--al,#2a5aa8),inset 0 2px 0 rgba(255,255,255,.18);pointer-events:none}
+#ov.mainM #mdSel:before{--al:#2ff0a8;box-shadow:0 5px 0 #05071a,0 0 16px rgba(47,240,168,.35),inset 0 -5px 0 #2ff0a8,inset 0 2px 0 rgba(255,255,255,.18)}
+#ov.mainM #mdSel{overflow:visible!important}
+#ov.mainM .mside button[class^=sb_]:before{box-shadow:0 5px 0 #05071a,0 0 12px var(--ag),inset 0 -5px 0 var(--al),inset 0 2px 0 rgba(255,255,255,.18)}
+#ov.mainM .mPanel{background:#1e2552!important}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
