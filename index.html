@@ -684,6 +684,7 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 #ov.mainM.lbEnter .play{animation:lbPop .6s .55s cubic-bezier(.2,1.5,.4,1) backwards,lbBreath 2.8s 1.2s ease-in-out infinite,lbHalo 2.8s 1.2s ease-out infinite}
 .lowq #ov.mainM .play{animation:none}
 @media (prefers-reduced-motion:reduce){#ov.mainM .play,#ov.mainM.lbEnter .play{animation:none}}
+#ov.mainM .mSay.now{animation-delay:0s}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
@@ -5247,7 +5248,7 @@ function drawStructs(){
  eshots.forEach(function(s){var c=s.k==='fire'||s.k==='breath'?['#fed7aa','#f97316']:s.k==='laser'?['#cffafe','#06b6d4']:['#fecaca','#ef4444'];ctx.fillStyle=c[0];ctx.beginPath();ctx.arc(s.x,s.y,s.k==='fire'||s.k==='breath'?6:4,0,6.3);ctx.fill();ctx.strokeStyle=c[1];ctx.lineWidth=2;ctx.stroke();});
 }
 function victory(){
- if(state==='over')return;
+ if(state==='over')return;window.__lbRes='w';
  if(NG.on&&NG.host)ngEnd('win');
  state='over';releaseAll();
  sv.st.w++;var hpr=ps.reduce(function(a,p){return a+p.hp/p.mhp;},0)/ps.length,st=1+(ps.every(function(p){return p.hp>0;})?1:0)+(hpr>.5?1:0),g=earn(true);
@@ -6933,6 +6934,18 @@ shop:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><
 gift:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><linearGradient id='lbB' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ff9fd0'/><stop offset='1' stop-color='#d2347f'/></linearGradient></defs><rect x='8' y='23' width='32' height='19' rx='3' fill='url(#lbB)' stroke='#6e0f45' stroke-width='2.2'/><rect x='6' y='16' width='36' height='9' rx='3' fill='#ffb6dc' stroke='#6e0f45' stroke-width='2.2'/><rect x='21' y='16' width='6' height='26' fill='#ffe27a' stroke='#6e0f45' stroke-width='1.8'/><path d='M24 16C14 4 6 12 24 16zM24 16c10-12 18-4 0 0z' fill='#ffe27a' stroke='#6e0f45' stroke-width='2' stroke-linejoin='round'/></svg>",
 map:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><linearGradient id='lbC' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff3cf'/><stop offset='1' stop-color='#e6c98a'/></linearGradient></defs><path d='M6 11l12-4 12 4 12-4v30l-12 4-12-4-12 4z' fill='url(#lbC)' stroke='#4a2c0a' stroke-width='2.2' stroke-linejoin='round'/><path d='M18 7v30M30 11v30' stroke='#4a2c0a' stroke-width='1.6' opacity='.55'/><path d='M12 30c4-2 6 2 10-1' fill='none' stroke='#2fa57f' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='1 4'/><path d='M27 17l8 8M35 17l-8 8' stroke='#d6401a' stroke-width='3.4' stroke-linecap='round'/></svg>",
 modes:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><path d='M10 9l26 26M38 9L12 35' stroke='#3a1408' stroke-width='9' stroke-linecap='round'/><path d='M10 9l26 26M38 9L12 35' stroke='#f1f5f9' stroke-width='5' stroke-linecap='round'/><path d='M31 31l8 8M17 31l-8 8' stroke='#3a1408' stroke-width='8' stroke-linecap='round'/><path d='M31 31l8 8M17 31l-8 8' stroke='#ffb347' stroke-width='4.4' stroke-linecap='round'/><path d='M28 28l6 6M20 28l-6 6' stroke='#3a1408' stroke-width='7' stroke-linecap='round'/><path d='M28 28l6 6M20 28l-6 6' stroke='#ffd25a' stroke-width='3.4' stroke-linecap='round'/></svg>"};
+/* lobby: tapping the hero makes it act, speak and say a line */
+function lbPoke(c0){try{var b=ov.querySelector('.mstageB');if(!b)return;b.addEventListener('click',function(){
+ var now=Date.now();if(window.__lbPk&&now-window.__lbPk<900)return;window.__lbPk=now;
+ var G=window.G3;
+ if(G&&G.show&&G.ready&&G.ready()&&sv.cfg.q!==0){var st=document.getElementById('mStage'),img=G.menuImg&&G.menuImg(),melee=!c0.kind||{wave:1,lunge:1,slam:1}[c0.kind],pool=melee?['slash','kick','punch','victory']:['shoot','kick','wave','victory'];
+  G.show(st,sel[0],sv.sk[sel[0]]||0,{menu:true,bgImg:!!img,acts:[pool[Math.floor(Math.random()*pool.length)]]});
+  clearTimeout(window.__lbPkT);window.__lbPkT=setTimeout(function(){try{if(state!=='menu')return;var st2=document.getElementById('mStage');if(st2)G.show(st2,sel[0],sv.sk[sel[0]]||0,{menu:true,bgImg:!!(G.menuImg&&G.menuImg())});}catch(e){}},2600);}
+ var lines=[c0.cry,c0.cry,'יאללה, לקרב!','אני מוכן לפעולה!'].filter(Boolean),h=ov.querySelector('.mhero');
+ if(h){var o=h.querySelector('.mSay');if(o)o.remove();var d=document.createElement('div');d.className='mSay now';d.setAttribute('aria-hidden','true');d.textContent=lines[Math.floor(Math.random()*lines.length)];h.appendChild(d);setTimeout(function(){d.remove();},5200);}
+ try{if(sv.cfg.vo!==false)vox(c0.vp||180,'a',.28,.3,.7);}catch(e){}
+ try{if(sv.cfg.vb!==false&&navigator.vibrate)navigator.vibrate(12);}catch(e){}
+});}catch(e){}}
 function menu(){
  var _sp0=!!ov.querySelector('[data-sp]');
  if(NG.on)ngEnd('ab');
@@ -6942,7 +6955,7 @@ function menu(){
  var gOk=Date.now()-(sv.gf||0)>=4*3600000,qDn=QD.filter(function(q){return sv.qc[q[0]];}).length;
  function sb(a,ic,t,st,dot){return `<button class='sb_${a.replace(/[^a-z]/g,'')}' data-a='${a}'><b>${ic}</b>${t}${st?`<small class='mSt'>${st}</small>`:''}${dot?`<i class='mDot'></i>`:''}</button>`;}
  var h=`<i data-menu></i><i data-main></i><div class='mtop'><button class='chip prof' data-a='prof'><img src='${prev(av,sv.sk[av]||0,48)}' width='34' height='34'><span><b>${esc(sv.nm)}</b><small>רמה ${lvl}</small></span></button><div class='r mCur' style='gap:6px;flex-wrap:nowrap'><span class='chip mPill'><i>🏆</i><b>${trTot()}</b><button class='mPlus' data-a='tr' aria-label='דרך הגביעים'>+</button></span><span class='chip mPill'><i>🪙</i><b>${sv.gold}</b><button class='mPlus' data-a='shop' aria-label='חנות'>+</button></span><span class='chip mPill'><i>💎</i><b>${sv.dm}</b><button class='mPlus' data-a='shop' aria-label='חנות'>+</button></span></div><div class='r' style='gap:4px;flex-wrap:nowrap'><button class='chip mGear' data-a='cfg' aria-label='הגדרות'>⚙️</button></div></div>`;
- h+=`<div class='mmid'><div class='mside'>${sb('shop',LB_IC.shop,'חנות',gOk?'מתנה מחכה':'',gOk)}${sb('cat:rw',LB_IC.gift,'פרסים',qDn+'/'+QD.length+' משימות',qDn<QD.length&&false)}${sb('cat:hr',SHIELD_IC,'גיבורים')}</div><div class='mhero'><i class='mGlow' aria-hidden='true'></i><button class='mstageB' style='background:none' data-a='pick:0' aria-label='בחר גיבור'><div class='mstage' id='mStage'><img src='${prev(sel[0],sv.sk[sel[0]]||0,200)}' width='150' height='150' alt=''></div></button>${(function(){var L=[];if(c0.cry){L.push(c0.cry,c0.cry);}if(gOk)L.push('מחכה לך מתנה בחנות!','מחכה לך מתנה בחנות!');if(!((sv.st&&sv.st.w)||0)&&!trTot())L.push('יאללה, הקרב הראשון מחכה!');return L.length?`<div class='mSay' aria-hidden='true'>${esc(L[Math.floor(Math.random()*L.length)])}</div>`:'';})()}</div><div class='mside'>${sb('maps',LB_IC.map,'מפות',selMap>=0?esc(wd.n):'אקראי')}${sb('cat:md',LB_IC.modes,'מצבים',ev===selMode?'🔥':'')}</div></div>`;
+ h+=`<div class='mmid'><div class='mside'>${sb('shop',LB_IC.shop,'חנות',gOk?'מתנה מחכה':'',gOk)}${sb('cat:rw',LB_IC.gift,'פרסים',qDn+'/'+QD.length+' משימות',qDn<QD.length&&false)}${sb('cat:hr',SHIELD_IC,'גיבורים')}</div><div class='mhero'><i class='mGlow' aria-hidden='true'></i><button class='mstageB' style='background:none' aria-label='לחץ על הגיבור כדי לראות אותו בתנועה'><div class='mstage' id='mStage'><img src='${prev(sel[0],sv.sk[sel[0]]||0,200)}' width='150' height='150' alt=''></div></button>${(function(){var L=[];if(c0.cry){L.push(c0.cry,c0.cry);}if(gOk)L.push('מחכה לך מתנה בחנות!','מחכה לך מתנה בחנות!');if(window.__lbRes==='w'){L=['ניצחון יפה! עוד סיבוב?'];}else if(window.__lbRes==='l'){L=['לא נורא, עוד סיבוב ונחזור חזקים!'];}window.__lbRes=null;if(!((sv.st&&sv.st.w)||0)&&!trTot())L.push('יאללה, הקרב הראשון מחכה!');return L.length?`<div class='mSay' aria-hidden='true'>${esc(L[Math.floor(Math.random()*L.length)])}</div>`:'';})()}</div><div class='mside'>${sb('maps',LB_IC.map,'מפות',selMap>=0?esc(wd.n):'אקראי')}${sb('cat:md',LB_IC.modes,'מצבים',ev===selMode?'🔥':'')}</div></div>`;
  np=1;h+=`<div class='mbot'>`;
  for(i=1;i<np;i++)h+=`<button class='chip' data-a='pick:${i}'><img src='${prev(sel[i],sv.sk[sel[i]]||0,40)}' width='24' height='24'> P${i+1}</button>`;
  var smm=MODES.filter(function(m){return m[0]===selMode;})[0]||MODES[0];
@@ -6951,7 +6964,8 @@ function menu(){
  h+=`<button class='play' data-a='play'><i class='mTri' aria-hidden='true'></i>שחק</button></div>`;
  showOv(h);ov.classList.toggle('lbEnter',!window.__lbSeen&&_sp0);if(_sp0)window.__lbSeen=1;
  ov.style.background='radial-gradient(circle at 50% 40%,'+wd.b+' 0%,'+wd.c+' 55%,#0b1020 100%)';
- menuDress();
+
+ menuDress();lbPoke(c0);
 }
 /* main menu dressing: painted garden backdrop + live 3D hero on a glowing platform (falls back to the picture) */
 function menuDress(){
@@ -7112,7 +7126,7 @@ function pause(){if(state!=="play")return;state="pause";releaseAll();ngCliIdle()
 function pauseOv(){showOv('<h1>⏸ מושהה</h1><button class="big" data-a="res">המשך</button><button class="c" style="width:auto;padding:0 14px" data-a="menu">תפריט</button><small>🔊 צליל, 🎥 מצלמה ו־🎯 ירי אוטומטי — בהגדרות ⚙️</small>'+tnHtml());}
 function resume(){if(state!=="pause")return;state="play";ov.classList.add("hide");}
 function gameOver(){
- if(NG.on&&NG.host)ngEnd('lose');
+ window.__lbRes='l';if(NG.on&&NG.host)ngEnd('lose');
  state="over";releaseAll();
  var rec=score>sv.best,g=earn(false);
  showOv("<i data-scr></i><i data-res></i><div class='vsW' style=\"--vi:url('"+imgU('lose')+"');--vb:url('"+IMGB.lose+"')\"><div class='vsA'>"+isFxH('lose')+"<div class='vsHero' id='vsHero'></div><div class='lsP'><b>💀 המשחק נגמר</b><small>🪙 +"+g+" לאוצר</small><small>"+(mode==='show'?"🏅 מקום "+showRank()+" מתוך "+(SHOWN+1):"גל "+wave+" · ניקוד "+score)+"</small><small>"+(rec?"🏆 שיא חדש!":"שיא: "+sv.best)+'</small></div><button class="big lsG" data-a="go">שחק שוב</button><button class="c lsM" data-a="menu">תפריט</button></div></div>');
