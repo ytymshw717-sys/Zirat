@@ -649,7 +649,7 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 .lowq #ov.mainM .mside button,.lowq #ov.mainM .play,.lowq #ov.mainM .play:after{animation:none}
 @media (prefers-reduced-motion:reduce){#ov.mainM .mside button,#ov.mainM .play,#ov.mainM .play:after{animation:none}}
 @media (orientation:landscape) and (max-height:450px){#ov.mainM .mside button b svg{width:26px;height:26px}#ov.mainM .mside button{padding:3px 2px;min-height:0}#ov.mainM .mSt{font-size:10px}#ov.mainM .mSay{top:-10%}}
-@media (orientation:landscape) and (max-height:450px){#ov.mainM .mmid>.mside:first-child{position:relative;top:12px}}
+@media (orientation:landscape) and (max-height:450px){#ov.mainM .mmid>.mside:first-child{position:relative;top:22px}}
 @media (orientation:landscape) and (max-height:360px){#ov.mainM .mmid>.mside:first-child{top:24px}#ov.mainM .mSay{font-size:13px}#ov.mainM .mSt{display:none}}
 /* v79 lobby entry choreography (first visit per page load only; hidden states live only in keyframes) */
 @keyframes lbInR{from{translate:70px 0;opacity:0}}
@@ -685,6 +685,17 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 .lowq #ov.mainM .play{animation:none}
 @media (prefers-reduced-motion:reduce){#ov.mainM .play,#ov.mainM.lbEnter .play{animation:none}}
 #ov.mainM .mSay.now{animation-delay:0s}
+#ov.mainM .mNext{display:block;width:calc(100% - 16px);margin:5px 8px 0;padding:6px 10px 7px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#5b86e8,#3558b8);color:#fff;font:900 12px/1.25 inherit;text-align:center;cursor:pointer;box-shadow:0 3px 0 rgba(20,30,90,.5)}
+#ov.mainM .mNext span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ov.mainM .mNext i{display:block;height:6px;margin-top:4px;border-radius:4px;background:rgba(10,20,60,.55);overflow:hidden}
+#ov.mainM .mNext i b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffd25a,#ff8fc0)}
+#ov.mainM .mNext.wait{background:linear-gradient(180deg,#ffb23d,#e0701a);box-shadow:0 3px 0 rgba(110,50,0,.55)}
+#ov.mainM .mNext.wait span{animation:lbNudge 1.8s ease-in-out infinite}
+@keyframes lbNudge{0%,100%{translate:0 0}50%{translate:0 -1.5px}}
+body.lowq #ov.mainM .mNext.wait span{animation:none}
+@media (prefers-reduced-motion:reduce){#ov.mainM .mNext.wait span{animation:none}}
+@media (orientation:landscape) and (max-height:420px){#ov.mainM .mFoot{display:none}}
+@media (max-height:360px){#ov.mainM .mNext{margin-top:3px;padding:4px 8px 5px;font-size:11px}}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
@@ -6935,13 +6946,27 @@ gift:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><
 map:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><defs><linearGradient id='lbC' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff3cf'/><stop offset='1' stop-color='#e6c98a'/></linearGradient></defs><path d='M6 11l12-4 12 4 12-4v30l-12 4-12-4-12 4z' fill='url(#lbC)' stroke='#4a2c0a' stroke-width='2.2' stroke-linejoin='round'/><path d='M18 7v30M30 11v30' stroke='#4a2c0a' stroke-width='1.6' opacity='.55'/><path d='M12 30c4-2 6 2 10-1' fill='none' stroke='#2fa57f' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='1 4'/><path d='M27 17l8 8M35 17l-8 8' stroke='#d6401a' stroke-width='3.4' stroke-linecap='round'/></svg>",
 modes:"<svg viewBox='0 0 48 48' width='34' height='34' aria-hidden='true'><path d='M10 9l26 26M38 9L12 35' stroke='#3a1408' stroke-width='9' stroke-linecap='round'/><path d='M10 9l26 26M38 9L12 35' stroke='#f1f5f9' stroke-width='5' stroke-linecap='round'/><path d='M31 31l8 8M17 31l-8 8' stroke='#3a1408' stroke-width='8' stroke-linecap='round'/><path d='M31 31l8 8M17 31l-8 8' stroke='#ffb347' stroke-width='4.4' stroke-linecap='round'/><path d='M28 28l6 6M20 28l-6 6' stroke='#3a1408' stroke-width='7' stroke-linecap='round'/><path d='M28 28l6 6M20 28l-6 6' stroke='#ffd25a' stroke-width='3.4' stroke-linecap='round'/></svg>"};
 /* lobby: tapping the hero makes it act, speak and say a line */
+/* lobby: next pass reward strip + count-up of numbers after a battle */
+function lbNext(){var L=Math.min(30,Math.floor(sv.xp/120)),w=null,t;
+ function cl(r){return !r?'':r.h!==undefined?'🦸 '+CH[r.h].nk:r.s?'🎨 סקין אגדי':r.b?(r.b===3?'🎊 תיבת על':'📦 תיבה'):r.d?'💎 '+r.d:'🪙 '+r.g;}
+ for(t=1;t<=L;t++){if(!sv.cl[t]){w=t;break;}}
+ var pc=L>=30?100:Math.round(sv.xp%120/1.2);
+ if(w)return {c:'wait',t:'פרס מחכה · שלב '+w+' · '+cl(PF[w-1]),p:pc};
+ if(L>=30)return {c:'max',t:'שלב 30 הושלם',p:100};
+ return {c:'nx',t:'הפרס הבא · שלב '+(L+1)+' · '+cl(PF[L]),p:pc};}
+function lbCount(){try{var P=ov.querySelectorAll('.mPill b'),cur=[trTot(),sv.gold,sv.dm],old=window.__lbCur,bar=ov.querySelector('.mNext i b');window.__lbCur=cur.concat([sv.xp]);
+ if(!old||document.body.classList.contains('lowq')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+ for(var i=0;i<3;i++)(function(i){var el=P[i];if(!el||!(cur[i]>old[i]))return;var a=old[i],b=cur[i],t0=performance.now()+500+i*300;el.textContent=a;
+  (function f(n){if(!el.isConnected)return;var k=Math.min(1,Math.max(0,(n-t0)/700));el.textContent=k>=1?b:Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(performance.now());})(i);
+ if(bar&&sv.xp>old[3]&&Math.floor(sv.xp/120)===Math.floor(old[3]/120)){var f0=Math.round(old[3]%120/1.2),f1=bar.style.width;bar.style.transition='none';bar.style.width=f0+'%';bar.offsetWidth;bar.style.transition='width .9s ease-out .9s';bar.style.width=f1;}
+ }catch(e){}}
 function lbPoke(c0){try{var b=ov.querySelector('.mstageB');if(!b)return;b.addEventListener('click',function(){
  var now=Date.now();if(window.__lbPk&&now-window.__lbPk<900)return;window.__lbPk=now;
  var G=window.G3;
  if(G&&G.show&&G.ready&&G.ready()&&sv.cfg.q!==0){var st=document.getElementById('mStage'),img=G.menuImg&&G.menuImg(),melee=!c0.kind||{wave:1,lunge:1,slam:1}[c0.kind],pool=melee?['slash','kick','punch','victory']:['shoot','kick','wave','victory'];
   G.show(st,sel[0],sv.sk[sel[0]]||0,{menu:true,bgImg:!!img,acts:[pool[Math.floor(Math.random()*pool.length)]]});
   clearTimeout(window.__lbPkT);window.__lbPkT=setTimeout(function(){try{if(state!=='menu')return;var st2=document.getElementById('mStage');if(st2)G.show(st2,sel[0],sv.sk[sel[0]]||0,{menu:true,bgImg:!!(G.menuImg&&G.menuImg())});}catch(e){}},2600);}
- var lines=[c0.cry,c0.cry,'יאללה, לקרב!','אני מוכן לפעולה!'].filter(Boolean),h=ov.querySelector('.mhero');
+ var lines=[c0.cry,c0.cry,'יאללה, לקרב!','בואו נראה מה יש לנו!'].filter(Boolean),h=ov.querySelector('.mhero');
  if(h){var o=h.querySelector('.mSay');if(o)o.remove();var d=document.createElement('div');d.className='mSay now';d.setAttribute('aria-hidden','true');d.textContent=lines[Math.floor(Math.random()*lines.length)];h.appendChild(d);setTimeout(function(){d.remove();},5200);}
  try{if(sv.cfg.vo!==false)vox(c0.vp||180,'a',.28,.3,.7);}catch(e){}
  try{if(sv.cfg.vb!==false&&navigator.vibrate)navigator.vibrate(12);}catch(e){}
@@ -6960,12 +6985,12 @@ function menu(){
  for(i=1;i<np;i++)h+=`<button class='chip' data-a='pick:${i}'><img src='${prev(sel[i],sv.sk[sel[i]]||0,40)}' width='24' height='24'> P${i+1}</button>`;
  var smm=MODES.filter(function(m){return m[0]===selMode;})[0]||MODES[0];
  h+=`<div class='mModeW'><button class='mc sel' id='mdSel' data-a='cat:md' style='display:flex;align-items:center;gap:8px;text-align:start;max-width:100%;min-width:0;overflow:hidden'><img src='${modeThumb(smm[0])}' width='72' height='41' style='border-radius:8px'><span>${smm[1]} <b>${smm[2]}</b>${smm[0]===ev?' 🔥':''}<br><small>קושי: ${DF[dfi][0]} · החלף ▾</small></span></button></div>`;
- h+=`<div class='mPanel'><button class='mTab' data-a='pick:0' aria-label='בחר גיבור'><i class='mPen'><svg viewBox='0 0 24 24' width='15' height='15' aria-hidden='true'><path d='M4 20l1-5L16 4l4 4L9 19z' fill='#fff' stroke='#1a4fa0' stroke-width='1.6' stroke-linejoin='round'/><path d='M14 6l4 4' stroke='#1a4fa0' stroke-width='1.6'/></svg></i><span><b>${c0.nk}</b><small>${c0.n} · ${c0.w}</small></span></button>${(!((sv.st&&sv.st.w)||0)&&!trTot())?`<div class='mGoal'>🎯 מטרה ראשונה: לנצח קרב אחד ולקחת גביע</div>`:`<div class='mCols'><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M7 3h10v6a5 5 0 0 1-10 0z' fill='#ffd25a' stroke='#5a3a08' stroke-width='1.6' stroke-linejoin='round'/><path d='M7 5H3.5c0 4 1.5 5.5 4 5.8M17 5h3.5c0 4-1.5 5.5-4 5.8' fill='none' stroke='#5a3a08' stroke-width='1.6'/><path d='M12 14v4M8 21h8M9 18h6' stroke='#5a3a08' stroke-width='2' stroke-linecap='round'/></svg> ${sv.tr[sel[0]]||0}</b><small>גביעים</small></div><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5-5.9-3.3-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z' fill='#ffe27a' stroke='#6e0f45' stroke-width='1.6' stroke-linejoin='round'/></svg> ${(sv.st&&sv.st.w)||0}</b><small>ניצחונות</small></div><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z' fill='#7ef0c4' stroke='#064d3a' stroke-width='1.6' stroke-linejoin='round'/><path d='M8 12.5l3 3 5-6' fill='none' stroke='#064d3a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg> ${lvh}</b><small>רמת גיבור</small></div></div>`}<div class='mFoot'><button class='chip' data-a='hi:${sel[0]}'>פרטים</button><button class='chip' data-a='skins:${sel[0]}'>סקינים</button><button class='chip' data-a='pick:0'>החלף גיבור</button></div></div>`;
+ h+=`<div class='mPanel'><button class='mTab' data-a='pick:0' aria-label='בחר גיבור'><i class='mPen'><svg viewBox='0 0 24 24' width='15' height='15' aria-hidden='true'><path d='M4 20l1-5L16 4l4 4L9 19z' fill='#fff' stroke='#1a4fa0' stroke-width='1.6' stroke-linejoin='round'/><path d='M14 6l4 4' stroke='#1a4fa0' stroke-width='1.6'/></svg></i><span><b>${c0.nk}</b><small>${c0.n} · ${c0.w}</small></span></button>${(!((sv.st&&sv.st.w)||0)&&!trTot())?`<div class='mGoal'>🎯 מטרה ראשונה: לנצח קרב אחד ולקחת גביע</div>`:`<div class='mCols'><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M7 3h10v6a5 5 0 0 1-10 0z' fill='#ffd25a' stroke='#5a3a08' stroke-width='1.6' stroke-linejoin='round'/><path d='M7 5H3.5c0 4 1.5 5.5 4 5.8M17 5h3.5c0 4-1.5 5.5-4 5.8' fill='none' stroke='#5a3a08' stroke-width='1.6'/><path d='M12 14v4M8 21h8M9 18h6' stroke='#5a3a08' stroke-width='2' stroke-linecap='round'/></svg> ${sv.tr[sel[0]]||0}</b><small>גביעים</small></div><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5-5.9-3.3-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z' fill='#ffe27a' stroke='#6e0f45' stroke-width='1.6' stroke-linejoin='round'/></svg> ${(sv.st&&sv.st.w)||0}</b><small>ניצחונות</small></div><div><b><svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><path d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z' fill='#7ef0c4' stroke='#064d3a' stroke-width='1.6' stroke-linejoin='round'/><path d='M8 12.5l3 3 5-6' fill='none' stroke='#064d3a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg> ${lvh}</b><small>רמת גיבור</small></div></div>`}${(!((sv.st&&sv.st.w)||0)&&!trTot())?'':(function(){var n=lbNext();return `<button class='mNext ${n.c}' data-a='pass'><span>${n.t}</span><i aria-hidden='true'><b style='width:${n.p}%'></b></i></button>`;})()}<div class='mFoot'><button class='chip' data-a='hi:${sel[0]}'>פרטים</button><button class='chip' data-a='skins:${sel[0]}'>סקינים</button><button class='chip' data-a='pick:0'>החלף גיבור</button></div></div>`;
  h+=`<button class='play' data-a='play'><i class='mTri' aria-hidden='true'></i>שחק</button></div>`;
  showOv(h);ov.classList.toggle('lbEnter',!window.__lbSeen&&_sp0);if(_sp0)window.__lbSeen=1;
  ov.style.background='radial-gradient(circle at 50% 40%,'+wd.b+' 0%,'+wd.c+' 55%,#0b1020 100%)';
 
- menuDress();lbPoke(c0);
+ menuDress();lbPoke(c0);lbCount();
 }
 /* main menu dressing: painted garden backdrop + live 3D hero on a glowing platform (falls back to the picture) */
 function menuDress(){
