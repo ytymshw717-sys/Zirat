@@ -665,6 +665,10 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 #ov.mainM.lbEnter .play{animation:lbPop .6s .55s cubic-bezier(.2,1.5,.4,1) backwards,lbBreath 2.8s 1.2s ease-in-out infinite}
 .lowq #ov.mainM.lbEnter .mtop,.lowq #ov.mainM.lbEnter .mside,.lowq #ov.mainM.lbEnter .mPanel,.lowq #ov.mainM.lbEnter .mModeW{animation:none}
 @media (prefers-reduced-motion:reduce){#ov.mainM.lbEnter .mtop,#ov.mainM.lbEnter .mside,#ov.mainM.lbEnter .mPanel,#ov.mainM.lbEnter .mModeW,#ov.mainM.lbEnter .play{animation:none}}
+/* v79 lobby: springy press response */
+#ov.mainM .mside button,#ov.mainM .play,#ov.mainM #mdSel,#ov.mainM .mFoot .chip,#ov.mainM .mPill .mPlus,#ov.mainM .mTab,#ov.mainM .mtop button.chip{transition:scale .16s cubic-bezier(.3,1.7,.5,1),filter .12s}
+#ov.mainM .mside button:active,#ov.mainM #mdSel:active,#ov.mainM .mFoot .chip:active,#ov.mainM .mPill .mPlus:active,#ov.mainM .mTab:active,#ov.mainM .mtop button.chip:active{scale:.93}
+#ov.mainM .play:active{animation:none;scale:.93;filter:brightness(1.08)}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
