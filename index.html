@@ -662,9 +662,11 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 #ov.mainM.lbEnter .mmid>.mside:last-child{animation:lbInL .6s .2s cubic-bezier(.2,1.25,.4,1) backwards}
 #ov.mainM.lbEnter .mPanel{animation:lbInUp .6s .3s cubic-bezier(.2,1.2,.4,1) backwards}
 #ov.mainM.lbEnter .mModeW{animation:lbInUp .6s .4s cubic-bezier(.2,1.2,.4,1) backwards}
+#ov.mainM.lbEnter .mInfoL{animation:lbInUp .6s .32s cubic-bezier(.2,1.2,.4,1) backwards}
+#ov.mainM.lbEnter .mBadges,#ov.mainM.lbEnter .mTools{animation:lbPop .55s .7s cubic-bezier(.2,1.5,.4,1) backwards}
 #ov.mainM.lbEnter .play{animation:lbPop .6s .55s cubic-bezier(.2,1.5,.4,1) backwards,lbBreath 2.8s 1.2s ease-in-out infinite}
-.lowq #ov.mainM.lbEnter .mtop,.lowq #ov.mainM.lbEnter .mside,.lowq #ov.mainM.lbEnter .mPanel,.lowq #ov.mainM.lbEnter .mModeW{animation:none}
-@media (prefers-reduced-motion:reduce){#ov.mainM.lbEnter .mtop,#ov.mainM.lbEnter .mside,#ov.mainM.lbEnter .mPanel,#ov.mainM.lbEnter .mModeW,#ov.mainM.lbEnter .play{animation:none}}
+.lowq #ov.mainM.lbEnter .mInfoL,.lowq #ov.mainM.lbEnter .mBadges,.lowq #ov.mainM.lbEnter .mTools,.lowq #ov.mainM.lbEnter .mtop,.lowq #ov.mainM.lbEnter .mside,.lowq #ov.mainM.lbEnter .mPanel,.lowq #ov.mainM.lbEnter .mModeW{animation:none}
+@media (prefers-reduced-motion:reduce){#ov.mainM.lbEnter .mInfoL,#ov.mainM.lbEnter .mBadges,#ov.mainM.lbEnter .mTools,#ov.mainM.lbEnter .mtop,#ov.mainM.lbEnter .mside,#ov.mainM.lbEnter .mPanel,#ov.mainM.lbEnter .mModeW,#ov.mainM.lbEnter .play{animation:none}}
 /* v79 lobby: springy press response */
 #ov.mainM .mside button,#ov.mainM .play,#ov.mainM #mdSel,#ov.mainM .mFoot .chip,#ov.mainM .mPill .mPlus,#ov.mainM .mTab,#ov.mainM .mtop button.chip{transition:scale .16s cubic-bezier(.3,1.7,.5,1),filter .12s}
 #ov.mainM .mside button:active,#ov.mainM #mdSel:active,#ov.mainM .mFoot .chip:active,#ov.mainM .mPill .mPlus:active,#ov.mainM .mTab:active,#ov.mainM .mtop button.chip:active{scale:.93}
@@ -754,7 +756,7 @@ body.lowq #ov.mainM .mNext.wait span{animation:none}
 #ov.mainM .mside button[class^=sb_]>b svg{width:40px!important;height:40px!important}
 #ov.mainM .mside button[class^=sb_]:before{top:3px;height:30%}
 #ov.mainM .mside button[class^=sb_] .mSt{font-size:10px}
-#ov.mainM .mside button[class^=sb_] .mDot{top:-14px;right:-6px}}
+#ov.mainM .mside button[class^=sb_] .mDot{top:-6px;left:-6px;right:auto}
 @media (orientation:landscape) and (max-height:360px){#ov.mainM .mside{gap:6px!important}#ov.mainM .mside button[class^=sb_]{width:62px;padding:17px 3px 3px!important;font-size:12px;margin-top:12px}#ov.mainM .mside button[class^=sb_]>b svg{width:32px!important;height:32px!important}}
 #ov.mainM .mCur .mPill:nth-child(n){background:rgba(6,9,30,.62);border:0;box-shadow:inset 0 0 0 2px rgba(5,7,26,.9);padding-inline:4px 4px}
 #ov.mainM .mPill>i{font-size:24px;filter:drop-shadow(0 2px 0 #05071a) drop-shadow(0 0 7px rgba(255,255,255,.45))}
