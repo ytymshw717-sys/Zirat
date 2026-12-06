@@ -675,7 +675,7 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 .lowq #ov.mainM .mGlow{animation:none}
 @media (prefers-reduced-motion:reduce){#ov.mainM .mGlow{animation:none}}
 /* v79 lobby: mode card with depth, warm "+" buttons, halo around play */
-#ov.mainM #mdSel{background:linear-gradient(105deg,rgba(255,255,255,.3) 0 9%,rgba(255,255,255,0) 9%),radial-gradient(ellipse at 20% 0,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),linear-gradient(180deg,#a8ec3e 0%,#5fb31f 55%,#37800f 100%);border:3px solid #fff3c4;border-radius:22px 12px 22px 12px;box-shadow:0 0 0 2px #24520a,0 5px 0 2px #24520a,0 9px 16px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)}
+#ov.mainM #mdSel{background:linear-gradient(105deg,rgba(255,255,255,.3) 0 9%,rgba(255,255,255,0) 9%),radial-gradient(ellipse at 20% 0,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),linear-gradient(180deg,#8fd62f 0%,#368a10 55%,#25690a 100%);border:3px solid #fff3c4;border-radius:22px 12px 22px 12px;box-shadow:0 0 0 2px #24520a,0 5px 0 2px #24520a,0 9px 16px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)}
 #ov.mainM #mdSel img{border:2px solid #fff3c4;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 #ov.mainM .mPill .mPlus{background:radial-gradient(circle at 35% 28%,#fff6b8,#f4b83a 60%,#c27c0a);color:#4a2c00;border:2px solid #7a4a00;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:0 2px 0 #5a3500}
 #ov.mainM .mtop button.chip[data-a=cfg]{background:linear-gradient(180deg,#3b2a6e,#1c1346);border-color:#ffd25a}
@@ -2644,7 +2644,7 @@ function r3frame(g){
   var e0=g.ps[0]&&R3.ents.get(g.ps[0]),lx=0,lz=0;if(e0&&e0.vx!=null){lx=Math.max(-1.1,Math.min(1.1,e0.vx*.2));lz=Math.max(-.8,Math.min(.8,e0.vz*.2));}
   var kl=1-Math.exp(-2.5*cdt);R3.lx=(R3.lx||0)+(lx-(R3.lx||0))*kl;R3.lz=(R3.lz||0)+(lz-(R3.lz||0))*kl;
   if(R3.first){R3.tx=tx;R3.tz=tz;R3.first=false;}var kc=1-Math.exp(-((window.__TN&&window.__TN.cam)||7)*cdt);R3.tx+=(tx+R3.lx-R3.tx)*kc;R3.tz+=(tz+R3.lz-R3.tz)*kc;
-  var yaw=(g.YAW||0),D=11.6*.78,H2=11*.78,thc=arenaTheme(g.WI);if(thc&&thc.garden){D=12.6;H2=6.3;}else if(thc&&thc.neon){D=9.2;H2=15;}var pk=R3.cam.aspect<1?Math.min(2.1,.95/R3.cam.aspect):1;D*=pk;H2*=pk;   /* portrait: step the camera back so heroes keep the landscape size */var amp=g.shake>0?Math.min(1,g.shake/.2)*.16*(window.__TN&&window.__TN.shk!=null?window.__TN.shk:1):0,shx=amp*Math.sin(t*53),shz=amp*Math.cos(t*47);
+  var yaw=(g.YAW||0),D=11.6*.78,H2=11*.78,thc=arenaTheme(g.WI);if(thc&&thc.garden){D=12.6;H2=6.3;}else if(thc&&thc.neon){D=9.2;H2=15;}var pk=R3.cam.aspect<1?Math.min(2.1,.95/R3.cam.aspect):1;D*=pk;H2*=pk;   /* portrait: step the camera back so heroes keep the landscape size */var amp=g.shake>0?Math.pow(Math.min(1,g.shake/.3),2)*.22*(window.__TN&&window.__TN.shk!=null?window.__TN.shk:1):0,shx=amp*(.7*Math.sin(t*53)+.3*Math.sin(t*29+1.3)),shz=amp*(.7*Math.cos(t*47)+.3*Math.sin(t*23+.6));
   R3.cam.position.set(R3.tx+Math.sin(yaw)*D*.72+shx,H2+shz*.5,R3.tz+Math.cos(yaw)*D*.72+shz);R3.cam.lookAt(R3.tx+shx*.5,0,R3.tz-.2);
   r3fxStep(cdt);try{r3psStep(cdt);r3blastStep(cdt);r3dashStep(t);}catch(e2){}
   R3.sun.position.set(R3.tx+6,14,R3.tz+5);R3.sun.target.position.set(R3.tx,0,R3.tz);
