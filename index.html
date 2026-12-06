@@ -1966,7 +1966,7 @@ function r3world(g){
  if(R3.world===fkey){if(R3.okey!==okey)r3obs(g,okey);return;}R3.world=fkey;
  var wg=R3.wg;while(wg.children.length)wg.remove(wg.children[0]);
  R3.own.m.forEach(function(m){m.dispose();});R3.own.g.forEach(function(x){x.dispose();});R3.own.t.forEach(function(t){t.dispose();});R3.own={m:[],g:[],t:[]};
- var own=R3.own,T=R3.T,wi=g.WI,th=arenaTheme(wi);R3.hs=th.neon?1.3:1;
+ var own=R3.own,T=R3.T,wi=g.WI,th=arenaTheme(wi);R3.hs=th.neon?1.3:1.2;
  function LM(c){var m=new THREE.MeshLambertMaterial({color:c});own.m.push(m);return m;}
  function BM(c,op){var o={color:c};if(op){o.transparent=true;o.opacity=op;}var m=new THREE.MeshBasicMaterial(o);own.m.push(m);return m;}
  R3.sc.background=new THREE.Color(th.sky);R3.sc.fog=null;
@@ -5907,7 +5907,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='85',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='86',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
