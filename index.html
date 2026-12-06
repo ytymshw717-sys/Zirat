@@ -496,7 +496,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #ov .qsArr,#ov .qsOk{flex:none;font-size:24px;font-weight:900;color:#9fd0ff;width:24px;text-align:center}
 #ov .qsE{padding:20px;text-align:center;opacity:.8}
 @media (orientation:portrait){#ov .qsWrap{flex-direction:column}#ov .qsTabs{width:100%;flex-direction:row}#ov .qsT{flex:1;justify-content:center;font-size:12px;padding:6px 4px}#ov .qsAll{min-width:0}#ov .qsTop{flex-wrap:wrap}#ov .qsRw{min-width:0;font-size:14px;padding:3px 8px}}
-@media (orientation:landscape) and (max-height:430px){#ov.mainM .mstage canvas{top:-8px!important;height:calc(100% + 8px)!important}#ov.mainM .mmid{margin-bottom:16px}}
+@media (orientation:landscape) and (max-height:430px){#ov.mainM .mstage canvas{top:-48px!important;height:calc(100% + 48px)!important}#ov.mainM .mmid{margin-bottom:16px}}
 #top .ib{flex:none}#top>span:first-child,#top .tsc{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}#rot{color:#fff}
 @media (orientation:portrait){#top{gap:5px;padding:4px 6px}#top>span:first-child{font-size:13px;padding:2px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}#top .tsc{font-size:13px;padding:1px 8px}}
 @media (orientation:landscape){body.gdn #stage{background:linear-gradient(rgba(12,10,30,.42),rgba(12,10,30,.42)),var(--gbg,none) center/cover}}
@@ -767,6 +767,8 @@ body.lowq #ov.mainM .mNext.wait span{animation:none}
 #ov.mainM #mdSel span{font-size:17px;font-weight:900}#ov.mainM #mdSel small{color:#7dffc8!important;font-size:12px}
 @media (orientation:landscape) and (max-width:700px){#ov.mainM .mModeW{flex-basis:240px}#ov.mainM .mInfoL{flex-basis:190px}}
 #ov.mainM .mBd svg{width:26px!important;height:26px!important}
+@media (orientation:landscape){#ov.mainM .mSay{left:31%;top:10%}#ov.mainM .mSay:after{left:auto;right:14px}}
+@media (orientation:landscape) and (max-height:360px){#ov.mainM .mstage canvas{top:-30px!important;height:calc(100% + 30px)!important}#ov.mainM .mSay{top:2%}}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
