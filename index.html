@@ -576,6 +576,13 @@ body{font-family:'ZiratF',"Arial Rounded MT Bold","Trebuchet MS",system-ui,-appl
 #sup.lk:after,#gad.lk:after{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);white-space:nowrap;font:900 10px ZiratF,system-ui,sans-serif;color:#2a1a00;background:#ffe36b;border-radius:8px;padding:1px 6px;pointer-events:none;top:auto;right:auto;border:0;animation:none;width:auto;height:auto}
 #sup.lk:after{content:'רמה 3'}
 #gad.lk:after{content:'רמה 5'}
+/* v78 rewards hub: big cards with live status; maps: sticky back button */
+.navBig{max-width:560px;gap:10px}
+.navBig button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 8px;font-size:17px;font-weight:900;border-radius:16px;background:linear-gradient(180deg,rgba(60,100,210,.55),rgba(20,35,100,.7));border:2px solid rgba(150,190,255,.6)}
+.navBig button b{font-size:34px}
+.navBig button small{display:block;font-size:12px;font-weight:700;opacity:.85;margin-top:2px}
+@media (orientation:portrait){.navBig{grid-template-columns:1fr;max-width:340px}.navBig button{flex-direction:row;gap:14px;padding:14px 16px}.navBig button span{text-align:start}}
+.mpBk{position:sticky;bottom:6px;z-index:5;background:rgba(15,23,42,.95)}
 /* v78 portrait hint: smaller, fades out */
 #rot{font-size:11px;padding:5px 10px;opacity:.88}
 /* v78 defeat screen: visible button labels (art buttons are blank) */
@@ -6186,9 +6193,9 @@ function drawPeers(so){
 }
 function maps(){
  state='menu';
- var h=`<h1>🗺️ מפות</h1><small>בחר מפה לכל משחק</small><div style='display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%'><button class='c${selMap<0?' sel':''}' style='width:auto;height:auto;padding:8px;font-size:13px;min-height:130px' data-a='mp:-1'><div style='font-size:36px;margin-top:20px'>🎲</div>אקראי</button>`;
+ var h=`<h1>🗺️ מפות</h1><small>בחר מפה לכל משחק</small><div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;width:100%'><button class='c${selMap<0?' sel':''}' style='width:auto;height:auto;padding:8px;font-size:13px;min-height:130px' data-a='mp:-1'><div style='font-size:36px;margin-top:20px'>🎲</div>אקראי</button>`;
  WORLDS.forEach(function(w,i){h+=`<button class='c${selMap===i?' sel':''}' style='width:auto;height:auto;padding:6px;font-size:12px;text-shadow:0 1px 3px #000;background:linear-gradient(135deg,${w.a},${w.b} 60%,${w.c})' data-a='mp:${i}'><img src='${mapThumb(i)}' width='96' height='54' style='border-radius:8px;border:2px solid rgba(255,255,255,.6)'><br>${w.em} ${w.n}<br><small>${OBN[w.ob]}</small></button>`;});
- h+=`</div><button class='c' style='width:auto;padding:0 14px' data-a='menu'>◀ חזרה</button>`;showOv(h);
+ h+=`</div><button class='c mpBk' style='width:auto;padding:0 14px' data-a='menu'>◀ חזרה</button>`;showOv(h);
 }
 function menuV5(){
  state='menu';
@@ -6803,7 +6810,7 @@ function modesIS(){
  var el=document.querySelector('#ov .mdS');if(el){if(sc)el.scrollTop=sc;else{var o=el.querySelector('.mdR.mdOn');if(o&&o.offsetTop>el.clientHeight*.6)el.scrollTop=o.offsetTop-el.clientHeight*.35;}}}
 function catWin(k){
  state='menu';var h,nb=function(a,ic,t){return `<button data-a='cg:${k}:${a}'><b>${ic}</b>${t}</button>`;};
- if(k==='rw')h=`<i data-scr></i><div class='pkH'><i>🎁</i><span>פרסים</span></div><div class='nav'>${nb('qs','📜','משימות')}${nb('pass','🎟️','מסלול')}${nb('tr','🏆','שביל התהילה')}</div>`;
+ if(k==='rw'){var qDn=QD.filter(function(q){return sv.qc[q[0]];}).length,pLv=Math.min(30,Math.floor(sv.xp/120)),nb2=function(a,ic,t,st){return `<button data-a='cg:rw:${a}'><b>${ic}</b><span>${t}<small>${st}</small></span></button>`;};h=`<i data-scr></i><div class='pkH'><i>🎁</i><span>פרסים</span></div><div class='nav navBig'>${nb2('qs','📜','משימות',qDn+'/'+QD.length+' הושלמו')}${nb2('pass','🎟️','מסלול',pLv>=30?'הושלם ✅':'שלב '+pLv+'/30')}${nb2('tr','🏆','שביל התהילה','🏆 '+trTot())}</div>`;}
  else if(k==='hr'){if(isLand()){hubIS();return;}h=`<i data-scr></i><i data-rr='hub'></i><div class='pkH'><i>🦸</i><span>גיבורים</span></div><div class='nav'>${nb('heroes','⬆️','שדרוג')}${nb('skall','🎨','סקינים')}${nb('pick:0','👆','בחר גיבור')}${nb('hi:'+sel[0],'ℹ️','הגיבור שלי')}${nb('prof','👤','פרופיל')}</div>`;}
  else{modesIS();return;var ev=evNow();h=`<i data-scr></i><div class='pkH'><i>🎮</i><span>מצבי משחק</span></div><div class='mdG'>`;
   MODES.forEach(function(m){h+=`<button class='mc mdC${selMode===m[0]?' sel':''}' data-a='sm:${m[0]}'><img src='${modeThumb(m[0])}' width='88' height='50'><span>${m[1]} ${m[2]}${m[0]===ev?' 🔥':''}</span></button>`;});
