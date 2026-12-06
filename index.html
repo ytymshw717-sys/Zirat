@@ -783,7 +783,7 @@ function weapon(ch,wp,T){
 /* ---------- 3D versions of every map (theme + obstacles from the map's own layout) ---------- */
 var TH=[
  {sky:'#7cc6f5',fog:[34,70],hs:'#dbeafe',hg:'#3f6212',hi:.62,sc:'#fff4d6',si:.72,out:'#2f6b2a',wall:'#5b3a1a',top:'#8a5a2b',kit:'valley'},
- {sky:'#f4d39a',fog:[34,70],hs:'#fff7e6',hg:'#a16207',hi:.66,sc:'#fff1c2',si:.8,out:'#d6b06a',wall:'#a0723a',top:'#d9a066',kit:'dune',fr:'dune',rim:['#9c6c30','#e0b66e'],bush:['#6f8f3a','#86a647','#9bbc57']},
+ {sky:'#f4d39a',fog:[34,70],hs:'#fff7e6',hg:'#a16207',hi:.66,sc:'#fff1c2',si:.8,out:'#d6b06a',wall:'#a0723a',top:'#d9a066',kit:'dune',fr:'dune',rim:['#7a5320','#b8873f'],bush:['#6f8f3a','#86a647','#9bbc57']},
  {sky:'#cdeaff',fog:[30,66],hs:'#f0f9ff',hg:'#7dd3fc',hi:.72,sc:'#ffffff',si:.62,out:'#e8f6ff',wall:'#7fb6d9',top:'#d6f0ff',kit:'ice',bush:['#6fb7de','#8fcdee','#b8e4f7']},
  {sky:'#2a0c0c',fog:[22,48],hs:'#fca5a5',hg:'#450a0a',hi:.5,sc:'#ffb38a',si:.7,out:'#ff4d00',outGlow:1,wall:'#3b1b1b',top:'#ff7a1a',topGlow:1,kit:'lava',bush:['#3a1c1c','#5a2a1a','#7a3a14']},
  {sky:'#ffd6ec',fog:[34,70],hs:'#fff1f8',hg:'#f472b6',hi:.7,sc:'#ffffff',si:.62,out:'#ffb3d9',wall:'#f472b6',top:'#ffffff',kit:'candy',bush:['#f472b6','#f9a8d4','#fbcfe8']},
@@ -1877,6 +1877,7 @@ function r3hedge(list,Bk,LM,T,th){var rc=th&&th.rim,rim=LM(rc?rc[0]:'#2c2a6a'),r
  function add(m,geo,sx,sy,sz,x,y,z,ry,sh){var o=new THREE.Mesh(geo,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.rotation.y=ry||0;o.updateMatrixWorld(true);var k=m.uuid+(sh?'s':'');var e=Bk[k]||(Bk[k]={m:m,s:!!sh,l:[]});var gg=geo.index?geo.toNonIndexed():geo.clone();gg.applyMatrix4(o.matrixWorld);e.l.push(gg);}
  list.forEach(function(b,bi){var R=b.r*R3U,x=r3x(b.x),z=r3z(b.y),w=R*2,d=R*1.7;
   add(rim,T.box,w,.3,d,x,.15,z,0,1);add(rimT,T.box,w+.06,.06,d+.06,x,.31,z,0,0);
+  if(th&&th.fr){var c4=T.cone4||(T.cone4=new THREE.ConeGeometry(1,1,4));for(var q=0;q<110;q++){var u=((q*37)%110)/110,v2=((q*53)%110)/110,bx=x-w/2+.12+(w-.24)*u,bz=z-d/2+.12+(d-.24)*v2,hh=.8+(((q*7)%5)/5)*.7;add(gs[q%3],c4,.26,hh,.26,bx,.3+hh/2,bz,q*1.7,1);}return;}
   var nx=5,nz=4;for(var a=0;a<nx;a++)for(var c=0;c<nz;c++){var h=(((a*7+c*13+bi*5)%5)/5);var px=x-w/2+w*(a+.5)/nx,pz=z-d/2+d*(c+.5)/nz;
    add(gs[(a+c+bi)%3],T.ico||(T.ico=new THREE.IcosahedronGeometry(1,1)),w/nx*.62,.42+h*.18,d/nz*.66,px,.42+h*.08,pz,a+c,1);}});}
 /* walls, neon strips, corner towers and dark machinery around the arena */
@@ -1995,6 +1996,7 @@ function r3frame3(wg,own,T,kind){var B={},M4=new THREE.Matrix4(),Q=new THREE.Qua
   /* side pylons with a carved sun disc */
   [[-1,0],[1,0],[0,-1]].forEach(function(c,ix){var x=c[0]*(X+.6),z=c[1]*(Z+.6),h=c[1]?2.4:1.6;part(T.box,'#a97a36',0,c[0]?1.1:2.4,h,c[0]?2.4:1.1,x,h/2,z,0,1);
    part(T.box,TQ,1,c[0]?1.16:.5,.12,c[0]?.5:1.16,x,h-.25,z,0,0);part(T.box,WT,0,c[0]?1.2:2.5,.12,c[0]?2.5:1.2,x,h+.06,z,0,0);part(T.cyl,'#f3d28a',0,.34,.06,.34,x+(c[0]?-c[0]*.58:0),h*.55,z+(c[1]?-c[1]*.58:0),Math.PI/2*(c[0]?0:1),0,0);});
+  for(i=0;i<5;i++){var bx2=-X+3+i*(2*X-6)/4;part(T.cyl,'#5a3a12',0,.07,1.4,.07,bx2,2.2,-Z-.45,0,1);part(T.box,'#2bb5a6',0,.8,1.0,.05,bx2,2.05,-Z-.1,0,0);part(T.cyl,'#f3d28a',0,.2,.04,.2,bx2,2.15,-Z-.07,0,0);}
   /* dunes and a stepped ziggurat behind the walls: depth, no clutter */
   for(i=0;i<22;i++){var side=i%3,bx,bz;if(side===0){bx=-X-2+rnd()*(2*X+4);bz=-Z-2.6-rnd()*3.4;}else{bx=(side===1?-1:1)*(X+2.6+rnd()*3.4);bz=-Z-1+rnd()*(2*Z+2);}
    var hh=.9+rnd()*1.9,ww=1.4+rnd()*2;part(T.box,rnd()<.5?'#9d6f30':'#aa7a38',0,ww,hh,ww,bx,hh/2,bz,rnd(),0);if(rnd()<.45)part(T.box,TQ,1,ww*.7,.06,ww+.02,bx,hh*.65,bz,0,0);}
@@ -2007,8 +2009,8 @@ function r3frame3(wg,own,T,kind){var B={},M4=new THREE.Matrix4(),Q=new THREE.Qua
   var m=b.basic?new THREE.MeshBasicMaterial({color:b.col}):new THREE.MeshLambertMaterial({color:b.col});own.m.push(m);var me=new THREE.Mesh(G,m);me.castShadow=!!b.sh;me.receiveShadow=!b.basic;wg.add(me);}
  if(!R3.low&&typeof r3glow==='function'&&kind==='dune'){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){var s2=r3glow('#ffb347',1.6);s2.position.set(c[0]*(X+.55),(c[1]<0?2.2:.9)+1.0,c[1]*(Z+.5));s2.scale.set(1.5,1.5,1);wg.add(s2);});}
 }
-function duneObelisk(i,LM,BM,T){var g=new THREE.Group(),b=LM('#b8873f'),l=LM('#e6c27a'),d=LM('#7a5320'),t=BM('#2bb5a6');function pb(geo,m,sx,sy,sz,px,py,pz,ry){var o=new THREE.Mesh(geo,m);o.scale.set(sx,sy,sz);o.position.set(px,py,pz);o.rotation.y=ry||0;o.castShadow=o.receiveShadow=true;g.add(o);}
- pb(T.box,d,1.3,.22,1.3,0,.11,0);pb(T.box,b,.9,1.5,.9,0,.97,0);pb(T.box,l,1.0,.1,1.0,0,1.77,0);pb(T.cone,l,.75,.5,.75,0,2.05,0,.785);pb(T.box,t,.94,.09,.94,0,1.2,0);pb(T.box,t,.94,.09,.94,0,.55,0);g.rotation.y=(i%4)*.2;return g;}
+function duneObelisk(i,LM,BM,T){var G0=new THREE.Group(),g=new THREE.Group();G0.add(g);var b=LM('#b8873f'),l=LM('#e6c27a'),d=LM('#7a5320'),t=BM('#2bb5a6');function pb(geo,m,sx,sy,sz,px,py,pz,ry){var o=new THREE.Mesh(geo,m);o.scale.set(sx,sy,sz);o.position.set(px,py,pz);o.rotation.y=ry||0;o.castShadow=o.receiveShadow=true;g.add(o);}
+ pb(T.box,d,1.3,.22,1.3,0,.11,0);pb(T.box,b,.9,1.5,.9,0,.97,0);pb(T.box,l,1.0,.1,1.0,0,1.77,0);pb(T.cone,t,.42,.8,.42,0,2.22,0,.785);pb(T.box,t,.94,.09,.94,0,1.2,0);pb(T.box,t,.94,.09,.94,0,.55,0);g.scale.setScalar(2.1);g.rotation.y=(i%4)*.2;return G0;}
 function duneChest(i,LM,BM,T){var g=new THREE.Group(),b=LM('#b8873f'),d=LM('#7a5320'),t=BM('#2bb5a6'),l=LM('#e6c27a');function pb(geo,m,sx,sy,sz,px,py,pz){var o=new THREE.Mesh(geo,m);o.scale.set(sx,sy,sz);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);}
  pb(T.box,b,1.4,1.0,1.4,0,.5,0);pb(T.box,d,1.5,.16,1.5,0,1.0,0);pb(T.box,l,1.2,.12,1.2,0,1.1,0);pb(T.box,d,1.46,.16,1.46,0,.08,0);pb(T.box,t,1.0,.1,.04,0,.55,.71);pb(T.box,t,.04,.1,1.0,.71,.55,0);pb(T.cyl,l,.34,.05,.34,0,1.18,0);g.rotation.y=i*.35;return g;}
 /*MAPKIT-START v87: per-map scenery kits (floor art lives in paintKit, 3D surroundings + ambient effect here). Visual only: layouts, radii and WORLDS order are untouched. */
@@ -5509,7 +5511,7 @@ function paintKit(b,w){
  }else if(w.kit==='dune'){
   /* calm mid-tone flagstone courtyard: big bevelled slabs, one sun emblem, turquoise border inlay. No scatter. */
   b.fillStyle='#8a5f2c';b.fillRect(0,0,W,H);
-  var cols=['#c9a468','#c29c60','#cfaa6e','#bf985c'],T0=80;
+  var cols=['#bfa070','#b79869','#c6a878','#b39466'],T0=80;
   for(var r=0;r*T0<H+T0;r++)for(var c=0;c*T0<W+T0;c++){var x0=c*T0+2,y0=r*T0+2,sw=T0-4,cl=cols[(r*3+c*5+((r*c)%3))%4];
    b.fillStyle=cl;b.fillRect(x0,y0,sw,sw);b.fillStyle='rgba(255,240,205,.22)';b.fillRect(x0,y0,sw,3);b.fillRect(x0,y0,3,sw);b.fillStyle='rgba(90,55,15,.22)';b.fillRect(x0,y0+sw-3,sw,3);b.fillRect(x0+sw-3,y0,3,sw);}
   b.save();b.translate(W/2,H/2);
@@ -6128,7 +6130,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='88',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='90',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
