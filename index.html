@@ -7121,14 +7121,14 @@ function update(dt){
   if(!tg)return;
   if(tg.inBush&&!(tg.rev>0)&&td>75&&mode!=='ball'){if(e.lkx==null){e.lkx=tg.x+(Math.random()-.5)*60;e.lky=tg.y+(Math.random()-.5)*60;}tg={x:e.lkx,y:e.lky,r:1,hp:1,ghost:1};td=Math.hypot(tg.x-e.x,tg.y-e.y)||1;if(td<30)e.stun=Math.max(e.stun,.25);}else e.lkx=null;
   if(mode==='ball'&&bl&&td>80){tg={x:bl.x,y:bl.y,r:bl.r,hp:1};td=Math.hypot(bl.x-e.x,bl.y-e.y);}if(mode==='heist'){var sf=safeObj();if(sf&&td>90){tg={x:sf.x,y:sf.y,r:sf.r,hp:1};td=Math.hypot(sf.x-e.x,sf.y-e.y);}}e.dir=tg.x<e.x?-1:1;if(e.t==='archer'){archerTick(e,tg,td,dt);e.stun=Math.max(e.stun,.05);}if(e.t==='boss'||e.t==='tank')rangedTick(e,tg,td,dt);
-  if(e.stun>0)e.stun-=dt;
+  if(e.stun>0){e.stun-=dt;e.ms=.2;}
   else{
    var dx=tg.x-e.x,dy=tg.y-e.y,d=td||1,base=tg.r+e.r;
    if(e.state==="chase"){
-    if(d>base+8){mvAround(e,dx/d,dy/d,e.speed*dt);e.walk+=dt*10;}
+    if(d>base+8){if(e.ms==null){e.ms=1;e.sv=.93+Math.random()*.14;e.wp=Math.random()*6.28;}e.ms+=(1-e.ms)*(1-Math.exp(-6*dt));var wa=d>150?Math.sin(e.walk*.3+e.wp)*.2:0,ca=Math.cos(wa),sa=Math.sin(wa),ux=dx/d,uy=dy/d;mvAround(e,ux*ca-uy*sa,ux*sa+uy*ca,e.speed*dt*e.sv*(.35+.65*e.ms));e.walk+=dt*10*(.4+.6*e.ms);}
     if(d<=base+d0.reach-8&&e.cd<=0){e.state="wind";e.wind=d0.wind;}
    }else{
-    e.wind-=dt;
+    e.wind-=dt;e.ms=.2;
     if(e.wind<=0){
      for(j=0;j<ps.length;j++){var q=ps[j];if(q.hp>0&&Math.hypot(q.x-e.x,q.y-e.y)<=q.r+e.r+d0.reach)hurt(q,Math.round(d0.dmg*(1+(dif-1)*.5)),e.x,e.y);}
      if(mode==='ball'&&bl&&Math.hypot(bl.x-e.x,bl.y-e.y)<=bl.r+e.r+d0.reach+8){bl.vx=(Math.random()-.5)*160;bl.vy=340;}if(mode==='heist'){var sf2=safeObj();if(sf2&&Math.hypot(sf2.x-e.x,sf2.y-e.y)<=sf2.r+e.r+d0.reach+6)hitSafe(d0.dmg);}e.cd=1.1;e.state="chase";
