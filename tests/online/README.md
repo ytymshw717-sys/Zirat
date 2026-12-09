@@ -4,6 +4,6 @@
 
 הרצה (כל בדיקה בנפרד, כדי להישאר מתחת למגבלת זמן):
 
-    NODE_PATH=<node_modules עם playwright> node tests/online/m.js t1   # t1 … t9
+    NODE_PATH=<node_modules עם playwright> node tests/online/m.js t1   # t1 … t10
 
 השרת המקומי מחקה את פרוטוקול PeerJS; ההתנהגות מול השרת האמיתי (peerjs.com) ומול טלפונים אמיתיים לא נבדקה כאן.
