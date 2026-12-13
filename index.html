@@ -6373,7 +6373,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='95',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='96',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -7591,7 +7591,7 @@ function amR(pl){return Math.max(.75,(pl.ch.cd||.5)*1.55)*(pl.rage>0?.4:1);}
 function doAttack(pl){
  pl.rev=1.2;pl.la=tTime;pl.shN=(pl.shN||0)+1;var ch=pl.ch;pl.cd=ch.cd*(pl.rage>0?.4:1);pl.atk=.18;pl.aimT=.32;
  var near=null,nd=pl.aimO>0?0:(pl.ch.kind?pl.ch.rng+30:85),i;if(pl.aimO>0){pl.fx=pl.ax;pl.fy=pl.ay;pl.dir=pl.fx<0?-1:1;}
- if(!(pl.aimO>0)){near=autoTgt(pl,nd);if(near)nd=Math.hypot(near.x-pl.x,near.y-pl.y);}
+ if(!(pl.aimO>0)){var lk=pl===ps[0]&&!pl.net?pl._af:null;if(afOk(lk)&&Math.hypot(lk.x-pl.x,lk.y-pl.y)<=nd+(lk.r||0)){near=pl._tg=lk;}else near=autoTgt(pl,nd);if(near)nd=Math.hypot(near.x-pl.x,near.y-pl.y);}
  if(near){var lp=leadPt(pl,near),lx=lp[0]-pl.x,ly=lp[1]-pl.y,l=Math.hypot(lx,ly)||1;pl.fx=lx/l;pl.fy=ly/l;pl.dir=pl.fx<0?-1:1;if(pl.ch.kind==='bomb')nd=l;}
  if(Math.random()<.3)vox((pl.ch.vp||180)*1.1,pl.ch.vw||'a',.12,.16,.85);noise(.09,1800,.05);pl.aimD=near?nd:ch.rng;if(pl.aimO>0)pl.aimD=ch.rng*Math.max(.2,Math.min(1,pl.aimP==null?1:pl.aimP));if(!near){var bs=null,bd=nd;structs.forEach(function(t){if(t.hp<=0)return;var d=Math.hypot(t.x-pl.x,t.y-pl.y)-t.r;if(d<bd){bd=d;bs=t;}});if(bs){var l2=Math.hypot(bs.x-pl.x,bs.y-pl.y)||1;pl.fx=(bs.x-pl.x)/l2;pl.fy=(bs.y-pl.y)/l2;pl.dir=pl.fx<0?-1:1;pl.aimD=bd+bs.r;}}if(mode==='pvp'&&rm)pvSend(pl);if(ch.kind){fire(pl);return;}structs.forEach(function(t){if(t.hp<=0)return;var dx=t.x-pl.x,dy=t.y-pl.y,d=Math.hypot(dx,dy);if(d<=ch.rng+t.r&&(d<t.r+pl.r+6||(dx*pl.fx+dy*pl.fy)/(d||1)>.3))hitStruct(t,ch.dmg*(pl.bD>0?1.6:1)*UP.dmg*pl.lm,pl);});
  var dm=ch.dmg*(pl.bD>0?1.6:1)*UP.dmg*pl.lm;fxe({k:'melee',x:pl.x,y:pl.y,fx:pl.fx,fy:pl.fy,r:ch.rng,h:ch.idx});
@@ -7674,7 +7674,7 @@ function update(dt){
  for(i=0;i<ps.length;i++){
   pl=ps[i];if(pl.hp<=0)continue;
   var k=pl.net?ngInp(pl):inp(i),ch=pl.ch;
-  if(i===0&&!pl.net&&!k.a&&pl.cd<=0&&pl.am>=amC(pl)-1e-6&&!aiming){var afT=afTgt(pl);if(afT){pl._tg=afT;k.a=true;}}
+  if(i===0&&!pl.net&&!aiming){var afT=afTgt(pl);if(afT&&k.a)pl._tg=afT;}  /* v96: no auto-fire. The lock (gold ring) only shows what a tap will hit; the hero fires when the player taps/holds, or drags to aim by hand */
   if(pl.lhp!=null&&pl.hp<pl.lhp-.01)pl.rgT=0;pl.rgT=(pl.rgT||0)+dt;if(pl.rgT>3&&pl.hp<pl.mhp){pl.hp=Math.min(pl.mhp,pl.hp+pl.mhp*.12*dt);if((pl.rgP=(pl.rgP||0)-dt)<=0&&parts.length<120){pl.rgP=.3;parts.push({x:pl.x+(Math.random()-.5)*18,y:pl.y-6,vx:0,vy:-34,life:.5,c:'#86efac',r:0});}}pl.lhp=pl.hp;
   if(pl.inv>0)pl.inv-=dt;if(pl.cd>0)pl.cd-=dt;if(pl.atk>0)pl.atk-=dt;if(pl.am==null)pl.am=3;if(pl.am<3)pl.am=Math.min(3,pl.am+dt/amR(pl));if(pl.amE>0)pl.amE-=dt;if(pl.spcd>0)pl.spcd-=dt;if(pl.spin>0)pl.spin-=dt;
   if(pl.bS>0)pl.bS-=dt;if(pl.bD>0)pl.bD-=dt;if(pl.sh>0)pl.sh-=dt;
