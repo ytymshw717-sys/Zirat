@@ -984,29 +984,31 @@ function weapon(ch,wp,T){
 
 /* ---------- 3D versions of every map (theme + obstacles from the map's own layout) ---------- */
 var TH=[
- {sky:'#7cc6f5',hedge:1,bw:'#8d7a58',bt:'#d8c28e',gr0:[0.05, 0.38, 0.16],gr1:[0.42, 0.92, 0.3],shd:'#0b3a14',em:'#1a3a10',fog:[34,70],hs:'#dbeafe',hg:'#3f6212',hi:.62,sc:'#fff4d6',si:.72,out:'#2f6b2a',wall:'#5b3a1a',top:'#8a5a2b',kit:'valley'},
- {sky:'#e8b878',bw:'#a9743c',bt:'#ecc27c',fog:[34,70],hs:'#ffe9c8',hg:'#8a5a2a',hi:.5,sc:'#ffe2ae',si:.5,out:'#d6b06a',wall:'#a0723a',top:'#d9a066',kit:'dune',fr:'dune',rim:['#7a5320','#b8873f'],bush:['#6f8f3a','#86a647','#9bbc57']},
- {sky:'#cdeaff',hedge:1,bw:'#7fb6d9',bt:'#e9f8ff',gr0:[0.2, 0.5, 0.72],gr1:[0.82, 0.96, 1.0],shd:'#5f9cc4',em:'#1c3a55',fog:[30,66],hs:'#f0f9ff',hg:'#7dd3fc',hi:.72,sc:'#ffffff',si:.62,out:'#e8f6ff',wall:'#7fb6d9',top:'#d6f0ff',kit:'ice',bush:['#6fb7de','#8fcdee','#b8e4f7']},
- {sky:'#2a0c0c',hedge:1,bw:'#4a2c33',bt:'#ff7a1a',gr0:[0.22, 0.06, 0.05],gr1:[0.8, 0.28, 0.08],shd:'#200808',em:'#3a1400',fog:[22,48],hs:'#fca5a5',hg:'#450a0a',hi:.5,sc:'#ffb38a',si:.7,out:'#ff4d00',outGlow:1,wall:'#3b1b1b',top:'#ff7a1a',topGlow:1,kit:'lava',bush:['#3a1c1c','#5a2a1a','#7a3a14']},
- {sky:'#ffd6ec',hedge:1,bw:'#f472b6',bt:'#ffffff',gr0:[0.5, 0.3, 0.82],gr1:[0.98, 0.84, 1.0],shd:'#a855f7',em:'#3a1a55',fog:[34,70],hs:'#fff1f8',hg:'#f472b6',hi:.7,sc:'#ffffff',si:.62,out:'#ffb3d9',wall:'#f472b6',top:'#ffffff',kit:'candy',bush:['#f472b6','#f9a8d4','#fbcfe8']},
- {sky:'#8fd8ff',hedge:1,bw:'#b4730e',bt:'#fde68a',gr0:[0.03, 0.38, 0.24],gr1:[0.38, 0.92, 0.5],shd:'#06503a',em:'#0e3a20',fog:[34,70],hs:'#ecfeff',hg:'#0e7490',hi:.66,sc:'#fff7e0',si:.74,out:'#38bdf8',wall:'#a16207',top:'#fde68a',kit:'bay',bush:['#2fa05a','#38b36a','#4ac47a']},
- {sky:'#141a33',hedge:1,bw:'#3b4a63',bt:'#8da2c0',gr0:[0.16, 0.1, 0.38],gr1:[0.56, 0.42, 0.96],shd:'#0a0820',em:'#1a1240',fog:[24,55],hs:'#a5b4fc',hg:'#0f172a',hi:.48,sc:'#c7d2fe',si:.6,out:'#0b1020',wall:'#334155',top:'#64748b',kit:'shadow',bush:['#3a3270','#4c3f94','#5b4fb0']},
- {sky:'#06141f',hedge:1,bw:'#0f766e',bt:'#22d3ee',gr0:[0.55, 0.08, 0.38],gr1:[1.0, 0.55, 0.82],shd:'#2a0620',em:'#401030',fog:[24,55],hs:'#99f6e4',hg:'#042f2e',hi:.5,sc:'#ccfbf1',si:.55,out:'#042f2e',wall:'#0f766e',top:'#22d3ee',topGlow:1,kit:'jungle',bush:['#0f766e','#14b8a6','#2dd4bf']},
- {sky:'#a6d8ff',hedge:1,bw:'#8d8780',bt:'#cfc7b8',gr0:[0.08, 0.36, 0.14],gr1:[0.46, 0.86, 0.3],shd:'#0b3a14',em:'#183a10',fog:[34,70],hs:'#ffeedd',hg:'#4d7c3a',hi:.56,sc:'#ffd9aa',si:.7,out:'#4e8a3a',wall:'#8d8780',top:'#bdb5a8',garden:1},
- {sky:'#2a2f55',hedge:1,bw:'#6b7186',bt:'#aab0c8',gr0:[0.08, 0.32, 0.38],gr1:[0.42, 0.88, 0.82],shd:'#06202a',em:'#103a40',fog:[34,70],hs:'#cdd5ff',hg:'#3a3a5a',hi:.62,sc:'#ffd6ae',si:.62,out:'#3d6b3a',wall:'#6b7186',top:'#9aa0b6',garden:2},
- {sky:'#0c0b26',hedge:1,bw:'#2e2c6e',bt:'#38e1ff',gr0:[0.45, 0.08, 0.48],gr1:[1.0, 0.42, 0.9],shd:'#1a0620',em:'#401040',fog:[30,66],hs:'#cfd3f5',hg:'#262046',hi:.58,sc:'#e6e9ff',si:.6,out:'#14123a',wall:'#2e2c6e',top:'#38e1ff',topGlow:1,neon:1}
+ {sky:'#7cc6f5',hedge:1,bw:'#8d7a58',bt:'#d8c28e',gr0:[0.05, 0.38, 0.16],gr1:[0.42, 0.92, 0.3],shd:'#0b3a14',em:'#1a3a10',fog:[34,70],hs:'#dbeafe',hg:'#3f6212',hi:.62,sc:'#fff4d6',si:.72,out:'#2f6b2a',wall:'#5b3a1a',top:'#8a5a2b',kit:'valley',bv:['#8d7a58','#9a8763','#7d6c4e','#a89572']},
+ {sky:'#e8b878',bw:'#a9743c',bt:'#ecc27c',fog:[34,70],hs:'#ffe9c8',hg:'#8a5a2a',hi:.5,sc:'#ffe2ae',si:.5,out:'#d6b06a',wall:'#a0723a',top:'#d9a066',kit:'dune',bv:['#a9743c','#b98349','#966534','#c4915a'],fr:'dune',rim:['#7a5320','#b8873f'],bush:['#6f8f3a','#86a647','#9bbc57']},
+ {sky:'#cdeaff',hedge:1,bw:'#7fb6d9',bt:'#e9f8ff',gr0:[0.2, 0.5, 0.72],gr1:[0.82, 0.96, 1.0],shd:'#5f9cc4',em:'#1c3a55',fog:[30,66],hs:'#f0f9ff',hg:'#7dd3fc',hi:.72,sc:'#ffffff',si:.62,out:'#e8f6ff',wall:'#7fb6d9',top:'#d6f0ff',kit:'ice',bv:['#7fb6d9','#93c5e4','#6aa6cc','#a5d0ea'],bush:['#6fb7de','#8fcdee','#b8e4f7']},
+ {sky:'#2a0c0c',hedge:1,bw:'#4a2c33',bt:'#ff7a1a',gr0:[0.22, 0.06, 0.05],gr1:[0.8, 0.28, 0.08],shd:'#200808',em:'#3a1400',fog:[22,48],hs:'#fca5a5',hg:'#450a0a',hi:.5,sc:'#ffb38a',si:.7,out:'#ff4d00',outGlow:1,wall:'#3b1b1b',top:'#ff7a1a',topGlow:1,kit:'lava',bv:['#3b1b1b','#4a2a2a','#2c1818','#523030'],bush:['#3a1c1c','#5a2a1a','#7a3a14']},
+ {sky:'#ffd6ec',hedge:1,bw:'#f472b6',bt:'#ffffff',gr0:[0.5, 0.3, 0.82],gr1:[0.98, 0.84, 1.0],shd:'#a855f7',em:'#3a1a55',fog:[34,70],hs:'#fff1f8',hg:'#f472b6',hi:.7,sc:'#ffffff',si:.62,out:'#ffb3d9',wall:'#f472b6',top:'#ffffff',kit:'candy',bv:['#f472b6','#f9a8d4','#c4b5fd','#fcd9a8'],bush:['#f472b6','#f9a8d4','#fbcfe8']},
+ {sky:'#8fd8ff',hedge:1,bw:'#b4730e',bt:'#fde68a',gr0:[0.03, 0.38, 0.24],gr1:[0.38, 0.92, 0.5],shd:'#06503a',em:'#0e3a20',fog:[34,70],hs:'#ecfeff',hg:'#0e7490',hi:.66,sc:'#fff7e0',si:.74,out:'#38bdf8',wall:'#a16207',top:'#fde68a',kit:'bay',bv:['#b4730e','#c4842a','#a2650c','#8a6a3a'],bush:['#2fa05a','#38b36a','#4ac47a']},
+ {sky:'#141a33',hedge:1,bw:'#3b4a63',bt:'#8da2c0',gr0:[0.16, 0.1, 0.38],gr1:[0.56, 0.42, 0.96],shd:'#0a0820',em:'#1a1240',fog:[24,55],hs:'#a5b4fc',hg:'#0f172a',hi:.48,sc:'#c7d2fe',si:.6,out:'#0b1020',wall:'#334155',top:'#64748b',kit:'shadow',bv:['#3b4a63','#46567a','#2f3b52','#4f5d78'],bush:['#3a3270','#4c3f94','#5b4fb0']},
+ {sky:'#06141f',hedge:1,bw:'#0f766e',bt:'#22d3ee',gr0:[0.55, 0.08, 0.38],gr1:[1.0, 0.55, 0.82],shd:'#2a0620',em:'#401030',fog:[24,55],hs:'#99f6e4',hg:'#042f2e',hi:.5,sc:'#ccfbf1',si:.55,out:'#042f2e',wall:'#0f766e',top:'#22d3ee',topGlow:1,kit:'jungle',bv:['#0f766e','#13857b','#0b655e','#1a8a72'],bush:['#0f766e','#14b8a6','#2dd4bf']},
+ {sky:'#a6d8ff',hedge:1,bw:'#8d8780',bt:'#cfc7b8',gr0:[0.08, 0.36, 0.14],gr1:[0.46, 0.86, 0.3],shd:'#0b3a14',em:'#183a10',fog:[34,70],hs:'#ffeedd',hg:'#4d7c3a',hi:.56,sc:'#ffd9aa',si:.7,out:'#4e8a3a',wall:'#8d8780',top:'#bdb5a8',garden:1,bv:['#8d8780','#9c968d','#7c766f','#a89f90']},
+ {sky:'#2a2f55',hedge:1,bw:'#6b7186',bt:'#aab0c8',gr0:[0.08, 0.32, 0.38],gr1:[0.42, 0.88, 0.82],shd:'#06202a',em:'#103a40',fog:[34,70],hs:'#cdd5ff',hg:'#3a3a5a',hi:.62,sc:'#ffd6ae',si:.62,out:'#3d6b3a',wall:'#6b7186',top:'#9aa0b6',garden:2,bv:['#6b7186','#7a8098','#5c6277','#858ba3']},
+ {sky:'#0c0b26',hedge:1,bw:'#2e2c6e',bt:'#38e1ff',gr0:[0.45, 0.08, 0.48],gr1:[1.0, 0.42, 0.9],shd:'#1a0620',em:'#401040',fog:[30,66],hs:'#cfd3f5',hg:'#262046',hi:.58,sc:'#e6e9ff',si:.6,out:'#14123a',wall:'#2e2c6e',top:'#38e1ff',topGlow:1,neon:1,bv:['#2e2c6e','#3a3786','#26245a','#43408f']}
 ];
 function arenaTheme(wi){return TH[wi]||TH[0];}
 
 /* v95 wall block: one themed tile of a contiguous wall (materials cached per arena build so the blocks merge into one mesh) */
 function blkMesh(i,wi,LM,BM,T){
  var th=TH[wi]||TH[0],C=T.blkC;
- if(!C){C=T.blkC={b:[LM(th.bw||th.wall),LM(th.bw||th.wall)],d:LM(th.wall),t:th.topGlow?BM(th.bt||th.top):LM(th.bt||th.top)};C.b[1].color.multiplyScalar(.93);}
+ if(!C){var bv=th.bv||[th.bw||th.wall,th.bw||th.wall,th.bw||th.wall,th.bw||th.wall],kb=th.bv?[1,.95,1.05,.9]:[1,.92,1.07,.86];C=T.blkC={b:bv.map(function(c,q){var m=LM(c);m.color.multiplyScalar(kb[q%4]);return m;}),d:LM(th.wall),t:th.topGlow?BM(th.bt||th.top):LM(th.bt||th.top)};}
+ var hj=((((i+1)*2654435761)>>>0)%1000)/1000,hs=.8+.42*hj,vi=(i*5+(i>>2))%C.b.length;
  var g=new THREE.Group();
  function pb(geo,m,sx,sy,sz,px,py,pz){var o=new THREE.Mesh(geo,m);o.scale.set(sx,sy,sz);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);}
  pb(T.box,C.d,1.64,.34,1.64,0,.17,0);
- pb(T.box,C.b[i%2],1.6,1.55,1.6,0,.34+.775,0);
- pb(T.box,C.t,1.72,.24,1.72,0,.34+1.55+.12,0);
+ pb(T.box,C.b[vi],1.6,1.55*hs,1.6,0,.34+.775*hs,0);
+ pb(T.box,C.t,1.72,.24,1.72,0,.34+1.55*hs+.12,0);
+ g.rotation.y=(hj-.5)*.14;
  return g;
 }
 function obMesh(K,i,wi,LM,BM,T){
@@ -6418,7 +6420,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='98',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='99',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
