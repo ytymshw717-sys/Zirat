@@ -8,8 +8,8 @@ NAV=r'''/* v98: navigation. BFS flow field on a 16px grid built from the live ob
 var NV={sig:'',g:[null,null],fl:{},fo:[]};
 function nvPr(c){return c?22:14.5;}
 function nvGrid(c){var s=obs.length+'|',sx=0;for(var i=0;i<obs.length;i++)sx+=obs[i].x*1.3+obs[i].y;s+=Math.round(sx);if(s!==NV.sig){NV.sig=s;NV.g=[null,null];NV.fl={};NV.fo=[];}
- if(NV.g[c])return NV.g[c];var C=60,R=34,g=new Uint8Array(C*R),pr=nvPr(c);
- for(var y=0;y<R;y++)for(var x=0;x<C;x++){var cx=x*16+8,cy=y*16+8,b=0;for(var k=0;k<obs.length;k++){var o=obs[k];if(Math.hypot(cx-o.x,cy-o.y)<o.r+pr-4){b=1;break;}}g[y*C+x]=b;}
+ if(NV.g[c])return NV.g[c];var C=60,R=34,g=new Uint8Array(C*R),pr=nvPr(c),ur=pr/.8;
+ for(var y=0;y<R;y++)for(var x=0;x<C;x++){var cx=x*16+8,cy=y*16+8,b=(cx<ur||cx>960-ur||cy<ur||cy>540-ur)?1:0;if(!b)for(var k=0;k<obs.length;k++){var o=obs[k];if(Math.hypot(cx-o.x,cy-o.y)<o.r+pr-4){b=1;break;}}g[y*C+x]=b;}
  return NV.g[c]=g;}
 function nvFree(g,x,y,rad){var best=-1,bd=1e9,C=60,R=34;for(var dy=-rad;dy<=rad;dy++)for(var dx=-rad;dx<=rad;dx++){var xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=C||yy>=R||g[yy*C+xx])continue;var d=dx*dx+dy*dy;if(d<bd){bd=d;best=yy*C+xx;}}return best;}
 var NVN=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
