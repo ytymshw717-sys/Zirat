@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const pg=await c.newPage();
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(3500);
+const clk=async a=>{await pg.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');e&&e.click();},a);await pg.waitForTimeout(600);};
+await clk('legal');await clk('menu');await clk('maps');await clk('mp:0');await clk('cat:md');await clk('sm:survive');await clk('play');
+await pg.waitForFunction(()=>window.__arena&&window.__arena().state==='play',null,{timeout:45000});
+await pg.evaluate(()=>{const a=window.__arena(),p=a.ps[0];p.x=90;p.y=70;p.hp=p.mhp=1e9;a.enemies.length=0;});await pg.waitForTimeout(3500);
+const clip={x:0,y:0,width:240,height:80};
+await pg.screenshot({path:process.argv[3]+'_a.png',clip});await pg.waitForTimeout(1100);await pg.screenshot({path:process.argv[3]+'_b.png',clip});await b.close();})();
