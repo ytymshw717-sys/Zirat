@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const pg=await c.newPage();const errs=[];pg.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});pg.on('pageerror',e=>errs.push(String(e).slice(0,160)));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(3500);
+const clk=async a=>{await pg.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');e&&e.click();},a);await pg.waitForTimeout(500);};
+await clk('legal');await clk('menu');await clk('maps');await clk('mp:0');await clk('cat:md');await clk('sm:survive');await clk('play');
+await pg.waitForFunction(()=>window.__arena&&window.__arena().state==='play',null,{timeout:45000});await pg.waitForTimeout(1500);
+const clip={x:0,y:60,width:200,height:230};
+await pg.screenshot({path:process.argv[3]+'_a.png',clip});await pg.waitForTimeout(900);await pg.screenshot({path:process.argv[3]+'_b.png',clip});
+console.log('errs',JSON.stringify(errs.slice(0,3)));await b.close();})();
