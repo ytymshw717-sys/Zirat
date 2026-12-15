@@ -2472,7 +2472,7 @@ function r3world(g){
  R3.sc.background=new THREE.Color(th.sky);R3.sc.fog=null;
  R3.hemi.color.set(th.hs);R3.hemi.groundColor.set(th.hg);R3.hemi.intensity=th.hi+.08;R3.sun.color.set(th.sc);R3.sun.intensity=th.si;{var LK=window.__LOOK||'A';if(LK!=='C'){var wc=new THREE.Color(LK==='B'?'#ffd9a0':'#ffe6bd');R3.sun.color.lerp(wc,.55);R3.sun.intensity=th.si*1.06;R3.hemi.groundColor.lerp(new THREE.Color('#2b4a6a'),.45);}}
  var RPw=RP[wi];R3.real=!!(RPw&&window.__REAL!==0);R3.sunO=R3.real?RPw.lt.sun:[6,14,5];
- {var wantTM=R3.real?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;if(R3.r.toneMapping!==wantTM){R3.r.toneMapping=wantTM;R3.sc.traverse(function(o){if(o.material)[].concat(o.material).forEach(function(m){m.needsUpdate=true;});});}R3.r.toneMappingExposure=window.__EXP||(R3.real?RPw.lt.ex:1);}
+ {var wantTM=R3.real?(wi===0?THREE.ACESFilmicToneMapping:THREE.LinearToneMapping):THREE.NoToneMapping;if(R3.r.toneMapping!==wantTM){R3.r.toneMapping=wantTM;R3.sc.traverse(function(o){if(o.material)[].concat(o.material).forEach(function(m){m.needsUpdate=true;});});}R3.r.toneMappingExposure=window.__EXP||(R3.real?(wi===0?RPw.lt.ex:Math.max(.85,Math.min(1,RPw.lt.ex*.8))):1);}
  if(R3.real){var L8=RPw.lt;R3.sun.color.set(L8.sc);R3.sun.intensity=L8.si;R3.hemi.color.set(L8.h);R3.hemi.groundColor.set(L8.g);R3.hemi.intensity=L8.hi;}
  R3.cloud=null;
  // the classic map background itself becomes the 3D ground (downscaled copy: fast upload, low memory)
@@ -6582,7 +6582,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='106',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='107',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
