@@ -6064,19 +6064,18 @@ function worldInit(){try{if(sv.cfg.r3!==false&&window.G3&&G3.releasePR3)G3.relea
 }
 function safeObj(){return safeS&&safeS.hp>0?safeS:null;}
 function hitSafe(d){if(!safeS||safeS.hp<=0||state!=='play')return;safeS.hp-=d;safeS.flash=.15;shake=.15;noise(.1,400,.08);if(safeS.hp<=0){safeS.hp=0;burst(safeS.x,safeS.y,'#facc15',24);gameOver();}}
-var OBJT=0;
+var OBJT=0,QSH=0;
 function objText(){var g=goal?' · עד גל '+goal:'';
- if(teamLike())return '⚔️ הפל '+TEAMKO+' יריבים לפני שהזמן נגמר';
+ if(teamLike())return '⚔️ ראשון ל־'+TEAMKO+' הפלות מנצח';
  if(mode==='pvp')return '⚔️ הפל את היריבים כדי לנצח';
- if(mode==='siege')return '🏰 הרוס את כל המגדלים ואז את הלב';
- if(mode==='boss')return '👹 הרוג את הבוס ואת כולם'+g;
- if(mode==='heist')return '🔒 הגן על הכספת והרוג את כולם'+g;
+ if(mode==='boss')return goal?'👹 הרוג את הבוס ואת כולם'+g:'👹 הרוג את הבוסים · שרוד כמה שאפשר';
+ if(mode==='heist')return '🔒 הגן על הכספת · הרוג את כולם';
  if(mode==='gems')return '💎 אסוף '+gemGoal+' קריסטלים כדי לנצח';
  if(mode==='hot')return '🔥 עמוד במוקד הלהבה עד 100%';
  if(mode==='ball')return '⚽ הבקע 3 גולים לפני היריב';
- if(mode==='show')return '☠️ הרוג את כולם · האחרון שנשאר מנצח';
- if(mode==='train')return '';
- return goal?'☠️ הרוג את כולם כדי לנצח'+g:'☠️ הרוג את כולם בכל גל · שרוד כמה שאפשר';}
+ if(mode==='show')return '☠️ הרוג את כולם · האחרון מנצח';
+ if(mode==='train'||mode==='siege')return '';
+ return goal?'☠️ הרוג את כולם כדי לנצח'+g:'☠️ הרוג את כולם בכל גל · שרוד';}
 window.__objState=function(){return {t:objText(),on:OBJT<8,age:OBJT};};
 function modeText(){if(teamLike())return (NG.vs?'⚔️ ':'')+teamText();if(mode==='pvp')return '⚔️ קרב אונליין · קבוצה '+(myTeam?'ב':'א');if(mode==='ball')return '⚽ '+bscore[0]+' - '+bscore[1];if(mode==='show')return '☠️ נותרו '+enemies.length+' יריבים';if(mode==='heist')return '🔒 הגן על האוצר'+(goal?' · גל '+wave+'/'+goal:'');if(mode==='gems')return '💎 אסוף '+gems+'/'+gemGoal;if(mode==='hot')return '🔥 מוקד הלהבה '+Math.floor(hot)+'%';return '';}
 function modeTick(dt){
@@ -7708,11 +7707,11 @@ function qnew(){
  if(mode==='siege'||mode==='ball'||mode==='show'||mode==='train'||mode==='pvp'||mode==='gems'||mode==='hot'||teamLike()){Q=null;return;}
  var t=QS%(mode==='siege'||mode==='ball'||mode==='show'||mode==='train'||teamLike()?3:4),L=Math.floor(QS/4),k=["kill","chest","special","wave"][t],g=[8+3*L,1+L,3+L,wave+3][t];
  var tx=[ "הכה "+g+" אויבים","פתח "+g+(g===1?" תיבה":" תיבות"),"השתמש בספין "+g+" פעמים","שרוד עד גל "+g][t];
- Q={k:k,g:g,p:k==="wave"?wave:0,t:tx};
+ Q={k:k,g:g,p:k==="wave"?wave:0,t:tx};QSH=5;
 }
 function qp(k,n){
  if(!Q||Q.k!==k)return;
- Q.p=k==="wave"?n:Q.p+n;
+ Q.p=k==="wave"?n:Q.p+n;QSH=3.5;
  if(Q.p>=Q.g){
   score+=100;addCoins(60);scEl.textContent=score;sv.quests++;save();QS++;
   fl.push({x:W/2,y:140,t:"🎯 משימה הושלמה! +100⭐ +60💰",c:"#fde047",life:2});
@@ -8219,8 +8218,8 @@ function hud71(){
  if(goal&&!gx0&&mode!=='siege'){var bw=pw-26,bx=cx-bw/2,by=y+28-7,bf=Math.max(0,Math.min(1,(wave-1)/goal));hRR(bx,by,bw,4,2);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fill();if(bf>0){hRR(bx,by,Math.max(4,bw*bf),4,2);ctx.fillStyle='#fde047';ctx.fill();}}
  y+=33;
  if(state==='play')OBJT+=dt;var ot=OBJT<8?objText():'';
- if(ot){var oa=Math.max(0,Math.min(1,8-OBJT)),oS=[['🎯 '+ot,'#fff7d6']],of=13,ofn=function(){return '900 '+of+'px ZiratF,system-ui,Arial';};while(of>9&&segW(oS,ofn())+28>VW-12)of--;ctx.globalAlpha=Math.min(1,oa*1.5);segPill(oS,cx,y,24,ofn(),14,false,'rgba(120,53,15,.92)','rgba(253,224,71,.95)');ctx.globalAlpha=1;y+=28;}
- else if(Q){segPill([['🎯 '+Q.t+' ('+Math.min(Q.p,Q.g)+'/'+Q.g+')','#fde68a']],cx,y,22,'800 12.5px ZiratF,system-ui,Arial',12,false,'rgba(12,16,46,.86)','rgba(232,184,74,.7)');y+=26;}
+ if(ot){var oa=Math.max(0,Math.min(1,8-OBJT)),oS=[['🎯 '+ot,'#fff7d6']],of=13,ofn=function(){return '900 '+of+'px ZiratF,system-ui,Arial';};var oav=2*Math.min(cx-xL,xR-cx)-6;while(of>10&&segW(oS,ofn())+28>oav)of--;ctx.globalAlpha=Math.min(1,oa*1.5);segPill(oS,cx,y,24,ofn(),14,false,'rgba(120,53,15,.92)','rgba(253,224,71,.95)');ctx.globalAlpha=1;y+=28;}
+ else if(Q&&QSH>0){QSH-=dt;segPill([['🎯 '+Q.t+' ('+Math.min(Q.p,Q.g)+'/'+Q.g+')','#fde68a']],cx,y,22,'800 12.5px ZiratF,system-ui,Arial',12,false,'rgba(12,16,46,.86)','rgba(232,184,74,.7)');y+=26;}
  KF.forEach(function(k){ctx.globalAlpha=Math.min(1,k.t*2);segPill(k.s,cx,y,17,'800 10.5px ZiratF,system-ui,Arial',9,false,'rgba(8,10,30,.72)','rgba(255,255,255,.18)');y+=20;});ctx.globalAlpha=1;
  emDraw(dt,y);afMark();
 }
