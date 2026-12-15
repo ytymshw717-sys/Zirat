@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
-for(const [f,m] of [[process.argv[2],0],[process.argv[3],0]]){
+for(const [f,m] of [[process.argv[2],+(process.env.M||0)],[process.argv[3],+(process.env.M||0)]]){
 const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const pg=await c.newPage();
 await pg.goto('file://'+f);await pg.waitForTimeout(3500);
 const clk=async a=>{await pg.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');e&&e.click();},a);await pg.waitForTimeout(500);};
