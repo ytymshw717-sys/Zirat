@@ -2173,9 +2173,9 @@ function r3tier(k,save){R3.tq=null;
  if(k==='mid'&&!R3.mid&&!R3.low&&R3.r.getPixelRatio()>1.3){R3.mid=true;R3.r.setPixelRatio(Math.min(R3.r.getPixelRatio(),1.35));}
  else if(k==='low'&&!R3.low){R3.low=true;try{r3lightsOff();}catch(e){}try{olShow(R3.T,false);}catch(e){}R3.r.setPixelRatio(1);R3.r.shadowMap.enabled=false;R3.sc.traverse(function(o){if(o.material)o.material.needsUpdate=true;});}
  else return;
- if(save)try{localStorage.setItem(GQK,JSON.stringify({k:R3.low?'low':'mid',t:Date.now()}));}catch(e){}}
-function r3tierLoad(){try{var q=JSON.parse(localStorage.getItem(GQK)||'null');if(q&&(q.k==='mid'||q.k==='low')&&Date.now()-q.t<7*864e5)r3tier(q.k,false);else if(q)localStorage.removeItem(GQK);}catch(e){}}
-window.__gq=function(){return R3?{tier:R3.low?'low':R3.mid?'mid':'high',pr:R3.r.getPixelRatio(),shadows:R3.r.shadowMap.enabled,queued:R3.tq||null}:null;};
+ if(save)try{localStorage.setItem(GQK,JSON.stringify({k:R3.low?'low':'mid',t:Date.now(),v:window.__NETVER||''}));}catch(e){}}
+function r3tierLoad(){try{var q=JSON.parse(localStorage.getItem(GQK)||'null');if(q&&(q.k==='mid'||q.k==='low')&&Date.now()-q.t<7*864e5&&q.v===(window.__NETVER||''))r3tier(q.k,false);else if(q)localStorage.removeItem(GQK);}catch(e){}}
+window.__gqForce=function(k){if(R3)R3.tq=k;};window.__gq=function(){return R3?{tier:R3.low?'low':R3.mid?'mid':'high',pr:R3.r.getPixelRatio(),shadows:R3.r.shadowMap.enabled,queued:R3.tq||null}:null;};
 function r3mat(c,basic,op){var k=c+(basic?'b':'l')+(op||'');var m=R3.mats[k];if(!m){var o={color:c};if(op){o.transparent=true;o.opacity=op;o.depthWrite=false;}m=basic?new THREE.MeshBasicMaterial(o):new THREE.MeshLambertMaterial(o);R3.mats[k]=m;}return m;}
 /*NEON-START v76: "כיפת הניאון" — sci-fi arena in the player's reference style: one theme, limited palette
    (indigo base, cyan neon, orange accents, bright green hedges), high camera, painted floor with a central emblem. */
@@ -3219,8 +3219,8 @@ function r3frame(g){W3.value=performance.now()/1000;
   // keep it smooth: lower resolution / shadows on slow devices
   var now=performance.now();if(g.st!==R3.pst){R3.pst=g.st;R3.fr.n=0;R3.fr.s=0;R3.frSkip=now+1500;}if(R3.last){var dtm=now-R3.last;if(dtm>0&&dtm<1000&&now>(R3.frSkip||0)){R3.fr.n++;R3.fr.s+=Math.min(dtm,100);if(R3.fr.n>=90){var avg=R3.fr.s/R3.fr.n;R3.fr.n=0;R3.fr.s=0;
    /* step 1: a phone that can't hold 60 fps first renders fewer pixels (keeps shadows and lights), step 2 below is the full low-detail mode */
-   if(avg>18.2&&avg<=26&&!R3.mid&&!R3.low&&R3.r.getPixelRatio()>1.3)R3.tq='mid';
-   if(avg>26&&!R3.low)R3.tq='low';}}}R3.last=now;
+   var want=avg>26&&!R3.low?'low':(avg>18.2&&!R3.mid&&!R3.low&&R3.r.getPixelRatio()>1.3?'mid':null);R3.slowN=want?(R3.slowN||0)+1:0;if(want&&R3.slowN>=2){R3.tq=want;R3.slowN=0;}
+   }}}R3.last=now;
   return true;
  }catch(e){if(window.console)console.error(e);return false;}
 }
@@ -6670,7 +6670,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='109',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='109',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
