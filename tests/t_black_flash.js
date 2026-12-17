@@ -1,0 +1,25 @@
+const {chromium}=require('playwright');
+const FILE=process.argv[2]||'/home/user/Zirat/index.html';
+(async()=>{
+ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+ const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2});const pg=await c.newPage();
+ await pg.goto('file://'+FILE);await pg.waitForTimeout(4500);
+ for(const a of ['legal','menu','cat:md','sm:survive'])await pg.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');e&&e.click();},a),await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{window.__fl=[];const t0=performance.now();window.__t0=t0;function f(){const R=window.G3.r3dbg();window.__fl.push([Math.round(performance.now()-t0),R?R.frameNo:0,R?(R.low?'L':R.mid?'M':'H'):'-',R?R.r.getPixelRatio():0]);requestAnimationFrame(f);}requestAnimationFrame(f);});
+ const cdp=await c.newCDPSession(pg);const frames=[];let T0=0;
+ cdp.on('Page.screencastFrame',async e=>{frames.push({t:e.metadata.timestamp*1000,d:e.data});try{await cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId});}catch(x){}});
+ await cdp.send('Page.startScreencast',{format:'jpeg',quality:40,everyNthFrame:1});
+ const tc=Date.now();await pg.evaluate(()=>document.querySelector('[data-a="play"]').click());
+ await pg.waitForTimeout(+process.argv[3]||25000);
+ await cdp.send('Page.stopScreencast');
+ const fl=await pg.evaluate(()=>window.__fl);
+ const br=await pg.evaluate(async(fr)=>{const out=[];for(const f of fr){const img=new Image();img.src='data:image/jpeg;base64,'+f;await img.decode();const c=document.createElement('canvas');c.width=40;c.height=20;const x=c.getContext('2d');x.drawImage(img,0,0,40,20);const d=x.getImageData(0,0,40,20).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];out.push(Math.round(s/(d.length/4)/3));}return out;},frames.map(f=>f.d));
+ const ft0=frames.length?frames[0].t:0;
+ console.log('screencast: t(ms since first frame):brightness');
+ let prev=-1;const fs=require('fs');fs.mkdirSync('flip',{recursive:true});
+ frames.forEach((f,i)=>{if(Math.abs(br[i]-prev)>6||i===0){console.log(Math.round(f.t-ft0)+':'+br[i]);fs.writeFileSync('flip/f'+i+'.jpg',Buffer.from(f.d,'base64'));}prev=br[i];});
+ console.log('min brightness',Math.min(...br),'frames',frames.length);
+ let last='';fl.forEach(o=>{const k=o[2]+o[3];if(k!==last){console.log('tier',o.join(' '));last=k;}});
+ let gaps=[];for(let i=1;i<fl.length;i++)if(fl[i][0]-fl[i-1][0]>150)gaps.push(fl[i-1][0]+'+'+(fl[i][0]-fl[i-1][0]));console.log('hitches',gaps.join(' '));
+ await b.close();
+})();
