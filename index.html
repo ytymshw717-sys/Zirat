@@ -5702,6 +5702,10 @@ function setupMode(){
   structs.push({kind:'tower',x:60,y:100,r:20,hp:hp(40),maxhp:hp(40),cd:1.5,sp:2,flash:0},{kind:'tower',x:W-60,y:100,r:20,hp:hp(40),maxhp:hp(40),cd:2.2,sp:4,flash:0},{kind:'keep',x:W/2,y:76,r:28,hp:hp(70),maxhp:hp(70),cd:2,sp:6,flash:0,lock:true,msg:0});}worldInit();
 }
 function teamLike(){return mode==='team'||(mode==='pvp'&&NG.vs);}
+/* solo objective modes: knocked out = back in 3 seconds, the match ends by its own objective */
+function soloResp(){return mode==='ball'||mode==='gems'||mode==='hot';}
+/* respawn at the candidate spot farthest from living enemies (no spawn camping) */
+function respPt(i){var off=(i-(np-1)/2)*44,C=[[W/2+off,H/2+90],[W/2+off,H/2-90],[90,H/2],[W-90,H/2],[110,140],[W-110,140],[110,H-140],[W-110,H-140]],best=C[0],bd=-1;C.forEach(function(c){if(obs.some(function(o){return Math.hypot(o.x-c[0],o.y-c[1])<(o.r||16)+22;}))return;var m=1e9;enemies.forEach(function(e){if(e.hp>0)m=Math.min(m,Math.hypot(e.x-c[0],e.y-c[1]));});if(m>bd){bd=m;best=c;}});return {x:best[0],y:best[1]};}
 function siegeTick(dt){if(teamLike()){teamTick(dt);return;}if(mode==='pvp'){pvpTick(dt);return;}if(mode==='train'){trainTick(dt);return;}if(mode==='ball'){ballTick(dt);return;}if(mode==='show'){showTick(dt);return;}
  var tw=structs.filter(function(s){return s.kind==='tower'&&s.hp>0;}).length;
  structs.forEach(function(s){
@@ -6186,6 +6190,7 @@ function objText(){var g=goal?' · עד גל '+goal:'';
 window.__objState=function(){return {t:objText(),on:OBJT<8,age:OBJT};};
 function modeText(){if(teamLike())return (NG.vs?'⚔️ ':'')+teamText();if(mode==='pvp')return '⚔️ קרב אונליין · קבוצה '+(myTeam?'ב':'א');if(mode==='ball')return '⚽ '+bscore[0]+' - '+bscore[1];if(mode==='show')return '☠️ נותרו '+enemies.length+' יריבים';if(mode==='heist')return '🔒 הגן על האוצר'+(goal?' · גל '+wave+'/'+goal:'');if(mode==='gems')return '💎 אסוף '+gems+'/'+gemGoal;if(mode==='hot')return '🔥 מוקד הלהבה '+Math.floor(hot)+'%';return '';}
 function modeTick(dt){
+ if(soloResp())ps.forEach(function(p,i){if(p.hp<=0&&p.rt>0){p.rt-=dt;if(p.rt<=0){var q=respPt(i);p.x=q.x;p.y=q.y;p.hp=p.mhp;p.inv=2;p.kx=p.ky=0;float(p.x,p.y-30,'חזרת לקרב!','#86efac');}}});
  if(safeS&&safeS.flash>0)safeS.flash-=dt;
  if(mode==='gems'){gemT-=dt;if(gemT<=0){gemT=2.5;drops.push({x:W/2+(Math.random()-.5)*80,y:H/2+(Math.random()-.5)*80,k:'gem',t:0});}}
  if(mode==='hot'&&zone){zone.t+=dt;if(zone.t>16){zone.t=0;zone.x=70+Math.random()*(W-140);zone.y=170+Math.random()*(H-300);}var n=0;ps.forEach(function(p){if(p.hp>0&&Math.hypot(p.x-zone.x,p.y-zone.y)<zone.r)n++;});if(n){hot+=dt*2.3*Math.min(2,n);if(hot>=100){hot=100;victory();}}}
@@ -6658,7 +6663,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='108',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='109',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -7930,7 +7935,7 @@ function hurt(pl,dmg,fx,fy){
  var dx=pl.x-fx,dy=pl.y-fy,d=Math.hypot(dx,dy)||1;pl.kx=dx/d*230;pl.ky=dy/d*230;
  float(pl.x,pl.y-30,"-"+dmg,"#f87171");vox((pl.ch.vp||180)*.85,'a',.3,.3,.65);sfx("hurt",pl===ps[0]?1:.6,1);
  if(navigator.vibrate){try{navigator.vibrate(60);}catch(e){}}
- pl.lh=tTime;if(pl.hp<=0){burst(pl.x,pl.y,pl.ch.col,12);if(teamLike())teamDown(pl);else if(!alive().length)gameOver();}
+ pl.lh=tTime;if(pl.hp<=0){burst(pl.x,pl.y,pl.ch.col,12);if(teamLike())teamDown(pl);else if(soloResp()){pl.rt=3;bannerText='💀 הופלת! חוזר בעוד 3…';banner=1.6;}else if(!alive().length)gameOver();}
 }
 /* v77 ammo: cost of one shot (fast weapons use part of a bar) and seconds to refill one bar */
 function amC(pl){var c=pl.ch.cd||.5;return Math.max(.2,Math.min(1,c/.45));}

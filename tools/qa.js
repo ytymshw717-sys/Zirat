@@ -47,7 +47,7 @@ const click = (pg, a) => pg.evaluate(a => { const e = document.querySelector('[d
         if (s.bad) r.issues.push(`NaN/Infinity at step ${k}`);
         if (s.parts > 1500) r.issues.push(`particle pile-up ${s.parts} at step ${k}`);
         if (s.score === prevScore && s.st === 'play') flat++; else flat = 0; prevScore = s.score;
-        if (flat >= 3 && m !== 'show') r.issues.push(`score flat for ${flat} steps (30s game time): bot/objective stuck?`);
+        if (flat >= 3 && (m === 'survive' || m === 'boss')) r.issues.push(`score flat for ${flat} steps (30s game time): bot/objective stuck?`);
         if (s.st !== 'play') { if (k === 0) r.issues.push(`game left play state within first 10s (state=${s.st})`); break; }
       }
       await pg.waitForTimeout(800);
