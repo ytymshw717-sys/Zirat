@@ -6658,7 +6658,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='108',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
+var NETVER='109',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -7843,12 +7843,31 @@ function mkPlayer(i){
  var ch=skinnedK(sel[i],sv.sk[sel[i]]||0);
  return{i:i,ch:ch,x:W/2+(i-(np-1)/2)*44,y:H/2+30,r:14,hp:Math.round(ch.hp*lvm(i)),mhp:Math.round(ch.hp*lvm(i)),lm:lvm(i),sup:0,uh:false,gh:false,gads:3,am:3,cubes:0,fx:1,fy:.1,dir:1,inv:0,cd:0,atk:0,kx:0,ky:0,walk:0,spcd:0,spin:0,sph:false,bS:0,bD:0,sh:0};
 }
+/* v109: no black flash when a match starts. The 3D renderer builds the arena and compiles shaders on its first frames (0.4-1.2s on phones) while the menu is already hidden, so the player saw an empty dark canvas. A cover stays up until the 3D scene has really rendered 2 frames (max 6s), then fades out. */
+function startCover(){
+ try{
+  var wr=document.getElementById('wrap');if(!wr)return;
+  var old=document.getElementById('zCov');if(old)old.remove();
+  if(!document.getElementById('zCovCss')){var st=document.createElement('style');st.id='zCovCss';st.textContent='@keyframes zCovB{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}#zCov{position:absolute;inset:0;z-index:40;border-radius:10px;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 40%,#22306a 0%,#0b1020 78%);color:#fde68a;font:900 17px ZiratF,system-ui,Arial;opacity:1;transition:opacity .3s}#zCov b{display:block;width:130px;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}#zCov i{display:block;height:100%;width:38%;border-radius:3px;background:#fde047;animation:zCovB 1s linear infinite}';document.head.appendChild(st);}
+  var d=document.createElement('div');d.id='zCov';d.setAttribute('aria-hidden','true');d.innerHTML='⚔️ נכנסים לזירה…<b><i></i></b>';wr.appendChild(d);
+  var R0=window.G3&&window.G3.r3dbg&&window.G3.r3dbg(),base=R0&&R0.frameNo||0,t0=performance.now(),extra=0;
+  var fin=function(){d.style.opacity='0';setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},350);};
+  (function w(){
+   if(!d.parentNode)return;
+   if(state!=='play'&&state!=='pause'){if(d.parentNode)d.parentNode.removeChild(d);return;}
+   var R=window.G3&&window.G3.r3dbg&&window.G3.r3dbg(),dt=performance.now()-t0,fn=R&&R.frameNo||0;
+   if((R&&fn>=base+2)||dt>6000||(!R&&dt>2500)){if(++extra>=2){fin();return;}}
+   requestAnimationFrame(w);
+  })();
+ }catch(e){}
+}
+window.__covState=function(){var d=document.getElementById('zCov');return d?{on:1,op:d.style.opacity||'1'}:{on:0};};
 function start(){
  if(state==="play")return;
  if(mode==='pvp'&&rm&&rm.net&&!NG.cli){if(!rm.isHost){online('⏳ בקרב אונליין המארח מתחיל את המשחק — כשהוא ילחץ ▶ שחק תיכנס אוטומטית.');return;}if(!opeers.length){online('⏳ מחכים שחבר ייכנס לחדר — שלח לו את הקישור או הברקוד.');return;}}
  ps=[];for(var i=0;i<np;i++)ps.push(mkPlayer(i));if(!NG.cli){NG.vs=0;if(mode==='pvp'&&rm&&rm.net&&rm.isHost&&rm.send&&opeers.length)ngAddPeers(true);else if(ngHostWant())ngAddPeers(false);}
  try{window.__kickReset&&window.__kickReset();}catch(e){}enemies=[];parts=[];chests=[];fl=[];wave=0;score=0;spawnDelay=.6;banner=0;shake=0;spShown=-1;QS=0;scEl.textContent="0";UP={dmg:1,spd:1,cd:0};coins=0;bought={};shots=[];drops=[];dly=[];bolts=[];uiS=-1;uiG=-1;allies=[];resetCards();bl=null;cnEl.textContent="0";
- setupMode();qnew();OBJT=0;music(true);try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}state="play";ov.classList.add("hide");
+ setupMode();qnew();OBJT=0;music(true);try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}state="play";ov.classList.add("hide");startCover();
  if(NG.mp.length&&!NG.cli)ngHostBegin();
 }
 /* movement tuning: the player sets the feel on the phone (pause screen). Defaults = the game's normal feel */
