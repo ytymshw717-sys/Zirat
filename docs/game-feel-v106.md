@@ -23,3 +23,8 @@
 - ביצועים: ב-SwiftShader אין הבדל מעבר לרעש (כשהסאונד כבוי 113 מול 105-113 מ"ש). לא נמדד בטלפון.
 - מוות גיבור שחקן בסולו: מסך הסיום מכסה את האנימציה. היא נראית במצבי קבוצה ובוטים.
 - שחקן אורח באונליין: עוצמת צלילי ירי קבועה (לא לפי מרחק).
+
+## v109 – pace
+Testers said "too fast". Hero speeds ×0.82 (PACE), enemy base speeds ×0.86 (EPACE), wave speed ramp halved (3→1.5 per wave),
+hero stride phase now driven by real speed (7–15 rad/s), camera kick scaled by fire interval (rapid-fire = softer).
+Constants: `PACE`, `EPACE` near the `T` table; one-time normalisation is idempotent (`_pc`).
