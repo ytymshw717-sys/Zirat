@@ -26,4 +26,7 @@ const FILE=process.argv[2];
  const bn=await pg.evaluate(async()=>{const a=window.__arena();const o=a.obs.find(o=>o.br&&o.hp>0);const e=window.__cr.ce().find(e=>e.b===o);const x0=e.px;
   window.__brkNear(o.x-30,o.y,60,null,null,99);await new Promise(r=>setTimeout(r,350));const L=window.__cr.db().L;const mean=L.reduce((s,p)=>s+p.x,0)/Math.max(1,L.length);return{n:L.length,dx:+(mean-x0).toFixed(2)};});
  const ok4=bn.n>3&&bn.dx>0;if(!ok4)fail++;console.log('brkNear',JSON.stringify(bn),ok4?'OK':'FAIL');
+ // 5. crates vanishing unbroken (new world without crates) must NOT burst into planks
+ const vn=await pg.evaluate(async()=>{const a=window.__arena();window.__cr.db().L.length=0;for(let i=a.obs.length-1;i>=0;i--)if(a.obs[i].br)a.obs.splice(i,1);await new Promise(r=>setTimeout(r,500));return{dbr:window.__cr.db().L.length,ce:window.__cr.ce().length};});
+ const ok5=vn.dbr===0&&vn.ce===0;if(!ok5)fail++;console.log('silent-vanish',JSON.stringify(vn),ok5?'OK':'FAIL');
  console.log(fail?'FAIL':'PASS','errs',JSON.stringify(errs.slice(0,5)));process.exitCode=fail?1:0;await b.close();})();
