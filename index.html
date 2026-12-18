@@ -3143,6 +3143,16 @@ function releasePR3(){if(!PR3)return;try{PR3.r.dispose();PR3.r.forceContextLoss(
 /* v97 dynamic camera: ONE smoothed zoom scalar (1 = the old view) applied to camera distance AND height so the angle stays.
    Rule: base per mode and map, plus the hero (range, manual aim), plus nearby threats / boss / shrinking gas; clamped.
    Zooms out fast (to see what is coming), in slowly, with a dead band so single kills do not make the view pump. */
+/* v114 opening shot: the camera starts high enough to show the WHOLE arena (fit is measured per map and screen shape by projecting the arena corners),
+   holds a beat, then glides in to the play view while the aim point slides from the arena centre to the hero. Pausing freezes it; reduced motion shortens it. */
+function r3dh(g){var D=11.6*.78,H2=11*.78,thc=arenaTheme(g.WI);if(thc&&thc.garden){D=12.6;H2=6.3;}else if(thc&&(thc.neon||thc.fr)){D=9.2;H2=15;if(thc.fr){D=11;H2=18;}}var pk=R3.cam.aspect<1?Math.min(2.1,.95/R3.cam.aspect):1;return[D*pk,H2*pk];}
+function r3fit(g){var asp=R3.cam.aspect,key=g.WI+'|'+g.W+'|'+g.H+'|'+asp.toFixed(2);if(R3.fitK===key)return R3.fitZ;
+ var x0=r3x(0),x1=r3x(g.W),z0=r3z(0),z1=r3z(g.H),cx=(x0+x1)/2,cz=(z0+z1)/2,dh=r3dh(g),yaw=g.YAW||0,c=R3.cam.clone();c.aspect=asp;c.fov=40;c.updateProjectionMatrix();
+ var fits=function(z){c.position.set(cx+Math.sin(yaw)*dh[0]*z*.72,dh[1]*z,cz+Math.cos(yaw)*dh[0]*z*.72);c.lookAt(cx,0,cz-.2);c.updateMatrixWorld(true);var m=0;
+  [[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(function(q){var v=new THREE.Vector3(q[0],0,q[1]).project(c);m=Math.max(m,Math.abs(v.x),Math.abs(v.y));});return m<=.9;};
+ var lo=1,hi=asp<1?2.6:4.5;if(fits(lo))hi=lo;else{for(var i=0;i<14;i++){var mid=(lo+hi)/2;if(fits(mid))hi=mid;else lo=mid;}}
+ R3.fitK=key;R3.fitZ=hi;R3.fitC=[cx,cz];return hi;}
+function r3introStart(g){if(window.__noIntro){R3.intro=null;R3.ip=1;return;}var rm=KK.rm<1;R3.intro={t:0,h:rm?.15:.7,d:rm?.7:2.1,zw:r3fit(g)};R3.ip=0;}
 function r3zoom(g,t){
  var dt=Math.min(.05,Math.max(0,t-(R3.lt||t))),TN=window.__TN||{},p=g.ps&&g.ps[0],th=arenaTheme(g.WI),hi=!!(th.neon||th.fr);
  var base={survive:1,boss:1.04,siege:1.04,heist:1,gems:1.08,hot:1.08,ball:1.12,show:1.1,team:1.1,pvp:1.1,train:.96}[g.mode];if(base==null)base=1;
@@ -3153,11 +3163,15 @@ function r3zoom(g,t){
   var n=0,near=1e9,boss=0;(g.enemies||[]).forEach(function(e){if(e.hp<=0)return;var d=Math.hypot(e.x-p.x,e.y-p.y);if(d<300)n++;if(d<near)near=d;if(e.t==='boss'&&d<520)boss=1;});
   z+=n>=6?.1:n>=4?.06:n>=3?.03:0;if(boss)z+=.1;if(n<=2&&near<105)z-=.04;   /* a duel: lean in */
   if(g.mode==='show'&&g.gas)z+=Math.max(-.08,Math.min(.1,(g.gas.r-170)/1500));
+  {var ex=Math.max(Math.abs(p.x-g.W/2)/(g.W/2),Math.abs(p.y-g.H/2)/(g.H/2)),eu=Math.max(0,Math.min(1,(ex-.55)/.4));z+=.08*eu*eu*(3-2*eu);}   /* v114: near an edge or corner the camera cannot follow any further, so pull back a little to keep the surroundings in view */
  }
- if(g.st&&g.st!=='play'&&g.st!=='pause')z=.94;
+ if(g.st&&g.st!=='play'&&g.st!=='pause')z=g.st==='over'?1.3:.94;   /* run over: slowly pull back and reveal the arena */
  if(g.cz===1)z*=.88;else if(g.cz===2)z*=1.18;
  z=Math.max(.86,Math.min(R3.cam.aspect<1?1.18:1.4,z));
  if(typeof TN.zm==='number')z=TN.zm;
+ var I=R3.intro;
+ if(I){I.t+=g.st==='play'?dt:0;var u=(I.t-I.h)/I.d;if(u>=1){R3.intro=null;R3.ip=1;R3.zm=z;}
+  else{var e=u<=0?0:u*u*u*(u*(u*6-15)+10),zi=Math.exp(Math.log(I.zw)*(1-e)+Math.log(z)*e);R3.ip=e;R3.zm=zi;R3.zt=z;window.__camZ=zi;return zi;}}
  if(R3.zm==null||R3.first||TN.zmI)R3.zm=z;
  else if(Math.abs(z-R3.zm)>.025)R3.zm+=(z-R3.zm)*(1-Math.exp(-dt/(z>R3.zm?.6:1.5)));
  R3.zt=z;window.__camZ=R3.zm;return R3.zm;}
@@ -3177,13 +3191,15 @@ function r3frame(g){W3.value=performance.now()/1000;
   r3world(g);
   // camera follows the players (same rule as the classic camera)
   var al=g.ps.filter(function(p){return p.hp>0;});if(!al.length)al=g.ps;var mx=0,my=0;al.forEach(function(p){mx+=p.x;my+=p.y;});mx/=al.length||1;my/=al.length||1;
+  if(g.st==='play'&&g.ps[0]&&R3.p0!==g.ps[0]){R3.p0=g.ps[0];r3introStart(g);}
   var Zm=r3zoom(g,t),cs=Math.max(.3,Math.min(1.12,1-.6*(Zm-1)));var tx=Math.max(-6.5*cs,Math.min(6.5*cs,r3x(mx))),tz=Math.max(-3.6*cs,Math.min(4.4*cs,r3z(my)));if(arenaTheme(g.WI).neon||arenaTheme(g.WI).fr){tx=Math.max(-4.6*cs,Math.min(4.6*cs,tx));tz=Math.max(-2.2*cs,Math.min(1.6*cs,tz));}if(R3.cam.aspect<1){tz=Math.max(-1.6*cs,Math.min(1.4*cs,tz));tx=Math.max(-10,Math.min(10,r3x(mx)));}   /* portrait sees more depth: keep the view on the arena, not the grass outside */
   var cdt=Math.min(.05,Math.max(0,t-(R3.lt||t)));R3.lt=t;
   var e0=g.ps[0]&&R3.ents.get(g.ps[0]),lx=0,lz=0;if(e0&&e0.vx!=null){lx=Math.max(-1.1,Math.min(1.1,e0.vx*.2));lz=Math.max(-.8,Math.min(.8,e0.vz*.2));}
   var pa0=g.ps[0];R3.leadT=Math.max(0,(R3.leadT||0)-cdt);if(pa0&&pa0.hp>0&&pa0.aimT>0)R3.leadT=1;if(R3.leadT>0&&pa0&&typeof pa0.fx==='number'&&!window.__noLead){var lw=Math.min(1,R3.leadT*2.5);lx+=Math.max(-.55,Math.min(.55,pa0.fx*.55))*lw;lz+=Math.max(-.4,Math.min(.4,pa0.fy*.4))*lw;}
   var kl=1-Math.exp(-2.5*cdt);R3.lx=(R3.lx||0)+(lx-(R3.lx||0))*kl;R3.lz=(R3.lz||0)+(lz-(R3.lz||0))*kl;
+  if(R3.intro){var ip=R3.ip||0,fc=R3.fitC||[0,0];tx=fc[0]+(tx-fc[0])*ip;tz=fc[1]+(tz-fc[1])*ip;lx*=ip;lz*=ip;R3.lx=(R3.lx||0)*ip;R3.lz=(R3.lz||0)*ip;}
   if(R3.first){R3.tx=tx;R3.tz=tz;R3.first=false;}var kc=1-Math.exp(-((window.__TN&&window.__TN.cam)||7)*cdt);R3.tx+=(tx+R3.lx-R3.tx)*kc;R3.tz+=(tz+R3.lz-R3.tz)*kc;
-  var yaw=(g.YAW||0),D=11.6*.78,H2=11*.78,thc=arenaTheme(g.WI);if(thc&&thc.garden){D=12.6;H2=6.3;}else if(thc&&(thc.neon||thc.fr)){D=9.2;H2=15;if(thc.fr){D=11;H2=18;}}var pk=R3.cam.aspect<1?Math.min(2.1,.95/R3.cam.aspect):1;D*=pk*Zm;H2*=pk*Zm;   /* portrait: step the camera back so heroes keep the landscape size */var amp=g.shake>0?Math.min(1,g.shake/.2)*.16*(window.__TN&&window.__TN.shk!=null?window.__TN.shk:1):0,shx=amp*Math.sin(t*53),shz=amp*Math.cos(t*47);
+  var yaw=(g.YAW||0),dh=r3dh(g),D=dh[0]*Zm,H2=dh[1]*Zm;   /* portrait: step the camera back so heroes keep the landscape size */var amp=g.shake>0?Math.min(1,g.shake/.2)*.16*(window.__TN&&window.__TN.shk!=null?window.__TN.shk:1):0,shx=amp*Math.sin(t*53),shz=amp*Math.cos(t*47);
   /* v104 game feel: spring kick along the shot/hit direction + trauma noise (shake^2) + small fov punch */
   var kk=KK,kdt=Math.min(.05,cdt),kn=Math.max(1,Math.ceil(kdt/.008)),ks=kdt/kn,ki;for(ki=0;ki<kn;ki++){kk.vx+=(-KK_K*kk.x-KK_C*kk.vx)*ks;kk.vz+=(-KK_K*kk.z-KK_C*kk.vz)*ks;kk.fv+=(-KK_K*kk.f-KK_C*kk.fv)*ks;kk.x+=kk.vx*ks;kk.z+=kk.vz*ks;kk.f+=kk.fv*ks;}
   kk.tr=Math.max(0,kk.tr-kdt*1.35);var tq=kk.tr*kk.tr*.2*(window.__TN&&window.__TN.shk!=null?window.__TN.shk:1)*kk.rm,tt2=t*23;
