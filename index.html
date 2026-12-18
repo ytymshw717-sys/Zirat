@@ -6433,7 +6433,7 @@ function ballTick(dt){
  if(b.y<-6){ballGoal(0);return;}if(b.y>H+6){ballGoal(1);return;}
  obs.forEach(function(o){var dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy),m=o.r+b.r;if(d<m&&d>.001){var nx=dx/d,ny=dy/d;b.x=o.x+nx*m;b.y=o.y+ny*m;var dp=b.vx*nx+b.vy*ny;if(dp<0){b.vx-=2*dp*nx;b.vy-=2*dp*ny;}}});
  ps.forEach(function(p){if(p.hp<=0)return;var dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy)||1,m=p.r+b.r;if(d<m+4){b.x=p.x+dx/d*(m+1);b.y=p.y+dy/d*(m+1);b.vx=dx/d*250;b.vy=dy/d*250;}if(p.atk>.14&&d<72){b.vx=p.fx*430;b.vy=p.fy*430;}});
- enemies.forEach(function(e){var dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy)||1,m=e.r+b.r;if(e.hp>0&&d<m+2){b.vx=dx/d*180+(Math.random()-.5)*60;b.vy=Math.abs(dy/d)*180+120;b.x=e.x+dx/d*(m+1);b.y=e.y+dy/d*(m+1);}});
+ enemies.forEach(function(e){var dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy)||1,m=e.r+b.r;if(e.hp>0&&d<m+2){b.vx=(W/2-b.x)*.9+(Math.random()-.5)*60;b.vy=Math.abs(dy/d)*160+240;b.x=e.x+dx/d*(m+1);b.y=e.y+dy/d*(m+1);}});
  var sp=Math.hypot(b.vx,b.vy);if(sp>520){b.vx*=520/sp;b.vy*=520/sp;}
  gT-=dt;if(gT<=0){gT=7;if(enemies.length<3)spawnMinion(40+Math.random()*(W-80),60,'grunt');}
 }
@@ -6796,7 +6796,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='115',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='116',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -8188,7 +8188,7 @@ function update(dt){
   for(j=0;j<ps.length;j++){if(ps[j].hp<=0)continue;var dd=Math.hypot(ps[j].x-e.x,ps[j].y-e.y);if(dd<td){td=dd;tg=ps[j];}}
   if(!tg)return;
   if(tg.inBush&&!(tg.rev>0)&&td>75&&mode!=='ball'){if(e.lkx==null){e.lkx=tg.x+(Math.random()-.5)*60;e.lky=tg.y+(Math.random()-.5)*60;}tg={x:e.lkx,y:e.lky,r:1,hp:1,ghost:1};td=Math.hypot(tg.x-e.x,tg.y-e.y)||1;if(td<30)e.stun=Math.max(e.stun,.25);}else e.lkx=null;
-  if(mode==='ball'&&bl&&td>80){tg={x:bl.x,y:bl.y,r:bl.r,hp:1};td=Math.hypot(bl.x-e.x,bl.y-e.y);}if(mode==='heist'){var sf=safeObj();if(sf&&td>90){tg={x:sf.x,y:sf.y,r:sf.r,hp:1};td=Math.hypot(sf.x-e.x,sf.y-e.y);}}e.dir=tg.x<e.x?-1:1;if(e.t==='archer'){archerTick(e,tg,td,dt);e.stun=Math.max(e.stun,.05);}if(e.t==='boss'||e.t==='tank')rangedTick(e,tg,td,dt);
+  if(mode==='ball'&&bl){tg={x:bl.x,y:bl.y,r:bl.r,hp:1};td=Math.hypot(bl.x-e.x,bl.y-e.y);}if(mode==='heist'){var sf=safeObj();if(sf&&td>90){tg={x:sf.x,y:sf.y,r:sf.r,hp:1};td=Math.hypot(sf.x-e.x,sf.y-e.y);}}e.dir=tg.x<e.x?-1:1;if(e.t==='archer'){archerTick(e,tg,td,dt);e.stun=Math.max(e.stun,.05);}if(e.t==='boss'||e.t==='tank')rangedTick(e,tg,td,dt);
   if(e.stun>0){e.stun-=dt;e.ms=.2;}
   else{
    var dx=tg.x-e.x,dy=tg.y-e.y,d=td||1,base=tg.r+e.r;
@@ -8199,7 +8199,7 @@ function update(dt){
     e.wind-=dt;e.ms=.2;
     if(e.wind<=0){
      for(j=0;j<ps.length;j++){var q=ps[j];if(q.hp>0&&Math.hypot(q.x-e.x,q.y-e.y)<=q.r+e.r+d0.reach)hurt(q,Math.round(d0.dmg*(1+(dif-1)*.5)),e.x,e.y);}
-     if(mode==='ball'&&bl&&Math.hypot(bl.x-e.x,bl.y-e.y)<=bl.r+e.r+d0.reach+8){bl.vx=(Math.random()-.5)*160;bl.vy=340;}if(mode==='heist'){var sf2=safeObj();if(sf2&&Math.hypot(sf2.x-e.x,sf2.y-e.y)<=sf2.r+e.r+d0.reach+6)hitSafe(d0.dmg);}e.cd=1.1;e.state="chase";
+     if(mode==='ball'&&bl&&Math.hypot(bl.x-e.x,bl.y-e.y)<=bl.r+e.r+d0.reach+8){bl.vx=(W/2-bl.x)*1.1+(Math.random()-.5)*80;bl.vy=420;}if(mode==='heist'){var sf2=safeObj();if(sf2&&Math.hypot(sf2.x-e.x,sf2.y-e.y)<=sf2.r+e.r+d0.reach+6)hitSafe(d0.dmg);}e.cd=1.1;e.state="chase";
     }
    }
   }
