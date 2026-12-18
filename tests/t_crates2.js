@@ -22,4 +22,8 @@ const FILE=process.argv[2];
  await pg.waitForTimeout(900);
  const rm=await pg.evaluate(()=>{const a=window.__arena(),ce=window.__cr.ce(),ids=new Set(a.obs);return{fresh:window.__old.every(o=>!ids.has(o)),n:ce.length,nb:a.obs.filter(o=>o.br).length,stale:ce.filter(e=>!ids.has(e.b)).length,dmg:ce.filter(e=>e.st>0).length};});
  const ok3=rm.fresh&&rm.stale===0&&rm.dmg===0&&rm.n===rm.nb;if(!ok3)fail++;console.log('rematch',JSON.stringify(rm),ok3?'OK':'FAIL');
+ // 4. explosion/melee break goes through brkNear: planks must fly AWAY from the blast
+ const bn=await pg.evaluate(async()=>{const a=window.__arena();const o=a.obs.find(o=>o.br&&o.hp>0);const e=window.__cr.ce().find(e=>e.b===o);const x0=e.px;
+  window.__brkNear(o.x-30,o.y,60,null,null,99);await new Promise(r=>setTimeout(r,350));const L=window.__cr.db().L;const mean=L.reduce((s,p)=>s+p.x,0)/Math.max(1,L.length);return{n:L.length,dx:+(mean-x0).toFixed(2)};});
+ const ok4=bn.n>3&&bn.dx>0;if(!ok4)fail++;console.log('brkNear',JSON.stringify(bn),ok4?'OK':'FAIL');
  console.log(fail?'FAIL':'PASS','errs',JSON.stringify(errs.slice(0,5)));process.exitCode=fail?1:0;await b.close();})();
