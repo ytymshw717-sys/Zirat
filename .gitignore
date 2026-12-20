@@ -2,3 +2,5 @@ qa-out/
 qa-before/
 qa-after/
 qa-builder/
+force/
+qa-out/
