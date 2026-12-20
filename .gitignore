@@ -29,3 +29,5 @@ qa-bal/
 firstmin-before/
 firstmin-after/
 qa-guide-*.png
+firstmin-*/
+perf-*/
