@@ -1,4 +1,4 @@
-// v124: new foes — shaman heals allies and keeps distance; bomber fuses+explodes (hurts heroes and foes); killed early it only hurts foes; both render
+// v124: new foes (+v128 sounds: heal chime, fuse lit + accelerating tick) — shaman heals allies and keeps distance; bomber fuses+explodes (hurts heroes and foes); killed early it only hurts foes; both render
 const {chromium}=require('playwright');const path=require('path');const OUT=process.argv[2]||'.';
 (async()=>{
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
@@ -10,6 +10,11 @@ const {chromium}=require('playwright');const path=require('path');const OUT=proc
  for(const a of ['legal','menu','cat:md','sm:survive','play'])await click(a);
  await pg.waitForFunction(()=>window.__arena&&window.__arena().state==='play',null,{timeout:45000});
  let fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
+ // v128: offline-render each new sound: audible and not clipping
+ const snd=await pg.evaluate(async()=>{const r={};for(const k of ['heal','lit','fuse']){const oc=new OfflineAudioContext(2,44100,44100);const o=window.__sfxT.use(oc);let pk=0,rms=0;
+   try{window.__sfxT.SFX[k](.01,.6,1,0);const b=await oc.startRendering();const a=b.getChannelData(0);for(let i=0;i<a.length;i++){pk=Math.max(pk,Math.abs(a[i]));rms+=a[i]*a[i];}rms=Math.sqrt(rms/a.length);}finally{window.__sfxT.back(o);}r[k]={pk:+pk.toFixed(3),rms:+rms.toFixed(4)};}
+   window.__sndN={};for(const k of ['heal','lit','fuse']){const f=window.__sfxT.SFX[k];window.__sfxT.SFX[k]=function(){window.__sndN[k]=(window.__sndN[k]||0)+1;return f.apply(this,arguments);};}return r;});
+ console.log('snd',JSON.stringify(snd));for(const k in snd)ok(snd[k].pk>.02&&snd[k].pk<.95,'sound '+k+' level '+snd[k].pk);
  const S=`const A=window.__arena(),p=A.ps[0];window.__bot0=q=>({x:0,y:0,a:false,s:false,u:false,g:false});p.x=480;p.y=270;
   const mk=(t,x,y,hp)=>({t:t,x:x,y:y,r:{grunt:13,shaman:12,bomber:11}[t],hp:hp,maxhp:hp,state:'chase',wind:0,cd:0,stun:0,kx:0,ky:0,flash:0,dir:1,walk:0,speed:{grunt:50,shaman:45,bomber:67}[t]});`;
  const ev=src=>pg.evaluate("(()=>{"+S+src+"})()");
@@ -31,6 +36,7 @@ const {chromium}=require('playwright');const path=require('path');const OUT=proc
  // render both in 3D (no errors), spawn mix at wave 6
  const r5=await ev(`const Q=window.__arena();Q.enemies.length=0;Q.enemies.push(mk('shaman',560,220,3),mk('bomber',420,240,1));return 1;`);
  await pg.waitForTimeout(800);await pg.screenshot({path:path.join(OUT,'foes_both.png')});
+ const sn=await pg.evaluate(()=>window.__sndN);console.log('played',JSON.stringify(sn));ok(sn.heal>=1&&sn.lit>=1&&sn.fuse>=1,'foe sounds not played');
  console.log('errs',errs);ok(!errs.length,'page errors');
  console.log(fails.length?'FAIL '+fails.join('; '):'PASS');await b.close();process.exit(fails.length?1:0);
 })();
