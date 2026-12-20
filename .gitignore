@@ -4,3 +4,9 @@ qa-after/
 qa-builder/
 force/
 qa-out/
+perf-out/
+perf-before/
+perf-after/
+balance-out/
+firstmin-out/
+qa-bal/
