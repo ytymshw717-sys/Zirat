@@ -1,4 +1,4 @@
-// v120: strong hits - feedback tiers (game-feel skill): s normal, m heavy, l kill; 3D impact event; hit-stop ends; numbers fan out; hurt flash <=3/s
+// v120/v123: strong hits + hit marker - feedback tiers (game-feel skill): s normal, m heavy, l kill; 3D impact event; hit-stop ends; numbers fan out; hurt flash <=3/s
 const {chromium}=require('playwright');const path=require('path');
 const OUT=process.argv[2]||'.';
 (async()=>{
@@ -28,6 +28,11 @@ const OUT=process.argv[2]||'.';
  // hurt flash limit
  const z=await pg.evaluate(()=>{let n=0;const v=document.getElementById('zVig');for(let i=0;i<5;i++){v.classList.remove('hit');window.__zHurt(1);if(v.classList.contains('hit'))n++;}return n;});
  console.log('hurt flashes in a burst of 5',z);ok(z===1,'hurt flash not limited');
+ const hm=await pg.evaluate(()=>{for(let k=0;k<40&&!window.__arena().enemies.length;k++)window.__arena().sim(15,1/30);const A=window.__arena(),e=A.enemies[0];if(!e)return null;const p=A.ps[0];e.x=p.x+70;e.y=p.y;e.hp=50;window.__hitE(0,.5);window.__hitE(0,3);const e2=window.__arena().enemies[0];e2.hp=.1;window.__hitE(0,.5);return window.__hmk();});
+ console.log('hit markers',JSON.stringify(hm));ok(hm&&hm.slice(-3).join()==='s,m,l','hit markers s,m,l missing');
+ await pg.waitForTimeout(40);await pg.screenshot({path:path.join(OUT,'hitmark_land.png')});
+ await pg.waitForTimeout(900);const hm2=await pg.evaluate(()=>window.__hmk().length);ok(hm2===0,'hit markers did not fade');
+ await pg.evaluate(()=>{try{window.__sfx&&window.__sfx('kc',1,1);}catch(e){throw e;}});
  console.log('errs',errs);ok(!errs.length,'page errors');
  console.log(fails.length?'FAIL '+fails.join('; '):'PASS');await b.close();process.exit(fails.length?1:0);
 })();
