@@ -3287,7 +3287,7 @@ function releasePR3(){if(!PR3)return;try{PR3.r.dispose();PR3.r.forceContextLoss(
    Zooms out fast (to see what is coming), in slowly, with a dead band so single kills do not make the view pump. */
 /* v114 opening shot: the camera starts high enough to show the WHOLE arena (fit is measured per map and screen shape by projecting the arena corners),
    holds a beat, then glides in to the play view while the aim point slides from the arena centre to the hero. Pausing freezes it; reduced motion shortens it. */
-function r3dh(g){var D=11.6*.78,H2=11*.78,thc=arenaTheme(g.WI);if(thc&&thc.garden){D=12.6;H2=6.3;}else if(thc&&(thc.neon||thc.fr)){D=9.2;H2=15;if(thc.fr){D=11;H2=18;}}var pk=R3.cam.aspect<1?Math.min(2.1,.95/R3.cam.aspect):1;return[D*pk,H2*pk];}
+function r3dh(g){var D=11.6*.78,H2=11*.78,thc=arenaTheme(g.WI);if(thc&&thc.garden){D=12.6;H2=6.3;}else if(thc&&(thc.neon||thc.fr)){D=9.2;H2=15;if(thc.fr){D=11;H2=18;}}var pt=R3.cam.aspect<1?Math.max(0,Math.min(1,(1-R3.cam.aspect)/.4)):0,pkD=1-.38*pt,pkH=1+.35*pt;return[D*pkD,H2*pkH];}   /* v120 portrait: camera closer and steeper (more top-down) so the arena fills the tall screen and heroes are big; landscape (pt=0) unchanged */
 function r3fit(g){var asp=R3.cam.aspect,key=g.WI+'|'+g.W+'|'+g.H+'|'+asp.toFixed(2);if(R3.fitK===key)return R3.fitZ;
  var x0=r3x(0),x1=r3x(g.W),z0=r3z(0),z1=r3z(g.H),cx=(x0+x1)/2,cz=(z0+z1)/2,dh=r3dh(g),yaw=g.YAW||0,c=R3.cam.clone();c.aspect=asp;c.fov=40;c.updateProjectionMatrix();
  var fits=function(z){c.position.set(cx+Math.sin(yaw)*dh[0]*z*.72,dh[1]*z,cz+Math.cos(yaw)*dh[0]*z*.72);c.lookAt(cx,0,cz-.2);c.updateMatrixWorld(true);var m=0;
@@ -3334,7 +3334,7 @@ function r3frame(g){W3.value=performance.now()/1000;
   // camera follows the players (same rule as the classic camera)
   var al=g.ps.filter(function(p){return p.hp>0;});if(!al.length)al=g.ps;var mx=0,my=0;al.forEach(function(p){mx+=p.x;my+=p.y;});mx/=al.length||1;my/=al.length||1;
   if(g.st==='play'&&g.ps[0]&&R3.p0!==g.ps[0]){R3.p0=g.ps[0];r3introStart(g);}
-  var Zm=r3zoom(g,t),cs=Math.max(.3,Math.min(1.12,1-.6*(Zm-1)));var tx=Math.max(-6.5*cs,Math.min(6.5*cs,r3x(mx))),tz=Math.max(-3.6*cs,Math.min(4.4*cs,r3z(my)));if(arenaTheme(g.WI).neon||arenaTheme(g.WI).fr){tx=Math.max(-4.6*cs,Math.min(4.6*cs,tx));tz=Math.max(-2.2*cs,Math.min(1.6*cs,tz));}if(R3.cam.aspect<1){tz=Math.max(-1.6*cs,Math.min(1.4*cs,tz));tx=Math.max(-10,Math.min(10,r3x(mx)));}   /* portrait sees more depth: keep the view on the arena, not the grass outside */
+  var Zm=r3zoom(g,t),cs=Math.max(.3,Math.min(1.12,1-.6*(Zm-1)));var tx=Math.max(-6.5*cs,Math.min(6.5*cs,r3x(mx))),tz=Math.max(-3.6*cs,Math.min(4.4*cs,r3z(my)));if(arenaTheme(g.WI).neon||arenaTheme(g.WI).fr){tx=Math.max(-4.6*cs,Math.min(4.6*cs,tx));tz=Math.max(-2.2*cs,Math.min(1.6*cs,tz));}if(R3.cam.aspect<1){tz=Math.max(-4.2*cs,Math.min(4.2*cs,tz));tx=Math.max(-10,Math.min(10,r3x(mx)));}   /* portrait sees more depth: keep the view on the arena, not the grass outside */
   var cdt=Math.min(.05,Math.max(0,t-(R3.lt||t)));R3.lt=t;
   var e0=g.ps[0]&&R3.ents.get(g.ps[0]),lx=0,lz=0;if(e0&&e0.vx!=null){lx=Math.max(-1.1,Math.min(1.1,e0.vx*.2));lz=Math.max(-.8,Math.min(.8,e0.vz*.2));}
   var pa0=g.ps[0];R3.leadT=Math.max(0,(R3.leadT||0)-cdt);if(pa0&&pa0.hp>0&&pa0.aimT>0)R3.leadT=1;if(R3.leadT>0&&pa0&&typeof pa0.fx==='number'&&!window.__noLead){var lw=Math.min(1,R3.leadT*2.5);lx+=Math.max(-.55,Math.min(.55,pa0.fx*.55))*lw;lz+=Math.max(-.4,Math.min(.4,pa0.fy*.4))*lw;}
@@ -6977,7 +6977,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='119',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='120',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
