@@ -2592,7 +2592,7 @@ function r3coStep(dt){var L=R3.co;if(!L||!L.length)return;for(var i=L.length-1;i
   if(t>=2){R3.sc.remove(o.g);o.g.traverse(function(m){if(m.material&&m.material.type==='MeshBasicMaterial'&&m.material.blending===THREE.AdditiveBlending)m.material.dispose();if(m.geometry&&m.geometry.type!=='BoxGeometry'&&!m.geometry._shared)m.geometry.dispose();});L.splice(i,1);}}}
 function r3crPal(wi){return WC[wi]||WC[0];}
 /* a crate was hit: dir = unit vector of the shot in world (x,z) */
-window.__r3crHit=function(a,b,c,d){return r3crHit(a,b,c,d);};window.__cr={chest:function(x,z,k){r3chestOpen(x,z,k||'coins');},ce:function(){return R3&&R3.ce;},db:function(){return R3&&R3.db;},rr:function(){return R3&&R3.r;},dc:function(){return R3&&R3.dc;},decal:function(x,z,b,f){r3decal(x,z,b,f);},egeo:function(n){return egGeo(n);},bx:function(){return BXS;},impact:function(x,z,i){r3impact(x,.72,z,HSTY[i==null?7:i],false,false,[1,0]);}};
+window.__r3crHit=function(a,b,c,d){return r3crHit(a,b,c,d);};window.__cr={ents:function(){return R3.ents;},pose:function(e,p,t){r3pose(e,p,t,false);},chest:function(x,z,k){r3chestOpen(x,z,k||'coins');},ce:function(){return R3&&R3.ce;},db:function(){return R3&&R3.db;},rr:function(){return R3&&R3.r;},dc:function(){return R3&&R3.dc;},decal:function(x,z,b,f){r3decal(x,z,b,f);},egeo:function(n){return egGeo(n);},bx:function(){return BXS;},impact:function(x,z,i){r3impact(x,.72,z,HSTY[i==null?7:i],false,false,[1,0]);}};
 function r3crHit(ob,dx,dy,pw){if(!R3||!R3.ce)return;var h=ob._h||(ob._h={});h.t=performance.now()/1000;h.dx=dx;h.dz=dy;h.p=Math.min(1.2,.55+(pw||1)*.18);
  var e=null;for(var i=0;i<R3.ce.length;i++)if(R3.ce[i].b===ob){e=R3.ce[i];break;}if(!e)return;var s=e.s,P=r3crPal(R3.cwi),x=e.g.position.x-dx*.3*s*2,z=e.g.position.z-dy*.3*s*2;
  var n=R3.low?2:3;for(var q=0;q<n;q++){var a=Math.atan2(-dy,-dx)+(Math.random()-.5)*2.2,sp=.9+Math.random()*1.6;r3dbrAdd(x,.45*s*2+Math.random()*.3*s,z,s*(.14+Math.random()*.16),s*.06,s*(.05+Math.random()*.05),P[(q+1)%3],Math.cos(a)*sp,1.6+Math.random()*1.6,Math.sin(a)*sp,1.3);}
@@ -2887,13 +2887,13 @@ function r3monPose(e,en,TT,g,t){
  var pop=Math.min(1,e.age/.35),sp=pop<1?(1-Math.pow(1-pop,3))*(1+.15*Math.sin(pop*Math.PI)):1;
  var wind=en.state==='wind',wk=wind?Math.max(0,Math.min(1,1-en.wind/(TT.wind||.5))):0;
  if(e.wasWind&&!wind)e.lunge=1;e.wasWind=wind;e.lunge=Math.max(0,(e.lunge||0)-dt*4);
- var fl0=en.flash>0;if(fl0&&!e.fw)e.hit=1;e.fw=fl0;e.hit=Math.max(0,(e.hit||0)-dt*5);var hk=e.hit*e.hit,br=(1-mv)*Math.sin(t*3+en.x*.1);
+ var fl0=en.flash>0;if(fl0&&!e.fw){e.hit=1;var hkx=en.kx||0,hky=en.ky||0,hkm=Math.hypot(hkx,hky);if(hkm>15){var sF=Math.sin(e.face||0),cF=Math.cos(e.face||0),ux=hkx/hkm,uz=hky/hkm;e.hf=ux*sF+uz*cF;e.hs=ux*cF-uz*sF;e.hm=Math.max(.7,Math.min(1.5,hkm/220));}else{e.hf=-1;e.hs=0;e.hm=1;}e.hsd=(Math.random()<.5?-1:1);}e.fw=fl0;e.hit=Math.max(0,(e.hit||0)-dt*5);var hk=e.hit*e.hit,br=(1-mv)*Math.sin(t*3+en.x*.1);
  var EU=e.bm.userData&&e.bm.userData.u;if(EU){if(e.cx==null){var mm0=EGLB[e.k];e.cx=mm0?(mm0.mn[0]+mm0.mx[0])/2:0;}EU.uPh.value=e.ph;EU.uMv.value=Math.min(1,mv*1.15);EU.uT.value=t;EU.uK.value=e.k==='dragon'?1:0;EU.uCx.value=e.cx;EU.uA.value=Math.max(wk,e.lunge||0);}
  var hov=e.k==='dragon'?H*.12+Math.sin(t*2.2+en.x*.05)*.07:0;
  e.g.position.set(x,0,z);e.g.rotation.y=e.face;e.g.visible=!en.hid;
  e.pv.position.y=hov+Math.abs(Math.sin(e.ph))*.05*H*mv;
- e.pv.rotation.z=Math.sin(e.ph)*.07*mv+(e.k==='dragon'?Math.sin(t*1.3)*.05:0);
- e.pv.rotation.x=.1*mv-.28*wk+.38*e.lunge-.34*hk+e.lean*.55;e.pv.position.z=-.14*H*hk;
+ e.pv.rotation.z=Math.sin(e.ph)*.07*mv+(e.k==='dragon'?Math.sin(t*1.3)*.05:0)-.3*(e.hit||0)*(e.hit||0)*(e.hm||1)*(window.__HDIR===false?0:(e.hs||0));
+ var hf=e.hf==null?-1:e.hf,hs=e.hs||0,hm=e.hm||1;if(window.__HDIR===false){hf=-1;hs=0;hm=1;}e.pv.rotation.x=.1*mv-.28*wk+.38*e.lunge+.34*hk*hm*hf+e.lean*.55;e.pv.position.z=.14*H*hk*hm*hf;e.pv.position.x=.1*H*hk*hm*hs;e.pv.rotation.y=.28*hk*hm*(hs||.4*(e.hsd||1));
  var s=H*sp*(1+.06*wk);var LK=e.look||{sx:1,sy:1,sz:1};e.mesh.scale.set(s*(1+.08*hk)*LK.sx,s*(1-.04*Math.abs(Math.cos(e.ph))*mv)*(1-.12*hk)*(1+.025*br)*LK.sy,s*(1+.08*hk)*LK.sz);if(LK.acc)LK.acc.scale.copy(e.mesh.scale);
  var f=en.flash>0;e.bm.emissive.setRGB(f?.85:wk*.3,f?.85:wk*.2,f?.85:0);
  e.wr.visible=wind;if(wind){e.wr.scale.setScalar((en.r+(TT.reach||20)*.6+(en.wind||0)*8)*R3U);e.wr.material=r3mat('#fde047',true,Math.round(Math.min(.95,.45+.55*wk)*10)/10);}
@@ -6838,7 +6838,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='117',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='118',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
