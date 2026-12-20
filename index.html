@@ -5849,8 +5849,13 @@ function leadPt(pl,e,sp){sp=sp||PSP[pl.ch.kind]||0;var x=e.x,y=e.y;if(!sp||(!e._
  for(var k=0;k<2;k++){var t=Math.min(.6,Math.hypot(x-pl.x,y-pl.y)/sp);x=e.x+(e._vx||0)*t*.85;y=e.y+(e._vy||0)*t*.85;}
  return [Math.max(4,Math.min(W-4,x)),Math.max(4,Math.min(H-4,y))];}
 function trackV(dt){if(!(dt>0))return;for(var i=0;i<enemies.length;i++){var e=enemies[i];if(e._lx!=null){var vx=(e.x-e._lx)/dt-(e.kx||0),vy=(e.y-e._ly)/dt-(e.ky||0);if(vx*vx+vy*vy>250000){vx=0;vy=0;}var k=Math.min(1,dt*10);e._vx=(e._vx||0)+(vx-(e._vx||0))*k;e._vy=(e._vy||0)+(vy-(e._vy||0))*k;}e._lx=e.x;e._ly=e.y;}}
+/* v125 spread + recoil (fps-shooter skill): the first shot goes exactly where you aim. Holding fire builds 'bloom' (pl.bl 0..1); each next shot drifts by a FIXED left/right pattern (learnable) plus a little noise.
+   Stop firing and it settles back. BLM = widest drift (radians) per weapon; heavy single shots (bomb, spread, pierce...) have none. Player heroes only: bots already aim with their own error */
+var BLM={twin:.1,bounce:.08,shot:.07,sine:.06,burst:.1,venom:.09},BLP=[0,.55,-.45,.8,-.7,1,-.9,.95,-1],BLR=2.2;
+function blAng(pl,a){var m=BLM[pl.ch.kind];if(!m||window.__BL===false)return a;var b=pl.bl||0;if(b<=0)pl.blN=0;var n=pl.blN||0,o=m*b*(BLP[Math.min(n,BLP.length-1)]*.75+(Math.random()-.5)*.5);
+ pl.blN=n+1;pl.bl=Math.min(1,b+.3*Math.min(1.4,.45/Math.max(.2,pl.ch.cd||.45)));pl.blO=o;return a+o;}
 function fire(pl){
- var ch=pl.ch,dm=ch.dmg*(pl.bD>0?1.6:1)*UP.dmg*pl.lm,a=Math.atan2(pl.fy,pl.fx),k=ch.kind;heroShoot(pl,a,dm,pl.aimD,'p');
+ var ch=pl.ch,dm=ch.dmg*(pl.bD>0?1.6:1)*UP.dmg*pl.lm,a=blAng(pl,Math.atan2(pl.fy,pl.fx)),k=ch.kind;heroShoot(pl,a,dm,pl.aimD,'p');
  var RK={spread:90,pierce:70,axe:60,bomb:40,sonic:50,wave:40}[k];if(RK&&window.__TN)RK*=window.__TN.rk;if(RK){pl.kx-=Math.cos(a)*RK;pl.ky-=Math.sin(a)*RK;if(pl===ps[0])shake=Math.max(shake,RK>60?.07:.04);}
  if(pl===ps[0]&&!pl.net){var KM={spread:.26,pierce:.22,bomb:.2,axe:.14,sonic:.15,wave:.15,boom:.09,shot:.09,twin:.07,burst:.07,homing:.08,chain:.1,bounce:.09,sine:.08,venom:.08,flame:.02}[k];if(KM==null)KM=.08;KM*=Math.max(.35,Math.min(1,(pl.ch.cd||.45)/.45));KM*=(window.__TN&&window.__TN.rk!=null?window.__TN.rk:1);kick(-Math.cos(a),-Math.sin(a),KM,0,KM*.4);}
  if(k==='lunge'||k==='slam')return;
@@ -6383,7 +6388,11 @@ function fbk(tier,e,nx,ny){var q=FBK[tier]||FBK.s;kick(nx,ny,q.m,q.f,q.tr);if(wi
  if(tier==='l'||tier==='b'){sfx('kc',tier==='b'?1:.8,1+Math.min(.25,((typeof CMB!=='undefined'&&CMB.n)||0)*.01),0,true);if(navigator.vibrate&&sv.cfg&&sv.cfg.vb){try{navigator.vibrate(12);}catch(x){}}}}
 /* v123 hit marker: an X on the hit enemy (white = hit, gold = heavy, red = kill). Real-time, so it still plays during hit-stop */
 var HMK=[],HMS={s:[.22,9,'#ffffff'],m:[.3,12,'#fde047'],l:[.45,15,'#ef4444'],b:[.6,20,'#ef4444']};
-function hmDraw(P){if(!HMK.length)return;var nw=performance.now();HMK=HMK.filter(function(h){return (nw-h.t)/1000<HMS[h.k][0]*(window.__hmT||1);});
+function blDraw(P){var pl=ps[0];if(!pl||pl.hp<=0||!(pl.bl>.12)||!BLM[pl.ch.kind]||window.__BL===false)return;var a=Math.atan2(pl.fy||0,pl.fx||1),w=BLM[pl.ch.kind]*pl.bl*.95,L=Math.min(pl.ch.rng||150,150);
+ ctx.save();ctx.lineCap='round';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,255,255,'+(Math.min(.7,pl.bl*.8)).toFixed(2)+')';ctx.beginPath();
+ [-1,1].forEach(function(sg){var b=a+sg*w,p1=P(pl.x+Math.cos(b)*L*.45,pl.y+Math.sin(b)*L*.45,.5),p2=P(pl.x+Math.cos(b)*L,pl.y+Math.sin(b)*L,.5);if(p1[2]&&p2[2]){ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);}});ctx.stroke();ctx.restore();}
+window.__fire0=function(){fire(ps[0]);return {bl:ps[0].bl,o:ps[0].blO||0};};
+function hmDraw(P){try{blDraw(P);}catch(e){}if(!HMK.length)return;var nw=performance.now();HMK=HMK.filter(function(h){return (nw-h.t)/1000<HMS[h.k][0]*(window.__hmT||1);});
  HMK.forEach(function(h){var S=HMS[h.k],a=(nw-h.t)/1000/(S[0]*(window.__hmT||1));if(h.e&&h.e.hp>0){h.x=h.e.x;h.y=h.e.y;}var q=P(h.x,h.y,.7);if(!q[2])return;
   var pp=a<.25?1.5-a*2:1,R=S[1]*pp,g=R*.38,kill=h.k==='l'||h.k==='b';ctx.save();ctx.translate(q[0],q[1]);if(kill)ctx.rotate(.18*(1-a));ctx.globalAlpha=Math.min(1,(1-a)*2.2);ctx.lineCap='round';try{ctx.setLineDash([]);}catch(x){}ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;
   for(var w=0;w<2;w++){ctx.strokeStyle=w?S[2]:'rgba(20,10,0,.85)';ctx.lineWidth=(kill?4:3)+(w?0:2.5);ctx.beginPath();
@@ -7017,7 +7026,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='124',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='125',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -8408,7 +8417,7 @@ function update(dt){
   var k=pl.net?ngInp(pl):inp(i),ch=pl.ch;
   if(i===0&&!pl.net&&!aiming){var afT=afTgt(pl);if(afT&&k.a)pl._tg=afT;}  /* v96: no auto-fire. The lock (gold ring) only shows what a tap will hit; the hero fires when the player taps/holds, or drags to aim by hand */
   if(pl.lhp!=null&&pl.hp<pl.lhp-.01)pl.rgT=0;pl.rgT=(pl.rgT||0)+dt;if(pl.rgT>3&&pl.hp<pl.mhp){pl.hp=Math.min(pl.mhp,pl.hp+pl.mhp*.12*dt);if((pl.rgP=(pl.rgP||0)-dt)<=0&&parts.length<120){pl.rgP=.3;parts.push({x:pl.x+(Math.random()-.5)*18,y:pl.y-6,vx:0,vy:-34,life:.5,c:'#86efac',r:0});}}pl.lhp=pl.hp;
-  if(pl.inv>0)pl.inv-=dt;if(pl.cd>0)pl.cd-=dt;if(pl.atk>0)pl.atk-=dt;if(pl.am==null)pl.am=3;if(pl.am<3)pl.am=Math.min(3,pl.am+dt/amR(pl));if(pl.amE>0)pl.amE-=dt;if(pl.spcd>0)pl.spcd-=dt;if(pl.spin>0)pl.spin-=dt;
+  if(pl.inv>0)pl.inv-=dt;if(pl.cd>0)pl.cd-=dt;else if(pl.bl>0)pl.bl=Math.max(0,pl.bl-BLR*dt);if(pl.atk>0)pl.atk-=dt;if(pl.am==null)pl.am=3;if(pl.am<3)pl.am=Math.min(3,pl.am+dt/amR(pl));if(pl.amE>0)pl.amE-=dt;if(pl.spcd>0)pl.spcd-=dt;if(pl.spin>0)pl.spin-=dt;
   if(pl.bS>0)pl.bS-=dt;if(pl.bD>0)pl.bD-=dt;if(pl.sh>0)pl.sh-=dt;
   var TNv=window.__TN||{},sp=ch.sp*(pl.bS>0?1.4:1)*UP.spd*(pl.net?1:(TNv.spd||1));
   if(pl.aimT>0)pl.aimT-=dt;if(i===0&&!pl.net&&aiming&&aimV&&(aimV[0]||aimV[1])){pl.fx=aimV[0];pl.fy=aimV[1];pl.dir=pl.fx<0?-1:1;pl.aimT=Math.max(pl.aimT||0,.12);}else if(k.a&&!(pl.aimO>0)&&pl._tg&&pl._tg.hp>0&&!pl._tg.hid&&Math.hypot(pl._tg.x-pl.x,pl._tg.y-pl.y)<(ch.kind?ch.rng+60:130)){var tgx=pl._tg.x-pl.x,tgy=pl._tg.y-pl.y,tgl=Math.hypot(tgx,tgy)||1;pl.fx=tgx/tgl;pl.fy=tgy/tgl;pl.dir=pl.fx<0?-1:1;pl.aimT=Math.max(pl.aimT||0,.1);}if(!pl.net){var _ha=(TNv.acc||22)/22/hWt(pl.ch)[0],ka=1-Math.exp(-(k.x||k.y?_ha:_ha*1.27)*dt);pl.mvx=(pl.mvx||0)+(k.x-(pl.mvx||0))*ka;pl.mvy=(pl.mvy||0)+(k.y-(pl.mvy||0))*ka;if(!k.x&&!k.y&&Math.hypot(pl.mvx,pl.mvy)<.04){pl.mvx=0;pl.mvy=0;}k={x:pl.mvx,y:pl.mvy,a:k.a,s:k.s,u:k.u,g:k.g,rx:k.x,ry:k.y};}
