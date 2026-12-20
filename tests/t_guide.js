@@ -1,4 +1,4 @@
-// v123 guided first battle. node tests/t_guide.js
+// v126 guided first battle. node tests/t_guide.js
 // 1) new player: hint "move" shows, no enemies until he moves; after moving -> hint "hit"; after attacking -> wave 1 comes
 //    and hits for half damage; after wave 1 is cleared sv.g1=1 and the hint never shows again (after reload).
 // 2) returning player (has games played) never sees the hints.
