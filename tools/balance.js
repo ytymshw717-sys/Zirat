@@ -31,6 +31,16 @@ let CH = [], chLines = [];
 const base = first(/var CH=\[/); if (base) { CH = ev(grab(base.at)) || []; chLines.push(base.line); }
 for (const m of src.matchAll(/CH=CH\.concat\(\[/g)) { const a = ev(grab(m.index + m[0].length - 1)); if (a) CH = CH.concat(a); chLines.push(lineOf(m.index)); }
 for (const m of src.matchAll(/CH\.push\(/g)) { const a = ev('[' + grab(m.index + m[0].length - 1).slice(1, -1) + ']'); if (a) CH = CH.concat(a); else missing.push('CH.push at line ' + lineOf(m.index) + ' could not be read'); chLines.push(lineOf(m.index)); }
+// later overrides, applied in source order: HD (per-hero weapon/look, Object.assign by index) and WPN (final weapon table)
+const ovr = [];
+{ const h = first(/var HD=\[/); if (h) { const a = ev(grab(h.at)); if (a) ovr.push({ line: h.line, apply: () => CH.forEach((c, i) => a[i] && Object.assign(c, a[i])) }); else missing.push('HD at line ' + h.line + ' could not be read'); } }
+{ const w = first(/var WPN=\{/); if (w) { const o = ev(grab(w.at)); if (o) ovr.push({ line: w.line, apply: () => CH.forEach((c, i) => o[i] && Object.assign(c, o[i])) }); else missing.push('WPN at line ' + w.line + ' could not be read'); } }
+// re-run the hero list in source order so pushes after HD still get the right data
+{ const ev2 = []; const b0 = first(/var CH=\[/); if (b0) ev2.push({ line: b0.line, f: () => { CH = ev(grab(b0.at)) || []; } });
+  for (const m of src.matchAll(/CH=CH\.concat\(\[/g)) { const i = m.index + m[0].length - 1; ev2.push({ line: lineOf(m.index), f: () => { const a = ev(grab(i)); if (a) CH = CH.concat(a); } }); }
+  for (const m of src.matchAll(/CH\.push\(/g)) { const i = m.index + m[0].length - 1; ev2.push({ line: lineOf(m.index), f: () => { const a = ev('[' + grab(i).slice(1, -1) + ']'); if (a) CH = CH.concat(a); } }); }
+  ovr.forEach(o => ev2.push({ line: o.line, f: o.apply })); ev2.sort((a, b) => a.line - b.line); CH = []; ev2.forEach(e => e.f());
+  chLines.push(...ovr.map(o => 'override@' + o.line)); }
 const PACE = +(src.match(/var PACE=([\d.]+)/) || [])[1] || 1, EPACE = +(src.match(/EPACE=([\d.]+)/) || [])[1] || 1;
 // ---- enemies ----
 const tAt = first(/var T=\{\s*grunt:/); if (tAt) tAt.at = src.lastIndexOf('{', src.indexOf('grunt:', tAt.at - 12)); const T = tAt ? ev(grab(tAt.at)) : null;
@@ -43,6 +53,7 @@ const rm = src.match(/var RAR=(\[\[[^\n]*?\]\]),RI=(\[[\d,]+\])/); const RAR = r
 
 // ---- hero math ----
 const pel = c => c.kind === 'spread' ? (c.pel || 3) : c.kind === 'twin' ? 2 : 1;
+const area = c => [c.br && 'splash ' + c.br, c.spR && 'spin ' + c.spR, c.pr && 'pierce', c.kind === 'chain' && 'chain', c.kind === 'slam' && 'slam', c.ls && 'lifesteal'].filter(Boolean).join(', ');
 const rows = CH.map((c, i) => {
   const hit = c.dmg * pel(c);                   // damage if every pellet lands
   const dps = hit / c.cd;
@@ -50,11 +61,11 @@ const rows = CH.map((c, i) => {
   const hitsToDie = T && T.grunt ? Math.ceil(c.hp / T.grunt.dmg) : null;
   return { i, n: c.n, kind: c.kind || 'melee', rar: RAR && RI ? RAR[RI[i]] && RAR[RI[i]][0] : '?', sp: Math.round(c.sp * PACE), hp: c.hp, dmg: c.dmg, cd: c.cd, rng: c.rng,
     dps: +dps.toFixed(2), ttk_grunt: ttk('grunt'), ttk_tank: ttk('tank'), ttk_boss: ttk('boss'), grunt_hits_to_die: hitsToDie,
-    power: +(dps * c.hp / 100).toFixed(2) };
+    power: +(dps * c.hp / 100).toFixed(2), area: area(c) };
 });
 const med = a => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 const mPow = med(rows.map(r => r.power)), mDps = med(rows.map(r => r.dps)), mHp = med(rows.map(r => r.hp));
-const flag = r => { const f = [];
+const flag = r => { const f = r.area ? ['extra: ' + r.area] : [];
   if (r.power > mPow * 1.35) f.push(`power ${r.power} > 1.35× median ${mPow}`); if (r.power < mPow * 0.7) f.push(`power ${r.power} < 0.7× median ${mPow}`);
   if (r.dps > mDps * 1.5) f.push(`dps ${r.dps} > 1.5× median`); if (r.hp > mHp * 1.5) f.push(`hp ${r.hp} > 1.5× median`);
   return f; };
@@ -70,7 +81,7 @@ for (const m of src.matchAll(re)) {
   else flows.push({ ln, cur: m[2] === 'gold' ? 'gold 🪙' : 'gems 💎', dir: m[3] === '+' ? 'faucet' : 'sink', amt: m[4].trim(), ctx });
 }
 
-missing.push('upgrades (lv/stars), skins, gadgets, supers', 'special rules per kind: pierce, boomerang return, flame ticks, lifesteal (ls), splash radius (br/spR), poison/stun',
+missing.push('area/chain/pierce/splash damage counted as single target (see extra:)', 'upgrades (lv/stars), skins, gadgets, supers', 'special rules per kind: pierce, boomerang return, flame ticks, lifesteal (ls), splash radius (br/spR), poison/stun',
   'hit rate: spread/flame assume every pellet lands', 'real match length and coin income per minute (needs playtest data or tools/qa.js logs)', 'player feel: whether a hero is fun');
 
 const L = ['# Zirat balance probe', '', `heroes ${rows.length} (from lines ${chLines.join(', ')}) · PACE ${PACE} · EPACE ${EPACE}`, '',
