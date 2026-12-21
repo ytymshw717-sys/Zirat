@@ -1,0 +1,25 @@
+# id, spoken text, caption (None = as spoken), rate, pitch
+L=[
+("a1","The next morning, the boy had only six days left.",None,"-6%","-6Hz"),
+("a2","So he broke the third rule. He entered the clock tower.",None,"-8%","-8Hz"),
+("b1","But inside, there were no bells. There was a machine.",None,"-8%","-8Hz"),
+("b2","One lever. And one year on the dial: twenty twenty-eight.","One lever. And one year on the dial: 2028.","-8%","-8Hz"),
+("c1","He pulled it.",None,"-12%","-12Hz"),
+("d1","Thirty years went by in a single breath.","30 years went by in a single breath.","-6%","-8Hz"),
+("e1","Grayson had changed. New lights. New cars. New towers.",None,"-4%","-6Hz"),
+("e2","But the people were exactly the same.",None,"-12%","-12Hz"),
+("f1","Same faces. Same smiles. Not one day older.",None,"-10%","-10Hz"),
+("g1","Then he found his own family. They hadn't aged either.",None,"-6%","-8Hz"),
+("g2","His mother looked at him, and asked:",None,"-8%","-10Hz"),
+("mom","Who are you?",None,"-14%","-4Hz"),
+("h1","He ran to the wall of photographs. And there, he saw the truth.",None,"-6%","-8Hz"),
+("h2","In every picture, only one person was getting older. Him.",None,"-10%","-12Hz"),
+("i1","The town never stopped time. It just gave all of its years to one child.",None,"-10%","-12Hz"),
+("j1","He looked in the mirror. And thirty years looked back.","He looked in the mirror. And 30 years looked back.","-10%","-12Hz"),
+("k1","There was only one thing left to do. Go back, and warn himself.",None,"-6%","-8Hz"),
+("l1","Nineteen ninety-eight. The first night. He walked up to the house, and knocked.","1998. The first night. He walked up to the house, and knocked.","-8%","-10Hz"),
+("m1","But this time, someone was standing behind him.",None,"-12%","-12Hz"),
+("w1","You say that to him every time.",None,"-22%","-26Hz"),
+("z1","If you love this story, hit like, and comment: Hi!","If you love this story, hit like and comment Hi!","-2%","+0Hz"),
+("z2","This was chapter two.","This was Chapter_2","-4%","+0Hz")]
+V={"mom":"en-US-AriaNeural"}
