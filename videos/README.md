@@ -2,6 +2,7 @@
 
 - `gravity-off/`: "What if gravity switched off", דקה, 1080x1920.
 - `copy-machine/`: "The Copy Machine", שלוש דקות, 1080x1920.
+- `in-this-town/`: "In This Town… Chapter 1: The Rules of the Town", כ-83 שניות, 1080x1920, 24 פריימים בשנייה.
 - `blocky-test/`: קליפ הבדיקה הקצר.
 
 הפקה מחדש של `gravity-off` או `copy-machine` (מחליפים את שם התיקייה ב-`P`) (הקול והווידאו נוצרים מהקוד ולא נשמרים ב-git):
@@ -18,3 +19,17 @@ ffmpeg -i $P/out/video.mp4 -i $P/mix.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c
 התסריט ב-`script.py`, הסצנות ב-`film.js`. הגופן: Rubik (OFL, ראו `RUBIK-LICENSE.txt`).
 
 המונה שבראש המסך מוסתר ב-`index.html` (`#h{display:none}`).
+
+## in-this-town
+
+הקול כאן הוא edge-tts (צריך גישה ל-`speech.platform.bing.com`), וכל השלבים אחרת כמעט זהים:
+
+```sh
+P=$PWD/videos/in-this-town; LIB=~/lemo-opuscar; PY=$LIB/.venv/bin/python
+export SSL_CERT_FILE=/root/.ccr/ca-bundle.crt  # רק בסביבת הענן
+cd $P && $PY voice.py && $PY timeline.py && $PY mix.py
+cd $LIB && LEMO_ANGLE=swiftshader PLAYWRIGHT_CHROME=/opt/pw-browsers/chromium \
+  node core/render/video.mjs $P --fps 24 --workers 4 --size 1080x1920 --out $P/out/video.mp4
+```
+
+ואז אותה פקודת `ffmpeg` שלמעלה. `film.js`: הסצנות, `folk.js`: הדמויות, `world.js`: העיר, `cine.js`: עומק שדה, זוהר וצבע.
