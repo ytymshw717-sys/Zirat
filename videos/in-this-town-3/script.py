@@ -1,0 +1,25 @@
+# id, spoken text, caption (None = as spoken), rate, pitch
+L=[
+("a1","The door opened. And the boy came face to face with himself.",None,"-8%","-8Hz"),
+("a2","Then, the stranger slowly took off his hat.",None,"-10%","-10Hz"),
+("b1","He had no face. Because the town had taken it. He was the child before him.",None,"-10%","-12Hz"),
+("w1","There is one more year you have to see.",None,"-20%","-26Hz"),
+("c1","They ran back to the machine, and turned the dial to twenty fifty-eight.","They ran back to the machine, and turned the dial to 2058.","-4%","-6Hz"),
+("d1","Sixty years. Gone in a heartbeat.","60 years. Gone in a heartbeat.","-6%","-8Hz"),
+("e1","But this time, there was no fog. No rules. Just a little house, far away from Grayson.",None,"-6%","-4Hz"),
+("e2","And on the porch sat an old man. With white hair, and the same scar.",None,"-8%","-6Hz"),
+("f1","It was him. He was a grandfather.",None,"-12%","-6Hz"),
+("kid","Grandpa! Grandpa!",None,"+4%","+0Hz"),
+("h1","He taught them how to fly a kite.",None,"-4%","-2Hz"),
+("h2","He told them stories under the stars.",None,"-6%","-4Hz"),
+("h3","And he laughed, until he cried.",None,"-6%","-2Hz"),
+("i1","For the first time, the boy understood what getting old really means.",None,"-8%","-6Hz"),
+("i2","It isn't losing your years. It's giving them to someone you love.",None,"-12%","-6Hz"),
+("j1","Then the old man looked straight at him.",None,"-8%","-10Hz"),
+("gp","If you want this life, you have to stop the clock.",None,"-14%","-14Hz"),
+("k1","But behind him, the children had stopped laughing.",None,"-10%","-12Hz"),
+("k2","Their faces were disappearing.",None,"-14%","-14Hz"),
+("l1","The town had found them.",None,"-16%","-16Hz"),
+("z1","If you love this story, hit like and comment: Hi!","If you love this story, hit like and comment Hi!","-2%","+0Hz"),
+("z2","This was chapter three.","This was Chapter_3","-4%","+0Hz")]
+V={"kid":"en-US-AnaNeural","gp":"en-US-RogerNeural"}
