@@ -1,0 +1,17 @@
+# shot, [phrases]
+S=[("street",["What if gravity switched off,","for forty-five seconds?"]),
+("feet",["First, your feet leave the ground.","Then the rest of you follows."]),
+("cereal",["Breakfast? Good luck.","Your cereal is now a solar system."]),
+("dog",["Your dog?","Congratulations.","He's a balloon now."]),
+("cars",["Traffic jams disappear,","because the cars do too."]),
+("pool",["The swimming pool gets up, and leaves.","With Dave still in it."]),
+("toilet",["And if you're on the toilet?","I am so sorry."]),
+("dunk",["Somewhere, a short kid finally dunks.","He just keeps going."]),
+("roof",["Almost thirty seconds in,","you're above the skyscrapers."]),
+("cow",["You meet a pigeon.","Then a cow.","Nobody talks about it."]),
+("space",["From up here, the city looks like spilled candy.","It's actually beautiful."]),
+("worry",["Until you remember one tiny detail.","Gravity comes back."]),
+("fall",["Everything falls.","The cars.","The cow.","Dave."]),
+("splash",["Luckily, the pool lands first."]),
+("fine",["Everyone is fine.","Even breakfast."]),
+("end",["So,","same time tomorrow?"])]

@@ -1,0 +1,17 @@
+# סרטוני קוביות (lemo-opuscar)
+
+- `gravity-off/`: "What if gravity switched off", דקה, 1080x1920.
+- `blocky-test/`: קליפ הבדיקה הקצר.
+
+הפקה מחדש של `gravity-off` (הקול והווידאו נוצרים מהקוד ולא נשמרים ב-git):
+
+```sh
+sh .claude/skills/lemo-opuscar/scripts/setup.sh deps voice
+P=$PWD/videos/gravity-off; LIB=~/lemo-opuscar; PY=$LIB/.venv/bin/python
+cd $P && python3 voice.py && $PY $LIB/core/tts/tts.py lines.json voice && python3 timeline.py && $PY mix.py
+cd $LIB && LEMO_ANGLE=swiftshader PLAYWRIGHT_CHROME=/opt/pw-browsers/chromium \
+  node core/render/video.mjs $P --fps 30 --workers 4 --size 1080x1920 --out $P/out/video.mp4
+ffmpeg -i $P/out/video.mp4 -i $P/mix.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -pix_fmt yuv420p -crf 19 -c:a aac -b:a 192k -movflags +faststart $P/out/final.mp4
+```
+
+התסריט ב-`script.py`, הסצנות ב-`film.js`. הגופן: Rubik (OFL, ראו `RUBIK-LICENSE.txt`).

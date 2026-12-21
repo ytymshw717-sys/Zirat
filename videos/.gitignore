@@ -1,0 +1,7 @@
+out/
+voice/
+stills/
+*.wav
+*.mp4
+tl.json
+__pycache__/
