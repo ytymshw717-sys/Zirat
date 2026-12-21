@@ -1,9 +1,10 @@
 # סרטוני קוביות (lemo-opuscar)
 
 - `gravity-off/`: "What if gravity switched off", דקה, 1080x1920.
+- `copy-machine/`: "The Copy Machine", שלוש דקות, 1080x1920.
 - `blocky-test/`: קליפ הבדיקה הקצר.
 
-הפקה מחדש של `gravity-off` (הקול והווידאו נוצרים מהקוד ולא נשמרים ב-git):
+הפקה מחדש של `gravity-off` או `copy-machine` (מחליפים את שם התיקייה ב-`P`) (הקול והווידאו נוצרים מהקוד ולא נשמרים ב-git):
 
 ```sh
 sh .claude/skills/lemo-opuscar/scripts/setup.sh deps voice
@@ -15,3 +16,5 @@ ffmpeg -i $P/out/video.mp4 -i $P/mix.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c
 ```
 
 התסריט ב-`script.py`, הסצנות ב-`film.js`. הגופן: Rubik (OFL, ראו `RUBIK-LICENSE.txt`).
+
+המונה שבראש המסך מוסתר ב-`index.html` (`#h{display:none}`).
