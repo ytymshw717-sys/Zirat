@@ -6180,8 +6180,11 @@ var AIW=0;
 function aiTokCap(){return Math.min(4,2+Math.floor((wave||1)/4))+(mode==='boss'?1:0);}
 function aiGoal(e,tg,d,base){if(e.fs==null){e.fs=[-1,0,1][(Math.random()*3)|0]*(.7+Math.random()*.5);e.hs=Math.random()<.5?-1:1;}
  var ax=e.x-tg.x,ay=e.y-tg.y,a=Math.atan2(ay,ax);
- if(e.hold){var R=base+52,a2=a+e.hs*.55;return [tg.x+Math.cos(a2)*R,tg.y+Math.sin(a2)*R];}
- if(d>110&&!tg.ghost){var k=Math.min(1,(d-110)/160),a3=a+e.fs*k,R2=Math.min(d*.55,120);return [tg.x+Math.cos(a3)*R2,tg.y+Math.sin(a3)*R2];}
+ var gx=null,gy=null;
+ if(e.hold){var R=base+52,a2=a+e.hs*.55;gx=tg.x+Math.cos(a2)*R;gy=tg.y+Math.sin(a2)*R;}
+ else if(d>110&&!tg.ghost){var k=Math.min(1,(d-110)/160),a3=a+e.fs*k,R2=Math.min(d*.55,120);gx=tg.x+Math.cos(a3)*R2;gy=tg.y+Math.sin(a3)*R2;}
+ /* v129 fix: a ring/flank point is only used when it is in the open on the hero's side. If a wall is between (hero behind blocks), head for the hero itself so navDir routes around the wall instead of parking at the wall */
+ if(gx!=null){var pr=(e.r||12)*.8;if(nvClear(e.x,e.y,gx,gy,pr)&&nvClear(gx,gy,tg.x,tg.y,pr))return [gx,gy];}
  return [tg.x,tg.y];}
 function aiDodge(e,dt){if(e.t==='tank'||e.t==='boss'||e.t==='hero'||e.t==='dummy')return;if(e.dgc>0){e.dgc-=dt;return;}e.dgc=.12;
  var ch=(e.t==='fast'?.4:e.t==='archer'?.3:.2)*Math.min(1,.35+(wave||1)*.13)*(dif||1);
@@ -7049,7 +7052,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='129',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='130',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
