@@ -8,6 +8,7 @@
 - `in-this-town-4/`: פרק 4, "The Other Dimension", כ-90 שניות, אותה הפקה.
 - `in-this-town-5/`: פרק 5, "The Forgotten Boy", כ-86 שניות, אותה הפקה.
 - `in-this-town-6/`: פרק 6, "The Last Crayon", כ-84 שניות, אותה הפקה.
+- `in-this-town-7/`: פרק 7, "The Final Chapter", כ-109 שניות, אותה הפקה.
 - `blocky-test/`: קליפ הבדיקה הקצר.
 
 הפקה מחדש של `gravity-off` או `copy-machine` (מחליפים את שם התיקייה ב-`P`) (הקול והווידאו נוצרים מהקוד ולא נשמרים ב-git):
