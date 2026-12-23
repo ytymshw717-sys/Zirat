@@ -1,0 +1,66 @@
+diff -ru a/lib/fal/models/gpt_image26.rb lib/fal/models/gpt_image26.rb
+--- a/lib/fal/models/gpt_image26.rb	2026-12-23 14:06:32.644036174 +0000
++++ b/lib/fal/models/gpt_image26.rb	2026-12-23 14:07:48.212857933 +0000
+@@ -9,7 +9,7 @@
+       ENDPOINT = "openai/gpt-image-2.6/sunburst/text-to-image".freeze
+       DEFAULTS = { quality: "high", reasoning_effort: "high", output_format: "png", num_images: 1 }.freeze
+       # Explicit sizes (multiples of 16) matching nano-banana-2's 2K output, so generations compare 1:1.
+-      SIZES = { "16:9" => { width: 2752, height: 1536 } }.freeze
++      SIZES = { "16:9" => { width: 2752, height: 1536 }, "9:16" => { width: 1536, height: 2752 } }.freeze
+ 
+       # Same signature as NanoBanana2#generate; this endpoint has no seed param.
+       def generate(prompt:, aspect_ratio: "16:9", seed: nil, **opts)
+diff -ru a/lib/media/ffmpeg.rb lib/media/ffmpeg.rb
+--- a/lib/media/ffmpeg.rb	2026-12-23 14:06:32.640036174 +0000
++++ b/lib/media/ffmpeg.rb	2026-12-23 14:07:48.217967815 +0000
+@@ -311,7 +311,7 @@
+     end
+ 
+     # A silent shot: an image held (Ken Burns zoom from zoom[0] to zoom[1] when given) or a solid colour, `frames` long.
+-    def still_video(out, frames:, fps: 24, w: 1920, h: 1080, image: nil, color: "#000000", zoom: nil)
++    def still_video(out, frames:, fps: 24, w: 1080, h: 1920, image: nil, color: "#000000", zoom: nil)
+       if image
+         z0, z1 = zoom || [1, 1]
+         step = (z1.to_f - z0.to_f) / [frames - 1, 1].max
+@@ -326,7 +326,7 @@
+     end
+ 
+     # A still image held for `seconds` at `fps`, scaled to w×h, with `audio` muxed in (a plate for a sketch that animates everything).
+-    def still_plate(image, audio, out, seconds:, fps: 24, w: 1920, h: 1080)
++    def still_plate(image, audio, out, seconds:, fps: 24, w: 1080, h: 1920)
+       run("ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", fps.to_s, "-i", image, "-i", audio,
+           "-vf", "scale=#{w}:#{h},setsar=1,format=yuv420p", "-frames:v", (seconds * fps).round.to_s,
+           "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-c:a", "aac", "-b:a", "256k", "-t", seconds.to_s, out)
+diff -ru a/lib/pipeline/steps/keyframes.rb lib/pipeline/steps/keyframes.rb
+--- a/lib/pipeline/steps/keyframes.rb	2026-12-23 14:06:32.640036174 +0000
++++ b/lib/pipeline/steps/keyframes.rb	2026-12-23 14:08:36.718579016 +0000
+@@ -15,7 +15,7 @@
+       def generate(name, spec)
+         spec = { "prompt" => spec } if spec.is_a?(String)
+         refs = Array(spec["refs"]).map { |run| Project.new(run).fetch!(:ref_base, :url) }
+-        result = model.new(client: client).edit(prompt: project.expand(spec.fetch("prompt")), image_urls: [*base_url(spec.fetch("base", "ref_base")), *refs])
++        result = model.new(client: client).edit(prompt: project.expand(spec.fetch("prompt")), image_urls: [*base_url(spec.fetch("base", "ref_base")), *refs], aspect_ratio: "9:16")
+         url = result.output.fetch("images").first["url"]
+         { request_id: result.request_id, input: result.input, url: url, path: download(url, "02_kf_#{name}.png") }
+       end
+@@ -32,7 +32,7 @@
+         info = items.transform_values { |item| magick.identify(item["path"]) }
+         {
+           board: project[key]["path"], images: info,
+-          **verdict(items.keys.to_h { |name| ["#{name} 16:9 >= 1920w", [(info[name][:aspect] - 1.778).abs < 0.05 && info[name][:w] >= 1920, "#{info[name][:w]}x#{info[name][:h]}"]] })
++          **verdict(items.keys.to_h { |name| ["#{name} 9:16 >= 1080w", [(info[name][:aspect] - 0.5625).abs < 0.03 && info[name][:w] >= 1080, "#{info[name][:w]}x#{info[name][:h]}"]] })
+         }
+       end
+ 
+diff -ru a/lib/pipeline/steps/shots.rb lib/pipeline/steps/shots.rb
+--- a/lib/pipeline/steps/shots.rb	2026-12-23 14:06:32.640036174 +0000
++++ b/lib/pipeline/steps/shots.rb	2026-12-23 14:07:48.215291965 +0000
+@@ -126,7 +126,7 @@
+           { path: items[name]["path"], frames: spec["frames"], retime: spec["retime"], keep: spec["source_frames"],
+             skip: source_skip(spec), roll: spec["roll"] }
+         end
+-        plate = ffmpeg.concat_shots(segments, project.path("04_plate.mp4"), fps: FPS, w: 1920, h: 1080) # 720p shots upscaled to the 1080p delivery
++        plate = ffmpeg.concat_shots(segments, project.path("04_plate.mp4"), fps: FPS, w: 1080, h: 1920) # 720p shots upscaled to the 1080p delivery
+         { path: ffmpeg.mux(plate, project.soundtrack, project.path("final.mp4"), shortest: false), plate: plate }
+       end
+ 

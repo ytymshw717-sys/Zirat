@@ -1,0 +1,19 @@
+# One ElevenLabs voice each. Leo and old Leo are the same man sixty years apart, so both voices are soft and unhurried.
+leo:
+  name: Leo (15)
+  voice: Will
+  stability: 0.35
+  similarity_boost: 0.8
+  ref: char-leo-v1
+grandpa:
+  name: Grandpa (78)
+  voice: Bill
+  stability: 0.45
+  similarity_boost: 0.8
+  ref: char-grandpa-v1
+oldleo:
+  name: Leo (75), only heard
+  voice: George
+  stability: 0.4
+  similarity_boost: 0.8
+  ref: char-leo-v1

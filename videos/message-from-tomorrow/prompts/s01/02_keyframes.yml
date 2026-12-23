@@ -1,0 +1,37 @@
+phone:
+  base: false
+  refs: [loc-bedroom-v1]
+  prompt: "{{STYLE}} Hand-drawn anime film still, one painted image. Tall low-angle close view of the phone face up on the bedside table of image 1, its blank glowing screen the only light, blue light on the wood and on the edge of a crumpled blanket. A boy's hand, five fingers, reaches in from the dark on the right and stops just short of it. The screen is an empty pale-blue rectangle. No face, no text."
+leo-listen:
+  base: false
+  refs: [char-leo-v1, loc-bedroom-v1]
+  prompt: "{{STYLE}} Hand-drawn anime film still, one painted image with the character and the world drawn together. Close-up of the boy from image 1 sitting up in the bed of image 2, the phone at his ear, cold phone light on his cheek and in his wide eyes, mouth closed, the rest of the room deep indigo. No other people, no text."
+umbrella:
+  base: false
+  refs: [char-leo-v1]
+  prompt: "{{STYLE}} Hand-drawn anime film still, one painted image. Tall wide shot of a sunny school street. The boy from image 1 stands in the middle under an open red umbrella, embarrassed, mouth closed, in hard noon sun with a crisp shadow. Around him five students in short sleeves laugh and point. Not a cloud. No text."
+umbrella-rain:
+  base: umbrella
+  prompt: "The same image with exactly the same framing, the same street, boy, umbrella and students in the same places. The change: the sky is dark slate and rain falls in thick sheets. The five students are soaked, frozen in shock, hair flat. Under the red umbrella the boy is perfectly dry, eyes wide. No text."
+clock:
+  base: false
+  refs: [char-leo-v1]
+  prompt: "{{STYLE}} Hand-drawn anime film still, one painted image. Tall shot of a classroom corner in afternoon light. An empty wooden chair and desk stand directly under a big round wall clock with a plain blank face that hangs crooked from one screw. The boy from image 1 stands two steps to the left of the chair, looking up at the clock over his shoulder. No numerals, no other people, no text."
+clock-down:
+  base: clock
+  prompt: "The same image with exactly the same framing and the same boy in the same place, now flinching. The wall above is bare with one screw hole. The clock lies broken on the seat of the splintered chair with a puff of dust. The boy is unhurt, two steps away. No text."
+leo-stop:
+  base: false
+  refs: [char-leo-v1]
+  prompt: "{{STYLE}} Hand-drawn anime film still, one painted image. Close-up of the boy from image 1 in a school corridor, phone at his ear, rain trickling on the window beside him, slate light on his face. The smile has just left him; his eyes are wet. Mouth closed. No other people, no text."
+run:
+  base: false
+  refs: [char-leo-v1]
+  prompt: "{{STYLE}} Film still from a fast tracking shot, one painted image with the character and the world drawn together. The boy from image 1 alone, sprinting left to right in side view down a rainy street at dusk, knees up, soaked yellow hoodie, mouth open for breath. A wet hedge in the near foreground smears into horizontal streaks, low houses with amber windows streak behind him. No umbrella, no other people, no text."
+door:
+  base: false
+  refs: [char-grandpa-v1, loc-doorway-v1]
+  prompt: "{{STYLE}} Hand-drawn anime film still, one painted image with the character and the world drawn together. Medium shot from the rainy step: the old man from image 1 stands in the open doorway of image 2, amber light behind him and on his shoulders, one hand on the old wall telephone's receiver, eyebrows up in delight, mouth closed. Two steaming cups on the low table behind him. At the left edge the soaked yellow shoulder of a boy, out of focus. Five fingers on each hand. No text."
+leo-night:
+  base: leo-listen
+  prompt: "The same boy, bed and framing. Now his hair is damp, a green knitted cardigan with one mismatched button hangs over his shoulders, and tears stand in his eyes above a small smile. The phone is at his ear, the cold phone light on his cheek and a little amber light from the hallway on the other side. Mouth closed. No text."

@@ -1,0 +1,6 @@
+- {name: leo-voice, character: leo, at: 2.6, text: "[whispering, frightened] ...That's my voice."}
+- {name: vm-umbrella, character: leo, at: 5.2, vo: true, text: "[calm, on a voicemail] Take the umbrella."}
+- {name: vm-clock, character: leo, at: 10.4, vo: true, text: "[calm, on a voicemail] Don't sit under the clock."}
+- {name: vm-grandpa, character: leo, at: 14.2, vo: true, text: "[quieter, his voice catching] Call Grandpa. Today."}
+- {name: grandpa-door, character: grandpa, at: 20.2, text: "[delighted, a little out of breath] Oh! I was just about to call you."}
+- {name: old-thanks, character: oldleo, at: 24.4, vo: true, text: "[very old, warm, close to tears] Thank you. I waited sixty years... to hear him laugh again."}
