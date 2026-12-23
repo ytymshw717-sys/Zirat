@@ -1,0 +1,4 @@
+cd "$(dirname "$0")"; ls frames/*.tmp.png 2>/dev/null
+M=$(ffmpeg -hide_banner -i audio/mix.wav -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | python3 -c "import sys,json;s=sys.stdin.read();j=json.loads(s[s.rindex('{'):s.rindex('}')+1]);print(f\"measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}\")")
+ffmpeg -v error -y -framerate 24 -i frames/%05d.png -i audio/mix.wav -vf "scale=1080:1920:flags=lanczos,unsharp=5:5:0.55,noise=alls=3:allf=t,ass=cap.ass:fontsdir=fontd,fade=t=out:st=52.65:d=0.3" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-1.5:LRA=11:$M" -ar 48000 -c:a aac -b:a 192k -movflags +faststart -shortest soap-life.mp4
+ffmpeg -v error -y -i soap-life.mp4 -vf scale=720:-2 -c:v libx264 -crf 25 -preset fast -c:a copy -movflags +faststart soap-life-small.mp4; ls -la *.mp4
