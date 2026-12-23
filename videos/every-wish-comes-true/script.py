@@ -24,3 +24,7 @@ Q=dict(en=dict(dog=("b1",5),big=("b2",7),hair=("c1",4),all=("c2",3),mon=("d1",5)
 he=dict(dog=("b1",3),big=("b2",5),hair=("c1",3),all=("c2",4),mon=("d1",4),two=("d2",2),cat=("e1",3),blink=("f2",2),com=("z1",4),eat=("f1",3)))
 # shot, lines, pad before, pad after, shortest length
 SH=[("hook",["h1"],.05,.14,0),("me",["h2"],.1,.42,1.3),("work",["a1"],.04,.22,1.7),("dog",["b1"],.04,.42,0),("big",["b2"],.04,.85,0),("hair",["c1"],.04,.3,0),("hair2",["c2"],.05,.6,0),("days",["d1","d2"],.04,.75,0),("cat",["e1"],.04,.26,0),("cat2",["e2"],.3,.8,2.15),("tired",["f1"],.05,.2,0),("blink",["f2"],.1,.1,0),("bury",["f3"],.12,.5,2.0),("last",["g1"],.4,.5,2.6),("note",["g2"],.25,.5,3.2),("soft",["i1"],.35,.75,0),("sleep",["j1"],.3,1.1,0),("morn",["k1"],.25,.3,1.35),("flood",["k2"],.32,.75,2.2),("end",["z1","z2"],.1,.75,0)]
+
+# the narrator: one designed voice, whole script in one take; the child's note and one retake come from their own files
+APART=dict(en=["g2","c2"],he=["g2"])
+TAKES=dict(en=[("en_c",None),("en_hair2",["c2"]),("note_en2",["g2"])],he=[(f,i.split()) for f,i in(("he_q1","h1 h2 a1"),("he_q2b","b1 b2"),("he_q3","c1 c2"),("he_q4","d1 d2"),("he_q5b","e1 e2"),("he_p3","f1 f2 f3 g1 i1"),("he_p4","j1 k1 k2"),("he_q6","z1 z2"),("note_he1","g2"))])

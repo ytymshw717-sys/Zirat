@@ -32,8 +32,10 @@ import subprocess
 from scipy.signal import fftconvolve
 def load(i): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'voice_{LG}/{i}.wav','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.float32).astype(float)
 Z={s['k']:(s['t0'],s['t1']) for s in T['shots']};A=lambda k:Z[k][0];q=T['q'];LN={l[0]:l[1] for l in T['lines']};LE={l[0]:l[1]+l[2] for l in T['lines']}
+rms=lambda x:np.sqrt((x[np.abs(x)>.02*np.abs(x).max()*2]**2).mean())+1e-9
+MR=np.median([rms(load(l[0])) for l in T['lines']])
 for i,t,d in T['lines']:
-    x=load(i);x=filt(x,70,'high');x=x+.28*filt(x,3500,'high');x/=np.sqrt((x[np.abs(x)>.02]**2).mean())+1e-9;x*=.155;n=min(len(x),N-int(t*SR));vo[int(t*SR):int(t*SR)+n]+=x[:n]
+    x=filt(load(i),70,'high');x*=.155/(rms(x)**.65*MR**.35);n=min(len(x),N-int(t*SR));vo[int(t*SR):int(t*SR)+n]+=x[:n]
 def felt(m,d,g,t,p=0):
     x=tt(d);f=hz(m);add(mus,env((np.sin(2*np.pi*f*x)+.3*np.sin(4*np.pi*f*x)*np.exp(-x*3)+.1*np.sin(6*np.pi*f*x)*np.exp(-x*6))*np.exp(-x*1.6),.006,.25),t,g,p)
 def boom(g,t,f=44): x=tt(1.6);add(fx,np.tanh(2*np.sin(2*np.pi*(f*x+6*(1-np.exp(-x*20)))))*np.exp(-x*3)*np.minimum(1,x/.003),t,g)

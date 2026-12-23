@@ -1,36 +1,34 @@
-import asyncio,json,os,sys,re,subprocess,script,edge_tts,numpy as np,soundfile as sf
-lg=sys.argv[1];L=script.S[lg];d=f"voice_{lg}";os.makedirs(d,exist_ok=True);px=os.environ.get("HTTPS_PROXY");SR=24000
-n=lambda s:re.sub(r"[^\wא-ת]","",s).lower()
-async def take(v,ls):
-    # every line of one speaker in one go, so the melody runs on from sentence to sentence; then cut at the pauses
-    for k in range(4):
-        try:
-            c=edge_tts.Communicate(" ".join(l[1] for l in ls),v[0],rate=v[1],pitch=v[2],boundary="WordBoundary",proxy=px);a=b"";w=[]
-            async for m in c.stream():
-                if m["type"]=="audio":a+=m["data"]
-                elif m["type"]=="WordBoundary":w.append([m["offset"]/1e7,m["duration"]/1e7,m["text"]])
-            break
-        except Exception as e:err=e;await asyncio.sleep(3)
-    else:raise err
-    x=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i","-","-f","f32le","-ac","1","-ar",str(SR),"-"],input=a,capture_output=True,check=True).stdout,np.float32)
-    e=np.convolve(x**2,np.ones(480)/480,"same");o=[];q=0;g=[]
-    for l in ls:
-        k=q;got=""
-        while len(got)<len(n(l[1])):got+=n(w[q][2]);q+=1
-        assert got==n(l[1]),(l[1],got);g.append((l[0],w[k:q]))
-    cuts=[0]
-    for (i,u),(i2,u2) in zip(g,g[1:]):
-        lo=int((u[-1][0]+u[-1][1]*.6)*SR);hi=int((u2[0][0]+.04)*SR);cuts.append(lo+int(np.argmin(e[lo:hi])))
-    cuts.append(len(x));out={}
-    for (i,u),p,r in zip(g,cuts,cuts[1:]):
-        y=x[p:r];on=np.flatnonzero(e[p:r]>(.006*np.sqrt(e.max())/.25)**2);s=max(0,on[0]-int(.03*SR));f=min(len(y),on[-1]+int(.09*SR));y=y[s:f].copy();y[:240]*=np.linspace(0,1,240);y[-1200:]*=np.linspace(1,0,1200)
-        sf.write(f"{d}/{i}.wav",y,SR);o0=(p+s)/SR;out[i]=dict(d=(on[-1]-s)/SR,w=[[max(0,a-o0),b,c] for a,b,c in u])
+import json,os,sys,re,difflib,script,numpy as np,soundfile as sf
+lg=sys.argv[1];L=script.S[lg];d=f"voice_{lg}";os.makedirs(d,exist_ok=True)
+n=lambda s:re.sub(r"[^\wא-ת]","",s).lower().replace("שיער","שער").replace("משאלה","משלה").replace("אותם","אותן")
+def cut(f,ids,C):
+    # one take of the narrator (takes/<f>.wav + word times <f>.json) -> one file per line, cut in the quiet between sentences
+    x,r=sf.read(f"takes/{f}.wav",dtype="float32");x=x if x.ndim==1 else x.mean(1);SR=r;H=json.load(open(f"takes/{f}.json"))
+    T=[(i,c) for i in ids for c in C[i].split()];m=difflib.SequenceMatcher(None,[n(c) for _,c in T],[n(h[2]) for h in H],autojunk=False)
+    P=[None]*len(T);
+    for a,b,k in m.get_matching_blocks():
+        for q in range(k):P[a+q]=(H[b+q][0],H[b+q][1])
+    for o,a,b,c,e in m.get_opcodes():
+        if o=="replace":   # spelled another way (400, a missing letter): share the time out
+            t0,t1=H[c][0],H[e-1][1];k=(t1-t0)/(b-a);[P.__setitem__(a+q,(t0+q*k,t0+q*k+k)) for q in range(b-a)];print("spelling",[t[1] for t in T[a:b]],[h[2] for h in H[c:e]])
+        elif o!="equal":print("CHECK",o,T[a:b],H[c:e])
+    assert all(P),[t for t,p in zip(T,P) if not p]
+    N=int(.02*SR);e=np.convolve(x**2,np.ones(N)/N,"same");th=.0004*np.percentile(e,95);out={}
+    for i in ids:
+        u=[(p,c) for (k,c),p in zip(T,P) if k==i];z=[k for k,(q,_) in enumerate(T) if q==i];a,b=z[0],z[-1]
+        lo=int(H_prev(H,u[0][0][0])*SR);s0=int((u[0][0][0]+.6*(u[0][0][1]-u[0][0][0]))*SR);s=lo+int(np.argmin(e[lo:s0])) if s0>lo else lo
+        e0=int(u[-1][0][1]*SR-.12*SR);hi=min(len(x),int(H_next(H,u[-1][0][1],len(x)/SR)*SR));q=e0+int(np.argmin(e[e0:hi]))
+        y=x[s:q];on=np.flatnonzero(e[s:q]>th);b0=max(0,on[0]-int(.04*SR));b1=min(len(y),on[-1]+int(.06*SR));y=y[b0:b1].copy();k=int(.008*SR);y[:k]*=np.linspace(0,1,k);k=int(.04*SR);y[-k:]*=np.linspace(1,0,k)
+        t0=(s+b0)/SR;sf.write(f"{d}/{i}.wav",y,SR);out[i]=dict(d=len(y)/SR-.05,w=[[max(.03,p[0]-t0),p[1]-p[0],c] for p,c in u])
     return out
-async def voices():
-    V={};vs=list(dict.fromkeys(l[2] for l in L))
-    for r in await asyncio.gather(*[take(v,[l for l in L if l[2]==v]) for v in vs]):V.update(r)
-    return V
-if not os.path.exists(d+"/w.json") or "-v" in sys.argv: json.dump(asyncio.run(voices()),open(d+"/w.json","w"),ensure_ascii=False)
+def H_prev(H,t):
+    q=[h[0]+.6*(h[1]-h[0]) for h in H if h[0]<t-.01];return q[-1] if q else 0
+def H_next(H,t,T):
+    q=[h[0]+.55*(h[1]-h[0]) for h in H if h[0]>=t-.01];return q[0] if q else T
+if "-v" in sys.argv or not os.path.exists(d+"/w.json"):
+    V={}
+    for f,ids in script.TAKES[lg]:V.update(cut(f,ids or [l[0] for l in L if l[0] not in script.APART[lg]],{l[0]:l[1] for l in L}))
+    json.dump(V,open(d+"/w.json","w"),ensure_ascii=False)
 V=json.load(open(d+"/w.json"));C={l[0]:l[1] for l in L}
 t=0;shots=[];ph=[];lines=[];W={};E={}
 for k,ls,a,b,mn in script.SH:
