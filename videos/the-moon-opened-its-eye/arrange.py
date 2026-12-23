@@ -12,7 +12,8 @@ TXT={'a':"The moon just opened its eye. And the whole city went dark. Everybody 
 n=lambda s:re.sub(r'[^a-z0-9]','',s.lower().replace('10','ten').replace('2','two'))
 def load(k):
     x,sr=sf.read(f'voice/{P[k]}.wav'); x=x if x.ndim==1 else x.mean(1); x=resample_poly(x,SR,sr)
-    x=sosfilt(butter(2,75,'hp',fs=SR,output='sos'),x)
+    x=sosfilt(butter(2,75 if k[0]=='m' else 45,'hp',fs=SR,output='sos'),x)
+    if k[0]!='m': x=x+.5*sosfilt(butter(1,[1800,6000],'bp',fs=SR,output='sos'),x)
     W=TXT[k].split(); A=json.load(open(f'voice/{P[k]}.json')); A=A['words'] if isinstance(A,dict) else A
     A=[(w[2],w[0],w[1]) for w in A]
     t=[None]*len(W); m=difflib.SequenceMatcher(None,[n(w) for w in W],[n(a[0]) for a in A],autojunk=False)
@@ -68,7 +69,7 @@ B=lambda b:D+b*BEAT
 sh(B(0),'jump',smooth=True,cam=dict(z=[1.05,1.02]),**{'in':'flash'})
 top=dict(y=300)
 sw=B(4); e1=put('d',0,4,sw+.12,**top); cutb=max(8,int(np.ceil((e1+.1-D)/BEAT))); 
-sh(sw,'swarm',smooth=True,cam=dict(z=[1.03,1.16]))
+clips[-1]=(clips[-1][0],clips[-1][1],clips[-1][2]*1.4,clips[-1][3]); sh(sw,'swarm',smooth=True,cam=dict(z=[1.03,1.16]))
 sh(B(cutb),'cutdown',pal='moon',cam=dict(z=[1.04,1.12]),smooth=True)
 e2=put('d',4,11,B(cutb)-.05,**top); b=cutb+2
 seq=[('slash',dict(pal='blood',n=4,fig=False)),('cutdown',dict(pal='ember',angle=.5,smooth=True)),('run',dict(pal='moon')),('water',dict(shape='spiral')),('lightning',dict(pal='storm')),('cutdown',dict(pal='storm',angle=-.8,smooth=True)),('flame',dict(shape='ring',w=80,pose='high')),('clash',dict(pal='blood')),('eye',dict(pal='moon',glow=.7,angry=True,shrink=True,wide=True)),('slash',dict(pal='moon',n=3)),('cutdown',dict(pal='blood',angle=-.3,smooth=True))]
@@ -77,7 +78,7 @@ while b<NB:
     s,k=seq[i]; ln=2 if NB-b>1 else 1; k=dict(k); k['in']=['flash','cut','impact','flash','cut'][i%5] if s!='run' else 'flash'; sh(B(b),s,cam=dict(z=[1.03,1.13]),**k); b+=ln; i+=1
 O=B(NB)
 sh(O,'rooftop',R=800,sc=.95,ly=.5,pupil=.3,smooth=True,cam=dict(z=[1.12,1.02]),**{'in':'flash'})
-end=put('d',11,20,O+.75)
+end=put('d',11,20,O+.75); sh(q('d',15)-.06,'face',pal='moon',lit='both',smooth=True,cam=dict(z=[1.03,1.1])); sh(q('d',17)-.06,'rooftop',R=900,sc=.8,ly=.45,pupil=.28,smooth=True,cam=dict(z=[1.02,1.12]))
 end=put('e',0,4,end+.4); sh(q('e',0)-.06,'strike',smooth=True,cam=dict(z=[1.02,1.1]))
 end=put('e',4,9,end+.22)
 sh(q('e',4)-.05,'eye',pal='moon',glow=.5,angry=True,cam=dict(z=[1.05,1.22]),smooth=True)
@@ -119,7 +120,7 @@ o=q('a',3)-.02; fx('open',o,-3); fx('riser',max(0,o-1.6),-20)
 fx('power',T['blackout'][0]+.35,-9); fx('whoosh2',T['blackout'][0],-14); fx('steps',T['crowd'][0],-13,ln=.95); fx('heart',T['rooftop'][0],-6); fx('bell',T['kid'][0],-20)
 if LAUGH: fx(LAUGH,T['laugh'][0]-.05,-9)
 fx('heart',T['face'][0]+.05,-8); fx('open',T['eye'][0]+.35,-12); fx('draw',T['blade'][0]+.05,-10); fx('whoosh',T['blade'][1],-13); fx('open',T['eye'][1]+.3,-13); fx('riser',D-1.6,-13)
-fx('boom',D,-7); fx('whoosh2',D+.1,-9); fx('swarm',sw,-10,ln=min(3.4,B(cutb)-sw+.2))
+fx('boom',D,-7); fx('whoosh2',D+.1,-9); fx('swarm',sw+.5,-14,ln=min(3.4,B(cutb)-sw+.2))
 for s in ('slash','cutdown'): [fx('slash',x+(.1 if s=='cutdown' else 0),-9,(-.3,.3)[j%2]) for j,x in enumerate(T[s])]
 for s in ('run','water','flame'): [fx('whoosh',x,-9) for x in T.get(s,[])]
 [fx('thunder',x,-10) for x in T.get('lightning',[])]; [fx('draw',x+.05,-10) for x in T.get('clash',[])]

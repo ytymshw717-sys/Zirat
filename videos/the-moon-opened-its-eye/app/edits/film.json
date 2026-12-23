@@ -25,7 +25,7 @@
    "at": "0.000s",
    "scene": "wake",
    "smooth": true,
-   "t0open": 1.3,
+   "t0open": 1.24,
    "cam": {
     "z": [
      1.12,
@@ -34,7 +34,7 @@
    }
   },
   {
-   "at": "2.250s",
+   "at": "2.690s",
    "scene": "blackout",
    "smooth": true,
    "cam": {
@@ -46,7 +46,7 @@
    "in": "cut"
   },
   {
-   "at": "4.350s",
+   "at": "5.870s",
    "scene": "crowd",
    "smooth": true,
    "cam": {
@@ -57,7 +57,7 @@
    }
   },
   {
-   "at": "5.790s",
+   "at": "7.470s",
    "scene": "rooftop",
    "smooth": true,
    "cam": {
@@ -72,7 +72,7 @@
    }
   },
   {
-   "at": "6.840s",
+   "at": "8.800s",
    "scene": "kid",
    "smooth": true,
    "cam": {
@@ -88,7 +88,7 @@
    "in": "glow"
   },
   {
-   "at": "9.720s",
+   "at": "12.200s",
    "scene": "laugh",
    "cam": {
     "z": [
@@ -98,7 +98,7 @@
    }
   },
   {
-   "at": "13.200s",
+   "at": "14.980s",
    "scene": "face",
    "pal": "moon",
    "down": true,
@@ -111,7 +111,7 @@
    "smooth": true
   },
   {
-   "at": "13.690s",
+   "at": "16.170s",
    "scene": "eye",
    "pal": "moon",
    "ignite": true,
@@ -127,7 +127,7 @@
    "smooth": true
   },
   {
-   "at": "15.070s",
+   "at": "17.630s",
    "scene": "rooftop",
    "pose": "ready",
    "sc": 1.2,
@@ -141,7 +141,7 @@
    }
   },
   {
-   "at": "16.290s",
+   "at": "18.530s",
    "scene": "blade",
    "pal": "moon",
    "cam": {
@@ -153,7 +153,7 @@
    "smooth": true
   },
   {
-   "at": "17.510s",
+   "at": "20.010s",
    "scene": "blade",
    "pal": "ember",
    "cam": {
@@ -166,7 +166,7 @@
    "in": "flash"
   },
   {
-   "at": "18.590s",
+   "at": "21.270s",
    "scene": "eye",
    "pal": "ember",
    "ignite": true,
@@ -182,7 +182,7 @@
    "smooth": true
   },
   {
-   "at": "19.800s",
+   "at": "22.780s",
    "scene": "rooftop",
    "pose": "ready",
    "R": 700,
@@ -200,7 +200,7 @@
    }
   },
   {
-   "at": "20.880s",
+   "at": "23.920s",
    "scene": "jump",
    "smooth": true,
    "cam": {
@@ -212,7 +212,7 @@
    "in": "flash"
   },
   {
-   "at": "22.698s",
+   "at": "25.738s",
    "scene": "swarm",
    "smooth": true,
    "cam": {
@@ -223,7 +223,7 @@
    }
   },
   {
-   "at": "24.971s",
+   "at": "28.465s",
    "scene": "cutdown",
    "pal": "moon",
    "cam": {
@@ -235,7 +235,7 @@
    "smooth": true
   },
   {
-   "at": "25.880s",
+   "at": "29.375s",
    "scene": "slash",
    "cam": {
     "z": [
@@ -249,7 +249,7 @@
    "in": "flash"
   },
   {
-   "at": "26.789s",
+   "at": "30.284s",
    "scene": "cutdown",
    "cam": {
     "z": [
@@ -263,7 +263,7 @@
    "in": "cut"
   },
   {
-   "at": "27.698s",
+   "at": "31.193s",
    "scene": "run",
    "cam": {
     "z": [
@@ -275,7 +275,7 @@
    "in": "flash"
   },
   {
-   "at": "28.607s",
+   "at": "32.102s",
    "scene": "water",
    "cam": {
     "z": [
@@ -287,7 +287,7 @@
    "in": "flash"
   },
   {
-   "at": "29.516s",
+   "at": "33.011s",
    "scene": "lightning",
    "cam": {
     "z": [
@@ -299,7 +299,7 @@
    "in": "cut"
   },
   {
-   "at": "30.425s",
+   "at": "33.920s",
    "scene": "cutdown",
    "cam": {
     "z": [
@@ -313,21 +313,7 @@
    "in": "flash"
   },
   {
-   "at": "31.335s",
-   "scene": "flame",
-   "cam": {
-    "z": [
-     1.03,
-     1.13
-    ]
-   },
-   "shape": "ring",
-   "w": 80,
-   "pose": "high",
-   "in": "cut"
-  },
-  {
-   "at": "31.789s",
+   "at": "34.829s",
    "scene": "rooftop",
    "R": 800,
    "sc": 0.95,
@@ -343,7 +329,35 @@
    "in": "flash"
   },
   {
-   "at": "36.879s",
+   "at": "37.999s",
+   "scene": "face",
+   "pal": "moon",
+   "lit": "both",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.03,
+     1.1
+    ]
+   }
+  },
+  {
+   "at": "38.999s",
+   "scene": "rooftop",
+   "R": 900,
+   "sc": 0.8,
+   "ly": 0.45,
+   "pupil": 0.28,
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.02,
+     1.12
+    ]
+   }
+  },
+  {
+   "at": "40.539s",
    "scene": "strike",
    "smooth": true,
    "cam": {
@@ -354,7 +368,7 @@
    }
   },
   {
-   "at": "38.409s",
+   "at": "41.909s",
    "scene": "eye",
    "pal": "moon",
    "glow": 0.5,
@@ -368,7 +382,7 @@
    "smooth": true
   },
   {
-   "at": "40.579s",
+   "at": "44.259s",
    "scene": "weep",
    "smooth": true,
    "cam": {
@@ -379,7 +393,7 @@
    }
   },
   {
-   "at": "43.739s",
+   "at": "47.479s",
    "scene": "weep",
    "R": 700,
    "wet": 1,
@@ -392,7 +406,7 @@
    }
   },
   {
-   "at": "47.919s",
+   "at": "51.659s",
    "scene": "mirror",
    "smooth": true,
    "cam": {
@@ -404,7 +418,7 @@
    "when": 0.635
   },
   {
-   "at": "51.099s",
+   "at": "54.839s",
    "scene": "behind",
    "smooth": true,
    "cam": {
@@ -417,7 +431,7 @@
    "shake": 1.2
   },
   {
-   "at": "53.799s",
+   "at": "57.539s",
    "scene": "endcard",
    "smooth": true,
    "cam": {
