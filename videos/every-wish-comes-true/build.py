@@ -28,7 +28,7 @@ for k,ls,a,b in script.SH:
         for q,(c,x,y) in enumerate(zip(cap,st,en)):
             cur.append([re.sub(r"[,.]+$","",c),round(t+x,3),round(t+y,3)])
             if len(cur)==4 or re.search(r"[,.?!]$",c) or q==len(cap)-1 or sum(len(z[0])+1 for z in cur)+len(cap[q+1])>15:ph.append(cur);cur=[]
-        t+=dur+(.25 if i!=ls[-1] else 0)
+        t+=dur+(.45 if i!=ls[-1] else 0)
     t+=b;shots.append(dict(k=k,t0=round(t0,3),t1=round(t,3)))
 q={k:W[i][j] for k,(i,j) in script.Q[lg].items()}
 D=dict(lang=lg,END=round(t,2),shots=shots,ph=ph,lines=lines,W=W,q=q);s=json.dumps(D,ensure_ascii=False);open(f"tl_{lg}.json","w").write(s);open(f"tl_{lg}.js","w").write("export default "+s)

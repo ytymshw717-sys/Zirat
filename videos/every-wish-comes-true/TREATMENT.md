@@ -1,6 +1,6 @@
 # In this town, every wish comes true. Except mine.
 
-A bright, fast comedy, about 50 seconds in English and 58 in Hebrew, built from one set of scenes.
+A bright, fast comedy, about 58 seconds in English and 68 in Hebrew, built from one set of scenes.
 Everyone in town gets what they wish for; the narrator is the tired man at the Wish Department who
 has to make it happen. A dog, a much bigger dog, all of the hair, two Tuesdays (in Hebrew, two
 Mondays) and a cat as mayor. Then one pink envelope: a child wishes the wish guy a day off. He sleeps.

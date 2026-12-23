@@ -9,7 +9,7 @@
 - `in-this-town-5/`: פרק 5, "The Forgotten Boy", כ-86 שניות, אותה הפקה.
 - `in-this-town-6/`: פרק 6, "The Last Crayon", כ-84 שניות, אותה הפקה.
 - `in-this-town-7/`: פרק 7, "The Final Chapter", כ-109 שניות, אותה הפקה.
-- `every-wish-comes-true/`: "Every wish comes true. Except mine", קומדיה קצרה באנגלית (כ-50 שניות) ובעברית (כ-58 שניות), מאותן סצנות.
+- `every-wish-comes-true/`: "Every wish comes true. Except mine", קומדיה קצרה באנגלית (כ-58 שניות) ובעברית (כ-68 שניות), מאותן סצנות.
 - `blocky-test/`: קליפ הבדיקה הקצר.
 
 הפקה מחדש של `gravity-off` או `copy-machine` (מחליפים את שם התיקייה ב-`P`) (הקול והווידאו נוצרים מהקוד ולא נשמרים ב-git):
