@@ -30,10 +30,10 @@ def whoosh(d=.35,lo=400,hi=3000): x=filt(noise(d),[lo,hi],'band'); return x*np.s
 
 import subprocess
 from scipy.signal import fftconvolve
-def load(i): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'voice_{LG}/{i}.mp3','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.float32).astype(float)
+def load(i): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'voice_{LG}/{i}.wav','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.float32).astype(float)
 Z={s['k']:(s['t0'],s['t1']) for s in T['shots']};A=lambda k:Z[k][0];q=T['q'];LN={l[0]:l[1] for l in T['lines']};LE={l[0]:l[1]+l[2] for l in T['lines']}
 for i,t,d in T['lines']:
-    x=load(i);x=filt(x,75,'high');x/=np.sqrt((x[np.abs(x)>.02]**2).mean())+1e-9;x=np.tanh(x*.21)/1.3;n=min(len(x),N-int(t*SR));vo[int(t*SR):int(t*SR)+n]+=x[:n]
+    x=load(i);x=filt(x,70,'high');x=x+.28*filt(x,3500,'high');x/=np.sqrt((x[np.abs(x)>.02]**2).mean())+1e-9;x*=.155;n=min(len(x),N-int(t*SR));vo[int(t*SR):int(t*SR)+n]+=x[:n]
 def felt(m,d,g,t,p=0):
     x=tt(d);f=hz(m);add(mus,env((np.sin(2*np.pi*f*x)+.3*np.sin(4*np.pi*f*x)*np.exp(-x*3)+.1*np.sin(6*np.pi*f*x)*np.exp(-x*6))*np.exp(-x*1.6),.006,.25),t,g,p)
 def boom(g,t,f=44): x=tt(1.6);add(fx,np.tanh(2*np.sin(2*np.pi*(f*x+6*(1-np.exp(-x*20)))))*np.exp(-x*3)*np.minimum(1,x/.003),t,g)
@@ -130,8 +130,8 @@ def ir(d,dk,lo,hi):
     x=tt(d);return np.stack([filt(noise(d),[lo,hi],'band')*np.exp(-x*dk) for _ in 'ab'],1)
 def rev(b,i,w):
     o=np.stack([fftconvolve(b[:,c],i[:,c])[:N] for c in(0,1)],1);return o*(w*np.sqrt((b**2).mean())/(np.sqrt((o**2).mean())+1e-9))
-R1=ir(1.5,3.6,250,7000);R0=ir(.5,10,300,7000);v=np.stack([vo,vo],1);v=v+rev(v,R0,.09);mus=mus+rev(mus,R1,.22);fx=fx+rev(fx,R1,.16)
+R1=ir(1.5,3.6,250,7000);R0=ir(.5,10,300,7000);v=np.stack([vo,vo],1);v=v+rev(v,R0,.035);mus=mus+rev(mus,R1,.22);fx=fx+rev(fx,R1,.16)
 e=np.sqrt(np.maximum(0,filt(vo**2,6,'low')));du=1/(1+9*e);bed=(mus*.85+fx*.72)*du[:,None];m=v*1.55+bed;t=np.arange(N)/SR;m*=np.interp(t,[0,.004,T['END']-.08,T['END']-.005],[0,1,1,0])[:,None]
-assert np.isfinite(m).all();pk=np.abs(m).max();m=np.tanh(m/pk*2.0)*.85/np.tanh(2.0);sf.write(f'mix_{LG}.wav',m,SR)
+assert np.isfinite(m).all();pk=np.abs(m).max();sf.write(f'vo_{LG}.wav',v,SR);m=m/pk*.9;sf.write(f'mix_{LG}.wav',m,SR)
 db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9);print(LG,'peak %.2f'%pk)
 print(' '.join('%s %.0f/%.0f'%(i,db(filt(v[int(a*SR):int((a+d)*SR),0]*1.55,[300,4000],'band')),db(filt(bed[int(a*SR):int((a+d)*SR),0],[300,4000],'band'))) for i,a,d in T['lines']))
