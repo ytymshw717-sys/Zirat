@@ -1,0 +1,432 @@
+{
+ "title": "The Moon Opened Its Eye",
+ "beats": "film.json",
+ "captions": "film.caps.json",
+ "twos": 15,
+ "grain": 0.08,
+ "flash": 0.45,
+ "bloom": 0.45,
+ "fadeIn": 0.03,
+ "fadeOut": 0.35,
+ "punch": {
+  "intro": 0.25,
+  "build": 0.4,
+  "drop": 0.85,
+  "outro": 0.3
+ },
+ "bars": {
+  "intro": 0,
+  "build": 0,
+  "drop": 0,
+  "outro": 0
+ },
+ "shots": [
+  {
+   "at": "0.000s",
+   "scene": "wake",
+   "smooth": true,
+   "t0open": 1.3,
+   "cam": {
+    "z": [
+     1.12,
+     1.0
+    ]
+   }
+  },
+  {
+   "at": "2.250s",
+   "scene": "blackout",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.02,
+     1.02
+    ]
+   },
+   "in": "cut"
+  },
+  {
+   "at": "4.350s",
+   "scene": "crowd",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.03,
+     1.03
+    ]
+   }
+  },
+  {
+   "at": "5.790s",
+   "scene": "rooftop",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.03,
+     1.12
+    ],
+    "y": [
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "at": "6.840s",
+   "scene": "kid",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.03,
+     1.12
+    ],
+    "x": [
+     0,
+     60
+    ]
+   },
+   "in": "glow"
+  },
+  {
+   "at": "9.720s",
+   "scene": "laugh",
+   "cam": {
+    "z": [
+     1.02,
+     1.14
+    ]
+   }
+  },
+  {
+   "at": "13.200s",
+   "scene": "face",
+   "pal": "moon",
+   "down": true,
+   "cam": {
+    "z": [
+     1.03,
+     1.08
+    ]
+   },
+   "smooth": true
+  },
+  {
+   "at": "13.690s",
+   "scene": "eye",
+   "pal": "moon",
+   "ignite": true,
+   "angry": true,
+   "wide": true,
+   "shrink": true,
+   "cam": {
+    "z": [
+     1.02,
+     1.2
+    ]
+   },
+   "smooth": true
+  },
+  {
+   "at": "15.070s",
+   "scene": "rooftop",
+   "pose": "ready",
+   "sc": 1.2,
+   "lx": -0.2,
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.03,
+     1.08
+    ]
+   }
+  },
+  {
+   "at": "16.290s",
+   "scene": "blade",
+   "pal": "moon",
+   "cam": {
+    "z": [
+     1.05,
+     1.15
+    ]
+   },
+   "smooth": true
+  },
+  {
+   "at": "17.510s",
+   "scene": "blade",
+   "pal": "ember",
+   "cam": {
+    "z": [
+     1.2,
+     1.4
+    ]
+   },
+   "smooth": true,
+   "in": "flash"
+  },
+  {
+   "at": "18.590s",
+   "scene": "eye",
+   "pal": "ember",
+   "ignite": true,
+   "angry": true,
+   "shrink": true,
+   "flip": true,
+   "cam": {
+    "z": [
+     1.02,
+     1.25
+    ]
+   },
+   "smooth": true
+  },
+  {
+   "at": "19.800s",
+   "scene": "rooftop",
+   "pose": "ready",
+   "R": 700,
+   "sc": 1.3,
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.05,
+     1.25
+    ],
+    "y": [
+     0,
+     80
+    ]
+   }
+  },
+  {
+   "at": "20.880s",
+   "scene": "jump",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.05,
+     1.02
+    ]
+   },
+   "in": "flash"
+  },
+  {
+   "at": "22.698s",
+   "scene": "swarm",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.03,
+     1.16
+    ]
+   }
+  },
+  {
+   "at": "24.971s",
+   "scene": "cutdown",
+   "pal": "moon",
+   "cam": {
+    "z": [
+     1.04,
+     1.12
+    ]
+   },
+   "smooth": true
+  },
+  {
+   "at": "25.880s",
+   "scene": "slash",
+   "cam": {
+    "z": [
+     1.03,
+     1.13
+    ]
+   },
+   "pal": "blood",
+   "n": 4,
+   "fig": false,
+   "in": "flash"
+  },
+  {
+   "at": "26.789s",
+   "scene": "cutdown",
+   "cam": {
+    "z": [
+     1.03,
+     1.13
+    ]
+   },
+   "pal": "ember",
+   "angle": 0.5,
+   "smooth": true,
+   "in": "cut"
+  },
+  {
+   "at": "27.698s",
+   "scene": "run",
+   "cam": {
+    "z": [
+     1.03,
+     1.13
+    ]
+   },
+   "pal": "moon",
+   "in": "flash"
+  },
+  {
+   "at": "28.607s",
+   "scene": "water",
+   "cam": {
+    "z": [
+     1.03,
+     1.13
+    ]
+   },
+   "shape": "spiral",
+   "in": "flash"
+  },
+  {
+   "at": "29.516s",
+   "scene": "lightning",
+   "cam": {
+    "z": [
+     1.03,
+     1.13
+    ]
+   },
+   "pal": "storm",
+   "in": "cut"
+  },
+  {
+   "at": "30.425s",
+   "scene": "cutdown",
+   "cam": {
+    "z": [
+     1.03,
+     1.13
+    ]
+   },
+   "pal": "storm",
+   "angle": -0.8,
+   "smooth": true,
+   "in": "flash"
+  },
+  {
+   "at": "31.335s",
+   "scene": "flame",
+   "cam": {
+    "z": [
+     1.03,
+     1.13
+    ]
+   },
+   "shape": "ring",
+   "w": 80,
+   "pose": "high",
+   "in": "cut"
+  },
+  {
+   "at": "31.789s",
+   "scene": "rooftop",
+   "R": 800,
+   "sc": 0.95,
+   "ly": 0.5,
+   "pupil": 0.3,
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.12,
+     1.02
+    ]
+   },
+   "in": "flash"
+  },
+  {
+   "at": "36.879s",
+   "scene": "strike",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.02,
+     1.1
+    ]
+   }
+  },
+  {
+   "at": "38.409s",
+   "scene": "eye",
+   "pal": "moon",
+   "glow": 0.5,
+   "angry": true,
+   "cam": {
+    "z": [
+     1.05,
+     1.22
+    ]
+   },
+   "smooth": true
+  },
+  {
+   "at": "40.579s",
+   "scene": "weep",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.02,
+     1.04
+    ]
+   }
+  },
+  {
+   "at": "43.739s",
+   "scene": "weep",
+   "R": 700,
+   "wet": 1,
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.02,
+     1.1
+    ]
+   }
+  },
+  {
+   "at": "47.919s",
+   "scene": "mirror",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1,
+     1
+    ]
+   },
+   "when": 0.635
+  },
+  {
+   "at": "51.099s",
+   "scene": "behind",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.02,
+     1.08
+    ]
+   },
+   "punch": 1,
+   "shake": 1.2
+  },
+  {
+   "at": "53.799s",
+   "scene": "endcard",
+   "smooth": true,
+   "cam": {
+    "z": [
+     1.0,
+     1.05
+    ]
+   },
+   "in": "cut"
+  }
+ ]
+}

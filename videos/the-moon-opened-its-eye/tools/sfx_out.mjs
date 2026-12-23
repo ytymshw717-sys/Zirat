@@ -1,0 +1,18 @@
+import fs from 'node:fs'; import { SR, gen, noise, lp, hp, bp, mul, sum, osc, reverb } from './dsp.mjs'; import { boom, cymbal, whoosh, riser, bell, thump } from './sfxlib.mjs';
+const T = Math.PI * 2, wr = (n, x, wet = 0) => { let y = x; if (wet) { const pad = new Float32Array(x.length + SR * 2); pad.set(x); const [l] = reverb(pad, pad, { room: .92, damp: .3, wet: 1 }); y = pad.map((v, i) => v * (1 - wet * .4) + l[i] * wet); } let p = 0; for (const v of y) p = Math.max(p, Math.abs(v)); const b = Buffer.alloc(44 + y.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + y.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(y.length * 2, 40); y.forEach((v, i) => b.writeInt16LE(Math.round(v / p * .9 * 32767), 44 + i * 2)); fs.writeFileSync(`sfx/${n}.wav`, b); };
+const env = (x, k, a = .002) => x.map((v, i) => v * Math.exp(-i / SR * k) * Math.min(1, i / (a * SR)));
+wr('boom', sum(boom(1), mul(env(lp(noise(1.4, 5), 180), 3), 1.2)), .5);
+wr('open', sum(env(gen(1.6, t => Math.sin(T * (52 + 10 * Math.sin(t * 40)) * t) * .8), 2.5), env(bp(noise(.5, 8), 500, 2), 9), mul(whoosh(.45, 300, 2600, .6), .6)), .6);
+wr('whoosh', whoosh(.5, 400, 3800, 1), .2); wr('whoosh2', whoosh(.9, 200, 2400, 1), .3);
+wr('slash', sum(whoosh(.28, 1800, 7000, 1, 9), mul(env(hp(noise(.35, 4), 5000), 12), .4), env(gen(.6, t => Math.sin(T * 3140 * t) * .12 + Math.sin(T * 4730 * t) * .08), 7)), .35);
+wr('draw', sum(whoosh(.7, 1500, 6500, .6, 3), env(gen(1.4, t => (Math.sin(T * 2310 * t) + .6 * Math.sin(T * 3790 * t) + .4 * Math.sin(T * 5870 * t)) * .22 * Math.min(1, t * 3)), 2.2)), .4);
+wr('power', gen(.9, t => Math.sin(T * (180 * t - 60 * t * t)) * .7 * Math.exp(-t * 3) + Math.sign(Math.sin(T * 60 * t)) * .1 * Math.exp(-t * 5)), .3);
+wr('drop', gen(.35, t => Math.sin(T * (900 + 900 * t * 3) * t) * Math.exp(-t * 16)), .9);
+wr('bell', sum(bell(523, 3, .5, .8), bell(622, 3, .4, .5), bell(784, 3, .4, .4)), .9);
+wr('heart', sum(thump(1), Float32Array.from({ length: SR * .5 }, (_, i) => { const t = i / SR - .22; return t < 0 ? 0 : Math.sin(T * 62 * t) * Math.exp(-t * 18) * .7; })), .1);
+wr('riser', riser(1.6, 150, 7000, 1), .2);
+wr('growl', sum(env(lp(osc(3.2, t => 38 + 5 * Math.sin(t * 23) + 3 * Math.sin(t * 61), 'saw', t => Math.min(1, t * 4)), 520), .9), mul(env(lp(noise(3.2, 6), 260), .9), .9)), .5);
+wr('thunder', env(lp(noise(2.4, 12), 700).map((v, i) => v * (1 + Math.sin(i / SR * 37) * .6)), 2), .5);
+wr('steps', gen(1.7, t => { const p = (t * 9.3) % 1; return Math.sin(p * 40) * Math.exp(-p * 14) * (Math.floor(t * 9.3) % 3 ? .6 : 1); }), .2);
+wr('swarm', sum(lp(bp(noise(3.4, 21), 700, 3, t => 500 + 300 * Math.sin(t * 9)), 3000), mul(bp(noise(3.4, 22), 1900, 8, t => 1500 + 700 * Math.sin(t * 5.3)), .5)).map((v, i) => { const u = i / SR; return v * Math.min(1, u * 5) * Math.min(1, (3.4 - u) * 1.5); }), .3);
+wr('drone', sum(gen(12, t => (Math.sin(T * 43.65 * t) + .6 * Math.sin(T * 43.9 * t) + .3 * Math.sin(T * 65.4 * t)) * .4), mul(lp(noise(12, 30), 160), .4)));
