@@ -1,0 +1,14 @@
+{
+  "name": "fruit-short",
+  "private": true,
+  "description": "Vertical 3D fruit-character short: Blender characters, local Hebrew voices, edited with givemotion",
+  "scripts": {
+    "check": "givemotion check index.html",
+    "preview": "givemotion dev index.html",
+    "review": "givemotion review index.html",
+    "render": "givemotion render index.html -o out/fruit-short.mp4 --quality high"
+  },
+  "devDependencies": {
+    "givemotion": "0.1.9"
+  }
+}

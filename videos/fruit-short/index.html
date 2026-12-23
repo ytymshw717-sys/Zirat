@@ -1,0 +1,72 @@
+<!doctype html>
+<!--
+LOOK   warm storybook 3D (Blender clip) + chunky Hebrew captions; ink #2a1306, cream #fff8e6, each speaker owns a colour
+TYPE   Heebo heavy; hook 118px, captions 96px, end buttons 64px
+MOTION playful: back.out pops, one pill sliding between words, juice wipes only where the place changes
+SHOTS  0 mock (kitchen) | 1 lonely close-up | 2 peach defends | WIPE | 3 sip (garden) | 4 wow | 5 sorry | WIPE | 6 dishes + like/follow
+Timing comes from audio/film.js (made by audio/build.py); change the script in voice/lines.json and everything follows.
+-->
+<html lang="he" dir="rtl" data-width="1080" data-height="1920" data-fps="24" data-duration="21.958" data-safe-zone="shorts">
+<head><meta charset="utf-8"><title>הלימון שאף אחד לא הזמין</title>
+<style>
+@font-face{font-family:HeeboCap;src:url(assets/HeeboCap.ttf);font-weight:100 900}
+:root{--ink:#2a1306;--cream:#fff8e6;--limi:#ffd62e;--berry:#ff4058;--peach:#ffa071}
+body{margin:0;background:#1f3f3e;font-family:HeeboCap,sans-serif;color:var(--cream);overflow:hidden}
+#film{position:absolute;inset:0;overflow:hidden}
+#film video{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+#floor{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(transparent,rgb(20 12 4/.22) 45%,rgb(20 12 4/.3))}
+#roof{position:absolute;left:0;right:0;top:0;height:640px;background:linear-gradient(rgb(20 12 4/.55),transparent)}
+#hook{position:absolute;left:70px;right:70px;top:236px;text-align:center;font-size:122px;line-height:1.02;font-weight:900}
+#hook .l{display:block;text-shadow:0 5px 0 var(--ink),0 0 14px var(--ink),0 14px 40px rgb(0 0 0/.6)}
+#hook .l+.l{color:var(--limi)}
+.cap{position:absolute;left:60px;right:60px;top:1385px;height:120px;text-align:center;isolation:isolate;white-space:nowrap;font-size:86px;line-height:120px;font-weight:900}
+.cap .w{display:inline-block;padding:0 .12em;margin:0 -.03em;--hl:0;color:color-mix(in oklab,var(--on) calc(var(--hl)*100%),var(--cream));text-shadow:0 4px 0 rgb(42 19 6/calc(1 - var(--hl))),0 0 14px rgb(42 19 6/calc(1 - var(--hl))),0 8px 26px rgb(0 0 0/calc(.7 - var(--hl)*.7))}
+.pill{position:absolute;left:0;top:4px;height:112px;border-radius:30px;z-index:-1;background:var(--c);box-shadow:0 10px 34px rgb(0 0 0/.35)}
+.wipe{position:absolute;left:540px;top:760px;width:2600px;height:2600px;margin:-1300px;border-radius:50%;background:radial-gradient(circle,#fff3a0 0 8%,#ffd62e 9% 88%,#fff8e6 89% 100%)}
+#end{position:absolute;left:60px;right:60px;top:236px;display:flex;flex-direction:column;align-items:center;gap:30px}
+#end .t{font-size:104px;line-height:1.05;font-weight:900;text-shadow:0 5px 0 var(--ink),0 0 14px var(--ink),0 14px 40px rgb(0 0 0/.6)}
+#end .b{display:flex;gap:30px}
+.btn{display:flex;align-items:center;gap:20px;height:124px;padding:0 44px;border-radius:62px;font-size:68px;font-weight:900;color:#fff;background:#d81f3c;box-shadow:0 14px 36px rgb(0 0 0/.4)}
+.btn.f{background:var(--cream);color:var(--ink)}
+.btn svg{width:66px;height:66px;flex:none}
+</style></head>
+<body>
+<div id="film"><video src="assets/scene.mp4" data-start="0" muted></video></div>
+<div id="roof"></div><div id="floor"></div>
+<div class="wipe" id="w1"></div><div class="wipe" id="w2"></div>
+<div id="hook" data-start="0" data-duration="3.0"><span class="l">הלימון</span><span class="l">שאף אחד</span><span class="l">לא הזמין</span></div>
+<div id="caps"></div>
+<div id="end"><div class="t">אהבתם?</div><div class="b">
+<div class="btn" id="like"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2 12 2 8.2 2 5.300 4.300 3 7.100 3 9 3 10.900 4 12 5.700 13.100 4 15 3 16.900 3 19.700 3 22 5.300 22 8.200 22 12 19 15.500 12 21Z"/></svg><span>לייק</span></div>
+<div class="btn f" id="follow"><svg viewBox="0 0 24 24" fill="none" stroke="#2a1306" stroke-width="4" stroke-linecap="round"><path d="M12 4V20M4 12H20"/></svg><span>עקבו</span></div>
+</div></div>
+<audio src="audio/master.wav"></audio>
+<script src="audio/film.js"></script>
+<script>
+const F=FILM,{S,E,W,who,CUT}=F,ON={limi:'#2a1306',berry:'#fff',peach:'#2a1306'};
+const tl=gm.timeline();
+tl.from('#hook .l',{y:60,scale:1.12,duration:.5,ease:'back.out(1.8)',stagger:.08},0).to('#hook',{y:-70,opacity:0,duration:.22,ease:'power2.in'},2.75);
+tl.to('#roof',{opacity:0,duration:.3},2.75).to('#roof',{opacity:1,duration:.3},CUT[6]+.1);
+// a small punch-in on hard cuts, so each new shot lands
+[1,2,4,5].forEach(i=>tl.fromTo('#film',{scale:1.07},{scale:1,duration:.55,ease:'expo.out'},CUT[i]));
+// juice wipe hides the change of place
+[['#w1',CUT[3]],['#w2',CUT[6]]].forEach(([id,t],k)=>{gm.set(id,{x:k?-2500:2500});tl.to(id,{x:0,duration:.26,ease:'power2.in'},t-.27).to(id,{x:k?2500:-2500,duration:.34,ease:'power2.out'},t+.04)});
+const BR=[[2],[2],[3],[],[1],[2],[1]];   // where each spoken line breaks into caption phrases (word index)
+const ph=[];
+W.forEach((line,i)=>{let c;line.forEach(([text,start,end],k)=>{if(!k||BR[i].includes(k))ph.push(c={i,w:[]});c.w.push({text,start,end})})});
+const els=ph.map(p=>{const e=document.createElement('div');e.className='cap';e.style.setProperty('--c',`var(--${who[p.i]})`);e.style.setProperty('--on',ON[who[p.i]]);e.innerHTML='<i class="pill"></i>'+p.w.map(w=>`<span class="w">${w.text}</span>`).join(' ');document.getElementById('caps').append(e);return e});
+gm.wait(document.fonts.ready.then(()=>ph.forEach((p,k)=>{
+  const e=els[k],sp=e.querySelectorAll('.w'),pill=e.querySelector('.pill'),n=ph[k+1],L=p.w,box=i=>({x:sp[i].offsetLeft,width:sp[i].offsetWidth});
+  tl.fromTo(pill,{...box(0),scale:.5,opacity:0},{scale:1,opacity:1,duration:.2,ease:'back.out(2)'},Math.max(0,L[0].start-.05));
+  L.forEach((w,i)=>{
+    tl.fromTo(sp[i],{opacity:0,y:36,scale:.7},{opacity:1,y:0,scale:1,duration:.26,ease:'back.out(2.2)'},w.start-.06);
+    if(i)tl.to(pill,{...box(i),duration:.12,ease:'power3.out'},w.start-.09);
+    tl.to(sp[i],{'--hl':1,duration:.05},w.start-.03);if(L[i+1])tl.to(sp[i],{'--hl':0,duration:.05},L[i+1].start-.07);
+  });
+  const last=L.at(-1).end,out=n&&n.w[0].start-last<.7?n.w[0].start-.2:last+.45;
+  tl.to(e,{y:-46,opacity:0,duration:.16,ease:'power2.in'},out);
+})));
+const z=CUT[6]+.4;
+tl.from('#end .t',{y:60,scale:.6,opacity:0,duration:.36,ease:'back.out(2)'},z).from('#like',{scale:.3,opacity:0,duration:.34,ease:'back.out(2.2)'},z+.25).from('#follow',{scale:.3,opacity:0,duration:.34,ease:'back.out(2.2)'},z+.55)
+  .to('#like svg',{scale:1.35,duration:.16,ease:'sine.inOut',repeat:5,yoyo:true},z+1).to('#follow',{scale:1.08,duration:.2,ease:'sine.inOut',repeat:3,yoyo:true},z+1.5);
+</script></body></html>
