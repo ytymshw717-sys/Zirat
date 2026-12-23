@@ -1,0 +1,2 @@
+B=https://huggingface.co/ACE-Music/Ace-Step1.5/resolve/main
+for f in acestep-v15-turbo/{config.json,configuration_acestep_v15.py,modeling_acestep_v15_turbo.py,silence_latent.pt} vae/{config.json,diffusion_pytorch_model.safetensors} Qwen3-Embedding-0.6B/{config.json,tokenizer.json,tokenizer_config.json,vocab.json,merges.txt,special_tokens_map.json,added_tokens.json,model.safetensors} acestep-v15-turbo/model.safetensors; do mkdir -p m/$(dirname $f); curl -fsSL --retry 6 --retry-delay 30 --retry-all-errors -o m/$f $B/$f || echo FAIL $f; sleep 1; done; echo ALL

@@ -42,3 +42,4 @@ cd $LIB && LEMO_ANGLE=swiftshader PLAYWRIGHT_CHROME=/opt/pw-browsers/chromium \
 ואז אותה פקודת `ffmpeg` שלמעלה. `film.js`: הסצנות, `folk.js`: הדמויות, `world.js`: העיר, `cine.js`: עומק שדה, זוהר וצבע.
 - `message-from-tomorrow/`: "Message From Tomorrow", תוכנית לאנימה קצרה באנגלית (32 שניות) למיומנות make-an-anime. עדיין לא הופקה.
 - `the-moon-opened-its-eye/`: "The Moon Opened Its Eye", אנימה קצרה באנגלית (62 שניות), עם המיומנויות Anime AMV Maker ו־Explainer Video. הוראות ב־README שבתיקייה.
+- `the-moon-part-2/`: "The Moon Opened Its Eye" חלק 2, אנימה באנגלית (66 שניות) עם הנפשה אמיתית לכל שוט ופסקול מקורי. הוראות ב־README שבתיקייה.
