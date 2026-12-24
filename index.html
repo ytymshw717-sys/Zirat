@@ -5969,11 +5969,11 @@ function victory(){
  try{if(CMB.mx>(sv.st.mc||0))sv.st.mc=CMB.mx;}catch(e){}musSting(true);
  if(NG.on&&NG.host)ngEnd('win');
  state='over';releaseAll();
- sv.st.w++;var hpr=ps.reduce(function(a,p){return a+p.hp/p.mhp;},0)/ps.length,st=1+(ps.every(function(p){return p.hp>0;})?1:0)+(hpr>.5?1:0),g=earn(true);
+ sv.st.w++;if(!(NG&&NG.on))sv.st['w_'+mode]=(sv.st['w_'+mode]||0)+1;var hpr=ps.reduce(function(a,p){return a+p.hp/p.mhp;},0)/ps.length,st=1+(ps.every(function(p){return p.hp>0;})?1:0)+(hpr>.5?1:0),g=earn(true);
  if(stage>=0)sv.stars[stage]=Math.max(sv.stars[stage]||0,st);
  save();
  var dim='';for(var sk=0;sk<3-st;sk++)dim+=`<i class='vsD' style='left:${[40.6,46.8,53.4][sk]}%;--x:${[40.6,46.8,53.4][sk]}'></i>`;
- showOv(`<i data-scr></i><i data-res></i><div class='vsW' style="--vi:url('${imgU('vic')}');--vb:url('${IMGB.vic}')"><div class='vsA'>${isFxH('vic')}<div class='vsHero' id='vsHero'></div>${window.__vxEnd?window.__vxEnd(true):''}${dim}<div class='vsP'><b>⭐ ניקוד ${score}</b><small>🪙 +${g} לאוצר</small></div>${winBoxHtml().replace("class='play bxbtn'","class='play bxbtn vsX'")}<button class='big vsB' data-a='board'>לוח המסע</button><button class='c vsG' data-a='go'>שחק שוב</button><button class='vsHm' data-a='menu'>🏠 תפריט</button></div></div>`);
+ showOv(`<i data-scr></i><i data-res></i><div class='vsW' style="--vi:url('${imgU('vic')}');--vb:url('${IMGB.vic}')"><div class='vsA'>${isFxH('vic')}<div class='vsHero' id='vsHero'></div>${window.__vxEnd?window.__vxEnd(true):''}${dim}<div class='vsP'><b>⭐ ניקוד ${score}</b><small>🪙 +${g} לאוצר</small></div>${wkLine()}${winBoxHtml().replace("class='play bxbtn'","class='play bxbtn vsX'")}<button class='big vsB' data-a='board'>לוח המסע</button><button class='c vsG' data-a='go'>שחק שוב</button><button class='vsHm' data-a='menu'>🏠 תפריט</button></div></div>`);
  vsHero(true);
 }
 function vsHero(win){try{var el=document.getElementById('vsHero'),p=ps[0];if(!el||!p||sv.cfg.q===0||!(window.G3&&G3.show&&G3.ready&&G3.ready()))return;G3.show(el,p.ch.idx|0,p.ch.skn|0,{menu:true,bgImg:true,free:true,acts:win?['victory','wave','victory','guard']:['angry','angry2']});}catch(e){}}
@@ -6905,7 +6905,7 @@ function troad(msg){
  try{var el=ov.querySelector(".trR.cl,.trR.nx");if(el)el.scrollIntoView({block:'center'});}catch(e){}
 }
 function tclaim(i){var r=TRD[i];if(!r||sv.tc[i]||trTot()<r[0])return;sv.tc[i]=1;var m;if(r[1].g){sv.gold+=r[1].g;m='+'+r[1].g+'🪙';}else if(r[1].d){sv.dm+=r[1].d;m='+'+r[1].d+'💎';}else m=(r[1].b===2?'🎊 ':'📦 ')+giveBox(r[1].b===2);save();beep(900,.2,'triangle',.07,1400);if(!(r[1].b&&boxMsg(m,r[1].b===2?2:1,function(){troad();})))troad(m);}
-var QD=[['k1','הרוג 50 אויבים','k',50,{g:100}],['k2','הרוג 300 אויבים','k',300,{d:15}],['c1','פתח 10 תיבות','c',10,{g:150}],['w1','נצח 3 פעמים','w',3,{d:10}],['w2','נצח 10 פעמים','w',10,{d:30}],['u1','השתמש ב-20 מכות־על','s',20,{g:200}],['t1','צבור 50 גביעים','t',50,{d:20}],['mc1','הגע לקומבו של 30','mc',30,{d:15}],['mc2','הגע לקומבו של 75','mc',75,{d:40}],['pd1','10 התחמקויות מושלמות','pd',10,{g:200}],['pd2','50 התחמקויות מושלמות','pd',50,{d:30}],['g1','שחק 25 משחקים','g',25,{g:250}],['sc1','גלה 3 אזורים סודיים','sc',3,{d:20}],['sc2','גלה את כל האזורים הסודיים','sc',11,{d:60}],['bb1','פוצץ 20 חביות נפץ','bb',20,{g:200}]];
+var QD=[['k1','הרוג 50 אויבים','k',50,{g:100}],['k2','הרוג 300 אויבים','k',300,{d:15}],['c1','פתח 10 תיבות','c',10,{g:150}],['w1','נצח 3 פעמים','w',3,{d:10}],['w2','נצח 10 פעמים','w',10,{d:30}],['u1','השתמש ב-20 מכות־על','s',20,{g:200}],['t1','צבור 50 גביעים','t',50,{d:20}],['mc1','הגע לקומבו של 30','mc',30,{d:15}],['mc2','הגע לקומבו של 75','mc',75,{d:40}],['pd1','10 התחמקויות מושלמות','pd',10,{g:200}],['pd2','50 התחמקויות מושלמות','pd',50,{d:30}],['g1','שחק 25 משחקים','g',25,{g:250}],['sc1','גלה 3 אזורים סודיים','sc',3,{d:20}],['sc2','גלה את כל האזורים הסודיים','sc',11,{d:60}],['bb1','פוצץ 20 חביות נפץ','bb',20,{g:200}],['pr1','השלם שורש אחד בקרב','pr',1,{d:10}],['pu4','השלם את כל 4 השורשים','pu',4,{d:40}],['bw10','נקה את גל 10','bw',10,{g:250}],['bw15','נקה את גל 15','bw',15,{d:40}]];
 /* v118 daily missions: 3 a day, chosen from the date (same for everyone that day), progress = today's change in lifetime stats; all 3 = bonus box */
 var DQP=[['k','הרוג 40 אויבים',40,{g:80}],['k','הרוג 120 אויבים',120,{g:160}],['w','נצח פעם אחת',1,{g:100}],['w','נצח 3 פעמים',3,{d:8}],['s','השתמש ב-5 מכות־על',5,{g:90}],['pd','בצע 3 התחמקויות מושלמות',3,{d:5}],['mc','הגע לקומבו של 20',20,{g:120}],['g','שחק 3 משחקים',3,{g:70}],['bg','שחק משחק בוסים',1,{g:80}],['c','פתח 2 תיבות',2,{g:90}],['bb','פוצץ 3 חביות נפץ',3,{g:90}]];
 function dqKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
@@ -6921,7 +6921,7 @@ function dqLeft(){var d=new Date(),e=new Date(d.getFullYear(),d.getMonth(),d.get
 function qprog(s){return s==='t'?trTot():(sv.st[s]||0);}
 var qTab='day';
 function quests(msg){
- state='menu';var IC={k:'⚔️',c:'📦',w:'🏆',s:'💥',t:'🏅',mc:'🔥',pd:'⚡',g:'🎮',bg:'👹',sc:'🗝️',bb:'🛢️'},done=QD.filter(function(q){return sv.qc[q[0]];}).length;
+ state='menu';var IC={k:'⚔️',c:'📦',w:'🏆',s:'💥',t:'🏅',mc:'🔥',pd:'⚡',g:'🎮',bg:'👹',sc:'🗝️',bb:'🛢️',pr:'🔥',pu:'📖',bw:'🌊'},done=QD.filter(function(q){return sv.qc[q[0]];}).length;
  var h=`<i data-scr></i><div class='qsTop'><button class='c bkB' data-a='menu'>◀ חזרה</button><div class='pkH qsH'><i>📜</i><span>משימות</span></div><div class='qsAll'><b>👑 התקדמות כוללת</b><div class='qsBar'><i style='width:${done/QD.length*100}%'></i></div><small>${done}/${QD.length}</small></div></div><small class='qsSub'>${msg||'התקדמות נשמרת בין משחקים'}</small><div class='qsWrap'><div class='qsTabs'>`;
  [['day','📅','יומיות'],['all','🏅','הישגים'],['open','⏳','פעילות'],['done','✅','הושלמו']].forEach(function(t){h+=`<button class='qsT${qTab===t[0]?' on':''}' data-a='qtab:${t[0]}'><b>${t[1]}</b>${t[2]}</button>`;});
  h+=`</div><div class='qsL'>`;var n=0;
@@ -7057,7 +7057,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='133',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='134',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -7974,7 +7974,7 @@ function modesIS(){
  var el=document.querySelector('#ov .mdS');if(el){if(sc)el.scrollTop=sc;else{var o=el.querySelector('.mdR.mdOn');if(o&&o.offsetTop>el.clientHeight*.6)el.scrollTop=o.offsetTop-el.clientHeight*.35;}}}
 function catWin(k){
  state='menu';var h,nb=function(a,ic,t){return `<button data-a='cg:${k}:${a}'><b>${ic}</b>${t}</button>`;};
- if(k==='rw'){var qDn=QD.filter(function(q){return sv.qc[q[0]];}).length,pLv=Math.min(30,Math.floor(sv.xp/120)),nb2=function(a,ic,t,st){return `<button data-a='cg:rw:${a}'><b>${ic}</b><span>${t}<small>${st}</small></span></button>`;};h=`<i data-scr></i><div class='pkH'><i>🎁</i><span>פרסים</span></div><div class='nav navBig'>${nb2('qs','📜','משימות',(dqReady()?'🔴 '+dqReady()+' פרסים מחכים · ':'')+qDn+'/'+QD.length+' הושלמו')}${nb2('pass','🎟️','מסלול',pLv>=30?'הושלם ✅':'שלב '+pLv+'/30')}${nb2('tr','🏆','שביל התהילה','🏆 '+trTot())}</div>`;}
+ if(k==='rw'){var qDn=QD.filter(function(q){return sv.qc[q[0]];}).length,pLv=Math.min(30,Math.floor(sv.xp/120)),nb2=function(a,ic,t,st){return `<button data-a='cg:rw:${a}'><b>${ic}</b><span>${t}<small>${st}</small></span></button>`;};h=`<i data-scr></i><div class='pkH'><i>🎁</i><span>פרסים</span></div><div class='nav navBig'>${nb2('qs','📜','משימות',(dqReady()?'🔴 '+dqReady()+' פרסים מחכים · ':'')+qDn+'/'+QD.length+' הושלמו')}${nb2('wk','📅','מסע שבועי',wkReady()?'🔴 פרס מחכה':'יום '+Math.min(7,wkS().i+1)+'/7')}${nb2('pass','🎟️','מסלול',pLv>=30?'הושלם ✅':'שלב '+pLv+'/30')}${nb2('tr','🏆','שביל התהילה','🏆 '+trTot())}</div>`;}
  else if(k==='hr'){if(isLand()){hubIS();return;}h=`<i data-scr></i><i data-rr='hub'></i><div class='pkH'><i>🦸</i><span>גיבורים</span></div><div class='nav'>${nb('heroes','⬆️','שדרוג')}${nb('skall','🎨','סקינים')}${nb('pick:0','👆','בחר גיבור')}${nb('hi:'+sel[0],'ℹ️','הגיבור שלי')}${nb('prof','👤','פרופיל')}</div>`;}
  else{modesIS();return;var ev=evNow();h=`<i data-scr></i><div class='pkH'><i>🎮</i><span>מצבי משחק</span></div><div class='mdG'>`;
   MODES.forEach(function(m){h+=`<button class='mc mdC${selMode===m[0]?' sel':''}' data-a='sm:${m[0]}'><img src='${modeThumb(m[0])}' width='88' height='50'><span>${m[1]} ${m[2]}${m[0]===ev?' 🔥':''}</span></button>`;});
@@ -8037,7 +8037,7 @@ function menu(){
  function sb(a,ic,t,st,dot){return `<button class='sb_${a.replace(/[^a-z]/g,'')}' data-a='${a}'><b>${ic}</b>${t}${st?`<small class='mSt'>${st}</small>`:''}${dot?`<i class='mDot'></i>`:''}</button>`;}
  var h=`<i data-menu></i><i data-main></i><div class='mtop'><button class='chip prof' data-a='prof'><img src='${prev(av,sv.sk[av]||0,48)}' width='34' height='34'><span><b>${esc(sv.nm)}</b><small>רמה ${lvl}</small></span></button><div class='r mCur' style='gap:6px;flex-wrap:nowrap'><span class='chip mPill'><i>${LB_IC2.trophy}</i><b>${trTot()}</b><button class='mPlus' data-a='tr' aria-label='דרך הגביעים'>+</button></span><span class='chip mPill'><i>${LB_IC2.coin}</i><b>${sv.gold}</b><button class='mPlus' data-a='shop' aria-label='חנות'>+</button></span><span class='chip mPill'><i>${LB_IC2.gem}</i><b>${sv.dm}</b><button class='mPlus' data-a='shop' aria-label='חנות'>+</button></span></div><div class='r' style='gap:4px;flex-wrap:nowrap'><button class='chip mGear' data-a='cfg' aria-label='הגדרות'>⚙️</button></div></div>`;
  h+=`<div class='mmid'><div class='mside'>${sb('shop',LB_IC.shop,'חנות',gOk?'מתנה מחכה':'',gOk)}${sb('cat:rw',LB_IC.gift,'פרסים',qDn+'/'+QD.length+' משימות',qDn<QD.length&&false)}${sb('cat:hr',SHIELD_IC,'גיבורים')}</div><div class='mhero'><i class='mGlow' aria-hidden='true'></i><button class='mstageB' style='background:none' aria-label='לחץ על הגיבור כדי לראות אותו בתנועה'><div class='mstage' id='mStage'><img src='${prev(sel[0],sv.sk[sel[0]]||0,200)}' width='150' height='150' alt=''></div></button><div class='mBadges'><button class='mNm' data-a='pick:0' aria-label='בחר גיבור'><b>${c0.nk}</b><small>${c0.n}</small></button><span class='mBd'>${LB_IC2.trophy}<b>${sv.tr[sel[0]]||0}</b></span><span class='mBd'>${LB_IC2.lv}<b>${lvh}</b></span></div><div class='mTools'><button data-a='skins:${sel[0]}' aria-label='סקינים'>${LB_IC2.hang}</button><button data-a='hi:${sel[0]}' aria-label='פרטי הגיבור'>${LB_IC2.info}</button></div>${(function(){var L=[];if(c0.cry){L.push(c0.cry,c0.cry);}if(gOk)L.push('מחכה לך מתנה בחנות!','מחכה לך מתנה בחנות!');if(window.__lbRes==='w'){L=['ניצחון יפה! עוד סיבוב?'];}else if(window.__lbRes==='l'){L=['לא נורא, עוד סיבוב ונחזור חזקים!'];}window.__lbRes=null;if(!((sv.st&&sv.st.w)||0)&&!trTot())L.push('יאללה, הקרב הראשון מחכה!');return L.length?`<div class='mSay' aria-hidden='true'>${esc(L[Math.floor(Math.random()*L.length)])}</div>`:'';})()}</div><div class='mside'>${sb('maps',LB_IC.map,'מפות',selMap>=0?esc(wd.n):'אקראי')}${sb('cat:md',LB_IC.modes,'מצבים',ev===selMode?'🔥':'')}</div></div>`;
- np=1;h+=`<div class='mbot'>`+((!((sv.st&&sv.st.w)||0)&&!trTot())?`<div class='mInfoL'><div class='mGoal'>${LB_IC2.target} מטרה ראשונה: לנצח קרב אחד ולקחת גביע</div></div>`:(function(){var n=lbNext();return `<div class='mInfoL'><button class='mNext ${n.c}' data-a='pass'><span>${n.t}</span><i aria-hidden='true'><b style='width:${n.p}%'></b></i></button></div>`;})());
+ np=1;h+=`<div class='mbot'>`+((!((sv.st&&sv.st.w)||0)&&!trTot())?`<div class='mInfoL'><div class='mGoal'>${LB_IC2.target} מטרה ראשונה: לנצח קרב אחד ולקחת גביע</div></div>`:(function(){var n=lbNext();return `<div class='mInfoL'>${wkCard()}<button class='mNext ${n.c}' data-a='pass'><span>${n.t}</span><i aria-hidden='true'><b style='width:${n.p}%'></b></i></button></div>`;})());
  for(i=1;i<np;i++)h+=`<button class='chip' data-a='pick:${i}'><img src='${prev(sel[i],sv.sk[sel[i]]||0,40)}' width='24' height='24'> P${i+1}</button>`;
  var smm=MODES.filter(function(m){return m[0]===selMode;})[0]||MODES[0];
  h+=`<div class='mModeW'><button class='mc sel' id='mdSel' data-a='cat:md' style='display:flex;align-items:center;gap:8px;text-align:start;max-width:100%;min-width:0;overflow:hidden'><img src='${modeThumb(smm[0])}' width='72' height='41' style='border-radius:8px'><span><b>${smm[2]}</b>${smm[0]===ev?' 🔥':''}<br><small>קושי: ${DF[dfi][0]} · החלף ▾</small></span></button></div>`;
@@ -8071,7 +8071,7 @@ setTimeout(function bw(){try{if(state==='menu'&&!document.getElementById('introL
 var LOOT=["heal","speed","power","shield","special","coins","cube","super"];
 var state="menu",np=1,sel=[0,1,2,3],ps=[],enemies=[],parts=[],chests=[],fl=[];
 var wave=0,score=0,spawnDelay=0,banner=0,bannerText="",shake=0,spShown=-1,Q=null,QS=0;
-var sv={best:0,quests:0,gold:100,owned:[0,1,3,5],lv:{},stars:{},tr:{},xp:0,cl:{},dm:30,sk:{},so:{},st:{k:0,c:0,w:0,s:0},qc:{},tc:{},gf:0,rp:false,cfg:{mu:true,vo:true,vb:true,q:2,v25:true,c3:true,r3:true},nm:'שחקן',av:0,jd:Date.now()};var G1NEW=true;try{var o=JSON.parse(localStorage.getItem(SAVE));if(o){G1NEW=!!(o.visits&&!(o.st&&o.st.g)&&!o.xp&&!o.best);if(o.g1===0||o.g1===1)sv.g1=o.g1;sv.ck=o.ck?1:0;sv.best=+o.best||0;sv.quests=+o.quests||0;if(typeof o.gold==='number')sv.gold=o.gold;if(Array.isArray(o.owned)&&o.owned.length)sv.owned=o.owned;sv.lv=o.lv||{};sv.stars=o.stars||{};sv.tr=o.tr||{};sv.xp=+o.xp||0;sv.cl=o.cl||{};if(typeof o.dm==='number')sv.dm=o.dm;sv.sk=o.sk||{};sv.so=o.so||{};sv.st=Object.assign({k:0,c:0,w:0,s:0},o.st||{});sv.qc=o.qc||{};sv.tc=o.tc||{};sv.gf=+o.gf||0;sv.rp=!!o.rp;sv.cfg=Object.assign({v25:true,c3:true,r3:true,mu:true,vo:true,vb:true,q:2},o.cfg||{});sv.nm=o.nm||sv.nm;sv.av=+o.av||0;sv.jd=+o.jd||sv.jd;sv.visits=+o.visits||0;sv.g8=+o.g8||0;sv.g9=+o.g9||0;sv.lastOut=+o.lastOut||0;sv.ui=o.ui||null;if(o.dq&&typeof o.dq==='object'&&Array.isArray(o.dq.m))sv.dq=o.dq;if(o.sec&&typeof o.sec==='object')sv.sec=o.sec;sv.tpd=+o.tpd||0;}}catch(e){}
+var sv={best:0,quests:0,gold:100,owned:[0,1,3,5],lv:{},stars:{},tr:{},xp:0,cl:{},dm:30,sk:{},so:{},st:{k:0,c:0,w:0,s:0},qc:{},tc:{},gf:0,rp:false,cfg:{mu:true,vo:true,vb:true,q:2,v25:true,c3:true,r3:true},nm:'שחקן',av:0,jd:Date.now()};var G1NEW=true;try{var o=JSON.parse(localStorage.getItem(SAVE));if(o){G1NEW=!!(o.visits&&!(o.st&&o.st.g)&&!o.xp&&!o.best);if(o.g1===0||o.g1===1)sv.g1=o.g1;sv.ck=o.ck?1:0;sv.best=+o.best||0;sv.quests=+o.quests||0;if(typeof o.gold==='number')sv.gold=o.gold;if(Array.isArray(o.owned)&&o.owned.length)sv.owned=o.owned;sv.lv=o.lv||{};sv.stars=o.stars||{};sv.tr=o.tr||{};sv.xp=+o.xp||0;sv.cl=o.cl||{};if(typeof o.dm==='number')sv.dm=o.dm;sv.sk=o.sk||{};sv.so=o.so||{};sv.st=Object.assign({k:0,c:0,w:0,s:0},o.st||{});sv.qc=o.qc||{};sv.tc=o.tc||{};sv.gf=+o.gf||0;sv.rp=!!o.rp;sv.cfg=Object.assign({v25:true,c3:true,r3:true,mu:true,vo:true,vb:true,q:2},o.cfg||{});sv.nm=o.nm||sv.nm;sv.av=+o.av||0;sv.jd=+o.jd||sv.jd;sv.visits=+o.visits||0;sv.g8=+o.g8||0;sv.g9=+o.g9||0;sv.lastOut=+o.lastOut||0;sv.ui=o.ui||null;if(o.dq&&typeof o.dq==='object'&&Array.isArray(o.dq.m))sv.dq=o.dq;if(o.sec&&typeof o.sec==='object')sv.sec=o.sec;if(o.wk&&typeof o.wk==='object')sv.wk=o.wk;if(o.pf&&typeof o.pf==='object')sv.pf=o.pf;if(o.rt&&typeof o.rt==='object')sv.rt=o.rt;sv.tpd=+o.tpd||0;}}catch(e){}
 if(!sv.cfg.m72&&!window.__NOMIG){delete sv.cfg.v25;delete sv.cfg.c3;delete sv.cfg.r3;sv.cfg.v25=sv.cfg.c3=sv.cfg.r3=true;sv.cfg.m72=1;}
 try{if(typeof sv.cfg.yaw==="number"&&sv.cfg.v25!==false)YAW=sv.cfg.yaw;}catch(e){}
 var svLast='';
@@ -8247,7 +8247,7 @@ ov.addEventListener("click",function(e){
  else if(a[0]==="psnd"){snd=!snd;document.getElementById("snd").textContent=snd?"🔊":"🔇";if(state==="pause")pauseOv();}
  else if(a[0]==="pyaw"){var yv=+a[1];YAWV=0;YAW=yv?((Math.round(YAW/(Math.PI/4))+yv)*(Math.PI/4)+6.2832)%6.2832:0;if(YAW<.01||YAW>6.27)YAW=0;if(state==="pause")pauseOv();}
  else if(a[0]==="res")resume();else if(a[0]==="tnrst"){sv.cfg.tn={};tnInit();try{save();}catch(x){}if(state==="pause"){pauseOv();}}
- else if(a[0]==="menu")menu();else if(a[0]==="cc"){var q=+a[1];sel[q]=nextOwned(sel[q],+a[2]);menu();intro(CH[sel[q]]);}else if(a[0]==="buy")buy(+a[1]);else if(a[0]==="next")nextWave();else if(a[0]==="board")board();else if(a[0]==="mode"){stage=-1;mode=a[1];start();}else if(a[0]==="stage"){var si=+a[1];if(si>0&&!sv.stars[si-1])return;stage=si;mode=STAGES[si].m;start();}else if(a[0]==="heroes")heroes();else if(a[0]==="hbuy")hbuy(+a[1]);else if(a[0]==="hup")hup(+a[1]);else if(a[0]==="pass")pass();else if(a[0]==="claim")claim(+a[1],a[2]);else if(a[0]==="play"){if(selMode==="3d"){if(window.G3)window.G3.start();return;}if(selMode==="pvp"&&!rm){online('הצטרף לחדר (אותו קוד כמו החבר) ואז בחר קרב אונליין');return;}stage=-1;mode=selMode;start();}else if(a[0]==="sm"){selMode=a[1];if(document.querySelector("#ov .mdW"))catWin("md");else menu();}else if(a[0]==="df"){dfi=+a[1];dif=DF[dfi][1];menu();}else if(a[0]==="maps")maps();else if(a[0]==="mp"){selMap=+a[1];menu();}else if(a[0]==="shop")shop2();else if(a[0]==="gift"||a[0]==="bx1"||a[0]==="bx2"||a[0]==="xch"||a[0]==="lvup"||a[0]==="xpb"||a[0]==="rp")shopAct(a[0]);else if(a[0]==="skins")skins(a[1]!==undefined?+a[1]:sel[0]);else if(a[0]==="sbuy")skinBuy(+a[1],+a[2]);else if(a[0]==="seq")skinEq(+a[1],+a[2]);else if(a[0]==="tr")troad();else if(a[0]==="tc")tclaim(+a[1]);else if(a[0]==="qtab"){qTab=a[1];quests();}else if(a[0]==="qs")quests();else if(a[0]==="dq")qclaim(a[1]);else if(a[0]==="dqd")dqClaim(a[1]);else if(a[0]==="online")online();else if(a[0]==="oj"){cancelPendLink();joinRoom();}else if(a[0]==="onew"){if(viaSite()){var hu=GAME_URL+"?v="+NETVER+"#host";try{window.open(hu,"_blank","noopener");}catch(e){}online("🔗 החדר נפתח באתר. אם לא נפתח: "+siteA(hu,"לחץ כאן"));}else if(room&&!rm){cancelPendLink();ocode=newCode();hostNext=true;var oc0=document.getElementById("oc");if(oc0)oc0.value=ocode;joinRoom();}}else if(a[0]==="ocp"){var lk=roomLink(ocode),done=function(){online("✅ הקישור הועתק");},fb=function(){var el=document.getElementById("roomLink");if(el){var r=document.createRange();r.selectNodeContents(el);var se=getSelection();se.removeAllRanges();se.addRange(r);}};try{navigator.clipboard.writeText(lk).then(done,fb);}catch(e){fb();}}else if(a[0]==="ol")leaveRoom();else if(a[0]==="osh"){var lk2=roomLink(ocode);try{if(navigator.share)navigator.share({title:"זירת גיבורים — בוא לשחק איתי",text:"בוא לשחק איתי ביחד! 🎮",url:lk2}).catch(function(){});else netToast(lk2);}catch(e){}}else if(a[0]==="ngo"){if(!rm||!rm.isHost)return;if(!opeers.length){online('⏳ מחכים שחבר ייכנס לחדר — שלח לו את הקישור או הברקוד.');return;}stage=-1;mode=a[1]==='pvp'?'pvp':'survive';start();}else if(a[0]==="hi"){hvFrom=null;hinfo(+a[1]);}else if(a[0]==="hp"){hvFrom=+a[1];hinfo(+a[2]);}else if(a[0]==="hsk"){hinfo(+a[1],null,+a[2]);}else if(a[0]==="hup2"){var hi2=+a[1],l0=sv.lv[hi2]||0;hup(hi2);hinfo(hi2,(sv.lv[hi2]||0)>l0?"שודרג! ⬆":"אין מספיק 🪙");}else if(a[0]==="hbuy2"){var hb=+a[1];hbuy(hb);hinfo(hb,sv.owned.indexOf(hb)>=0?"נקנה! 🎉":"אין מספיק 🪙");}else if(a[0]==="sbuy2"){var si2=+a[1],sk2=+a[2];skinBuy(si2,sk2);hinfo(si2,skOwned(si2,sk2)?"סקין נקנה! 🎨":"אין מספיק");}else if(a[0]==="seq2"){skinEq(+a[1],+a[2]);hinfo(+a[1],"נבחר ✅");}else if(a[0]==="cfg"){rstArm=false;settings();}else if(a[0]==="tg"){var k2=a[1];if(k2==="sn"){snd=!snd;document.getElementById("snd").textContent=snd?"🔊":"🔇";}else sv.cfg[k2]=!sv.cfg[k2];save();settings();}else if(a[0]==="cyaw"){YAWV=0;YAW=((Math.round(YAW/(Math.PI/4))+(+a[1]))*(Math.PI/4)+6.2832)%6.2832;if(YAW<.01||YAW>6.27)YAW=0;sv.cfg.yaw=YAW;save();if(state!=="play"&&state!=="pause")settings();}else if(a[0]==="q"){sv.cfg.q=+a[1];try{localStorage.removeItem("zirat_gq");}catch(e){}applyQ();save();settings();}else if(a[0]==="rst"){rstArm=true;settings();}else if(a[0]==="rst2"){try{localStorage.removeItem(SAVE);}catch(e){}location.reload();}else if(a[0]==="prof")profile();else if(a[0]==="xfer")xferShow();else if(a[0]==="xfcp")xferCopy();else if(a[0]==="xfsh"){try{navigator.share({title:"זירת גיבורים — העברת התקדמות",url:xferLink()}).catch(function(){});}catch(e){}}else if(a[0]==="xferok")xferApply();else if(a[0]==="xferno")xferNo();else if(a[0]==="pn"){var nv=(document.getElementById("pnm")||{}).value||"";sv.nm=esc(nv).slice(0,12)||"שחקן";save();profile("נשמר ✅");}else if(a[0]==="av"){sv.av=+a[1];save();profile();}else if(a[0]==="pick")picker(+a[1]);else if(a[0]==="pk"){sel[+a[1]]=+a[2];menu();intro(CH[+a[2]]);}else if(a[0]==="bxo")boxOpen();else if(a[0]==="bxs"){var bb=window._bx;if(bb&&bb.ph===0){bb.ph=1;try{G3.boxOpen();}catch(e){}}bxSummary();}else if(a[0]==="np"){np=np%4+1;menu();}else if(a[0]==="inst")install();else if(a[0]==="inst2"){if(dfp){dfp.prompt();dfp=null;}}else if(a[0]==="bxd"){try{G3.boxEnd();}catch(e){}window._bx=null;var nf=bxNext;bxNext=null;if(nf)nf();else menu();}else if(a[0]==="wbx"){var vic=ov.innerHTML;winBoxCalc();var wb=window._wbx;boxAnim(wb.items,wb.t,function(){ov.innerHTML=vic.replace(/<button[^>]*bxbtn[\s\S]*?<\/button>/,"<div class='vsDone'>✅ התיבה נפתחה!</div>").replace(/<canvas[^>]*><\/canvas>/g,'');ov.classList.add('scrM');vsHero(true);});}else if(a[0]==="train"){stage=-1;mode="train";start();}else if(a[0]==="rbuy"){if(!sv.rp&&sv.dm>=100){sv.dm-=100;sv.rp=true;save();pass('👑 נפתח!');}else pass('אין מספיק 💎');}
+ else if(a[0]==="menu")menu();else if(a[0]==="cc"){var q=+a[1];sel[q]=nextOwned(sel[q],+a[2]);menu();intro(CH[sel[q]]);}else if(a[0]==="buy")buy(+a[1]);else if(a[0]==="next")nextWave();else if(a[0]==="board")board();else if(a[0]==="mode"){stage=-1;mode=a[1];start();}else if(a[0]==="stage"){var si=+a[1];if(si>0&&!sv.stars[si-1])return;stage=si;mode=STAGES[si].m;start();}else if(a[0]==="heroes")heroes();else if(a[0]==="hbuy")hbuy(+a[1]);else if(a[0]==="hup")hup(+a[1]);else if(a[0]==="pass")pass();else if(a[0]==="wk")wkScreen();else if(a[0]==="wkc")wkClaim();else if(a[0]==="wkgo"){var wkD=WKD[wkS().i];if(!wkD)return;catRet=null;selMode=wkD.m;stage=-1;mode=wkD.m;start();}else if(a[0]==="pk3"){if(PK.open)pkTake(+a[1]);}else if(a[0]==="claim")claim(+a[1],a[2]);else if(a[0]==="play"){if(selMode==="3d"){if(window.G3)window.G3.start();return;}if(selMode==="pvp"&&!rm){online('הצטרף לחדר (אותו קוד כמו החבר) ואז בחר קרב אונליין');return;}stage=-1;mode=selMode;start();}else if(a[0]==="sm"){selMode=a[1];if(document.querySelector("#ov .mdW"))catWin("md");else menu();}else if(a[0]==="df"){dfi=+a[1];dif=DF[dfi][1];menu();}else if(a[0]==="maps")maps();else if(a[0]==="mp"){selMap=+a[1];menu();}else if(a[0]==="shop")shop2();else if(a[0]==="gift"||a[0]==="bx1"||a[0]==="bx2"||a[0]==="xch"||a[0]==="lvup"||a[0]==="xpb"||a[0]==="rp")shopAct(a[0]);else if(a[0]==="skins")skins(a[1]!==undefined?+a[1]:sel[0]);else if(a[0]==="sbuy")skinBuy(+a[1],+a[2]);else if(a[0]==="seq")skinEq(+a[1],+a[2]);else if(a[0]==="tr")troad();else if(a[0]==="tc")tclaim(+a[1]);else if(a[0]==="qtab"){qTab=a[1];quests();}else if(a[0]==="qs")quests();else if(a[0]==="dq")qclaim(a[1]);else if(a[0]==="dqd")dqClaim(a[1]);else if(a[0]==="online")online();else if(a[0]==="oj"){cancelPendLink();joinRoom();}else if(a[0]==="onew"){if(viaSite()){var hu=GAME_URL+"?v="+NETVER+"#host";try{window.open(hu,"_blank","noopener");}catch(e){}online("🔗 החדר נפתח באתר. אם לא נפתח: "+siteA(hu,"לחץ כאן"));}else if(room&&!rm){cancelPendLink();ocode=newCode();hostNext=true;var oc0=document.getElementById("oc");if(oc0)oc0.value=ocode;joinRoom();}}else if(a[0]==="ocp"){var lk=roomLink(ocode),done=function(){online("✅ הקישור הועתק");},fb=function(){var el=document.getElementById("roomLink");if(el){var r=document.createRange();r.selectNodeContents(el);var se=getSelection();se.removeAllRanges();se.addRange(r);}};try{navigator.clipboard.writeText(lk).then(done,fb);}catch(e){fb();}}else if(a[0]==="ol")leaveRoom();else if(a[0]==="osh"){var lk2=roomLink(ocode);try{if(navigator.share)navigator.share({title:"זירת גיבורים — בוא לשחק איתי",text:"בוא לשחק איתי ביחד! 🎮",url:lk2}).catch(function(){});else netToast(lk2);}catch(e){}}else if(a[0]==="ngo"){if(!rm||!rm.isHost)return;if(!opeers.length){online('⏳ מחכים שחבר ייכנס לחדר — שלח לו את הקישור או הברקוד.');return;}stage=-1;mode=a[1]==='pvp'?'pvp':'survive';start();}else if(a[0]==="hi"){hvFrom=null;hinfo(+a[1]);}else if(a[0]==="hp"){hvFrom=+a[1];hinfo(+a[2]);}else if(a[0]==="hsk"){hinfo(+a[1],null,+a[2]);}else if(a[0]==="hup2"){var hi2=+a[1],l0=sv.lv[hi2]||0;hup(hi2);hinfo(hi2,(sv.lv[hi2]||0)>l0?"שודרג! ⬆":"אין מספיק 🪙");}else if(a[0]==="hbuy2"){var hb=+a[1];hbuy(hb);hinfo(hb,sv.owned.indexOf(hb)>=0?"נקנה! 🎉":"אין מספיק 🪙");}else if(a[0]==="sbuy2"){var si2=+a[1],sk2=+a[2];skinBuy(si2,sk2);hinfo(si2,skOwned(si2,sk2)?"סקין נקנה! 🎨":"אין מספיק");}else if(a[0]==="seq2"){skinEq(+a[1],+a[2]);hinfo(+a[1],"נבחר ✅");}else if(a[0]==="cfg"){rstArm=false;settings();}else if(a[0]==="tg"){var k2=a[1];if(k2==="sn"){snd=!snd;document.getElementById("snd").textContent=snd?"🔊":"🔇";}else sv.cfg[k2]=!sv.cfg[k2];save();settings();}else if(a[0]==="cyaw"){YAWV=0;YAW=((Math.round(YAW/(Math.PI/4))+(+a[1]))*(Math.PI/4)+6.2832)%6.2832;if(YAW<.01||YAW>6.27)YAW=0;sv.cfg.yaw=YAW;save();if(state!=="play"&&state!=="pause")settings();}else if(a[0]==="q"){sv.cfg.q=+a[1];try{localStorage.removeItem("zirat_gq");}catch(e){}applyQ();save();settings();}else if(a[0]==="rst"){rstArm=true;settings();}else if(a[0]==="rst2"){try{localStorage.removeItem(SAVE);}catch(e){}location.reload();}else if(a[0]==="prof")profile();else if(a[0]==="xfer")xferShow();else if(a[0]==="xfcp")xferCopy();else if(a[0]==="xfsh"){try{navigator.share({title:"זירת גיבורים — העברת התקדמות",url:xferLink()}).catch(function(){});}catch(e){}}else if(a[0]==="xferok")xferApply();else if(a[0]==="xferno")xferNo();else if(a[0]==="pn"){var nv=(document.getElementById("pnm")||{}).value||"";sv.nm=esc(nv).slice(0,12)||"שחקן";save();profile("נשמר ✅");}else if(a[0]==="av"){sv.av=+a[1];save();profile();}else if(a[0]==="pick")picker(+a[1]);else if(a[0]==="pk"){sel[+a[1]]=+a[2];menu();intro(CH[+a[2]]);}else if(a[0]==="bxo")boxOpen();else if(a[0]==="bxs"){var bb=window._bx;if(bb&&bb.ph===0){bb.ph=1;try{G3.boxOpen();}catch(e){}}bxSummary();}else if(a[0]==="np"){np=np%4+1;menu();}else if(a[0]==="inst")install();else if(a[0]==="inst2"){if(dfp){dfp.prompt();dfp=null;}}else if(a[0]==="bxd"){try{G3.boxEnd();}catch(e){}window._bx=null;var nf=bxNext;bxNext=null;if(nf)nf();else menu();}else if(a[0]==="wbx"){var vic=ov.innerHTML;winBoxCalc();var wb=window._wbx;boxAnim(wb.items,wb.t,function(){ov.innerHTML=vic.replace(/<button[^>]*bxbtn[\s\S]*?<\/button>/,"<div class='vsDone'>✅ התיבה נפתחה!</div>").replace(/<canvas[^>]*><\/canvas>/g,'');ov.classList.add('scrM');vsHero(true);});}else if(a[0]==="train"){stage=-1;mode="train";start();}else if(a[0]==="rbuy"){if(!sv.rp&&sv.dm>=100){sv.dm-=100;sv.rp=true;save();pass('👑 נפתח!');}else pass('אין מספיק 💎');}
 });
 function mkPlayer(i){
  var ch=skinnedK(sel[i],sv.sk[sel[i]]||0);
@@ -8278,8 +8278,8 @@ function start(){
  if(state==="play")return;
  if(mode==='pvp'&&rm&&rm.net&&!NG.cli){if(!rm.isHost){online('⏳ בקרב אונליין המארח מתחיל את המשחק — כשהוא ילחץ ▶ שחק תיכנס אוטומטית.');return;}if(!opeers.length){online('⏳ מחכים שחבר ייכנס לחדר — שלח לו את הקישור או הברקוד.');return;}}
  ps=[];for(var i=0;i<np;i++)ps.push(mkPlayer(i));if(!NG.cli){NG.vs=0;if(mode==='pvp'&&rm&&rm.net&&rm.isHost&&rm.send&&opeers.length)ngAddPeers(true);else if(ngHostWant())ngAddPeers(false);}
- try{window.__kickReset&&window.__kickReset();}catch(e){}cmbReset();enemies=[];parts=[];chests=[];fl=[];wave=0;score=0;spawnDelay=.6;banner=0;shake=0;spShown=-1;QS=0;scEl.textContent="0";UP={dmg:1,spd:1,cd:0};coins=0;bought={};shots=[];drops=[];dly=[];bolts=[];uiS=-1;uiG=-1;allies=[];resetCards();bl=null;cnEl.textContent="0";
- setupMode();g1Begin();qnew();OBJT=0;music(true);try{sv.st.g=(sv.st.g||0)+1;if(mode==='boss')sv.st.bg=(sv.st.bg||0)+1;dqDay();}catch(e){}try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}state="play";ov.classList.add("hide");
+ try{window.__kickReset&&window.__kickReset();}catch(e){}cmbReset();pkReset();enemies=[];parts=[];chests=[];fl=[];wave=0;score=0;spawnDelay=.6;banner=0;shake=0;spShown=-1;QS=0;scEl.textContent="0";UP={dmg:1,spd:1,cd:0};coins=0;bought={};shots=[];drops=[];dly=[];bolts=[];uiS=-1;uiG=-1;allies=[];resetCards();bl=null;cnEl.textContent="0";
+ setupMode();g1Begin();qnew();OBJT=0;music(true);try{sv.st.g=(sv.st.g||0)+1;if(mode==='boss')sv.st.bg=(sv.st.bg||0)+1;dqDay();wkS();}catch(e){}try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}state="play";ov.classList.add("hide");
  if(NG.mp.length&&!NG.cli)ngHostBegin();
 }
 /* movement tuning: the player sets the feel on the phone (pause screen). Defaults = the game's normal feel */
@@ -8289,16 +8289,83 @@ function tnHtml(){var t=window.__TN||tnInit(),h="<div class='tnP'><b>🎛️ כ�
  TND.forEach(function(d){var v=t[d[0]];h+=`<label class='tnR'><span>${d[1]}</span><input type='range' data-tn='${d[0]}' min='${d[2]}' max='${d[3]}' step='${d[4]}' value='${v}' aria-label='${d[1]}'><em data-tnv='${d[0]}'>${(+v).toFixed(d[4]<1?2:0)}${d[6]}</em></label>`;});
  return h+"</div><button class='c' data-a='tnrst' style='width:auto;padding:0 12px;height:34px;font-size:13px'>↺ חזרה לרגיל</button></div>";}
 try{tnInit();}catch(e){}
+/* v134 run powers: after every cleared wave in solo endless / boss the player picks 1 of 3 cards. Each card is a letter of a root (family of 3);
+   owning all 3 completes the root and turns on its strong bonus. Lasts for this run only. Local player only, never online. */
+var PKF={f:{r:'אשש',n:'אש',e:'🔥',c:'#f97316',b:'כל אויב שמת מתפוצץ חזק'},b:{r:'ברק',n:'ברק',e:'⚡',c:'#eab308',b:'ברקים כל 3 פגיעות, ל-4 אויבים'},i:{r:'קפא',n:'קיפאון',e:'❄️',c:'#38bdf8',b:'כל גל מתחיל עם אויבים קפואים'},g:{r:'שמר',n:'שומר',e:'🛡️',c:'#4ade80',b:'קמים לתחייה פעם אחת בקרב'}};
+var PKC=[{k:'f1',f:'f',n:'ניצוץ',d:'אויב שמת מתפוצץ'},{k:'f2',f:'f',n:'להבה',d:'+20% כוח'},{k:'f3',f:'f',n:'גחלת',d:'פגיעה מציתה את האויב'},
+ {k:'b1',f:'b',n:'שרשרת',d:'כל 5 פגיעות יוצא ברק'},{k:'b2',f:'b',n:'אצבע זריזה',d:'ירי וטעינה מהירים ב-20%'},{k:'b3',f:'b',n:'רגלי ברק',d:'+12% מהירות ריצה'},
+ {k:'i1',f:'i',n:'כפור',d:'סיכוי להקפיא בכל פגיעה'},{k:'i2',f:'i',n:'שובר קרח',d:'+40% נזק לאויב קפוא'},{k:'i3',f:'i',n:'רוח קרה',d:'אויבים איטיים ב-15%'},
+ {k:'g1',f:'g',n:'לב גדול',d:'+30 חיים'},{k:'g2',f:'g',n:'שריון',d:'20% פחות נזק'},{k:'g3',f:'g',n:'כוח חיים',d:'כל הריגה מרפאת 3'}];
+var PKX=[{k:'x1',f:'',n:'עוצמה',d:'+10% כוח',e:'💪'},{k:'x2',f:'',n:'חיים',d:'+15 חיים',e:'❤️'},{k:'x3',f:'',n:'מכת־על',d:'מכת־על מוכנה עכשיו',e:'⭐'}];
+var PK={o:{},n:0,due:0,open:false,L:[],hc:0,rev:0,in:0};
+function pkReset(){PK={o:{},n:0,due:0,open:false,L:[],hc:0,rev:0,in:0};}
+function pkOk(){return window.__PKOFF!==1&&(mode==='survive'||mode==='boss')&&!(NG&&NG.on)&&ps.length===1;}
+function pkCnt(f){var n=0;PKC.forEach(function(c){if(c.f===f&&PK.o[c.k])n++;});return n;}
+function pkAll(f){return PK.o[f+'1']&&PK.o[f+'2']&&PK.o[f+'3'];}
+function pkMe(o){return PK.n>0&&o&&o===ps[0]&&!o.net;}
+function pkOffer(){var L=PKC.filter(function(c){return !PK.o[c.k];}),out=[];function tk(A){if(!A.length)return;var c=A[Math.floor(Math.random()*A.length)];out.push(c);L.splice(L.indexOf(c),1);}
+ tk(L.filter(function(c){return pkCnt(c.f)>0;}));while(out.length<3&&L.length)tk(L.filter(function(c){return !out.some(function(q){return q.f===c.f;});}).length?L.filter(function(c){return !out.some(function(q){return q.f===c.f;});}):L);
+ for(var i=0;out.length<3;i++)out.push(PKX[i]);return out;}
+function pkOpen(){PK.L=pkOffer();if(window.__bot0&&!window.__pkHold){pkTake(0);return;}PK.open=true;state='pause';releaseAll();
+ var h=`<i data-pk></i><div class='pkT'><b>גל ${wave} נוקה! בחרו כוח</b><small>${PK.n?'שלושה כוחות מאותו שורש = כוח־על':'הכוח נשאר איתכם עד סוף הקרב. 3 מאותו שורש = כוח־על!'}</small></div><div class='pkR'>`;
+ PK.L.forEach(function(c,i){var F=PKF[c.f],n=F?pkCnt(c.f):0,w=n===2;h+=`<button class='pkC${w?' win':''}' style='--c:${F?F.c:'#a78bfa'}' data-a='pk3:${i}'><span class='pkL'>${F?F.r.charAt(+c.k.charAt(1)-1):c.e}</span><b>${c.n}</b><span class='pkD'>${c.d}</span>`+(F?`<span class='pkF'>${F.e} שורש ${F.n}<i>${[0,1,2].map(function(j){return `<u class='${j<n?'on':j===n?'nx':''}'></u>`;}).join('')}</i></span>${w?`<em>משלים שורש: ${F.b}</em>`:''}`:'')+`</button>`;});
+ showOv(h+'</div>');beep(660,.18,'triangle',.06,990);}
+function pkTake(i){var c=PK.L[i];if(!c)return;PK.L=[];var p=ps[0],was=PK.open;PK.open=false;PK.n++;
+ if(c.f)PK.o[c.k]=1;if(c.k==='f2')UP.dmg+=.2;else if(c.k==='x1')UP.dmg+=.1;else if(c.k==='b3')UP.spd+=.12;else if(c.k==='g1'){p.mhp+=30;p.hp+=30;}else if(c.k==='x2'){p.mhp+=15;p.hp+=15;}else if(c.k==='x3')p.sup=100;
+ if(was){state='play';ov.classList.add('hide');}beep(784,.2,'triangle',.07,1400);burst(p.x,p.y,c.f?PKF[c.f].c:'#a78bfa',14);
+ if(c.f&&pkAll(c.f)){var F=PKF[c.f];LT.fx={R:{r:F.r,n:'שורש '+F.n+' הושלם',e:F.e,c:F.c},t:2.2};shake=Math.max(shake,.2);sv.st.pr=(sv.st.pr||0)+1;sv.pf=sv.pf||{};if(!sv.pf[c.f]){sv.pf[c.f]=1;sv.st.pu=Object.keys(sv.pf).length;}save();}
+ else float(p.x,p.y-40,c.n+'!',c.f?PKF[c.f].c:'#c4b5fd');}
+function pkNear(x,y,R,skip){return enemies.filter(function(e){return e.hp>0&&e!==skip&&Math.hypot(e.x-x,e.y-y)<=R+e.r;}).sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y);});}
+function pkDmg(e,n,o){if(!pkMe(o))return n;return PK.o.i2&&e.pkz>GCLK?n*1.4:n;}
+/* called after a hit. direct = a real hit (not burn, lightning or blast), so one power can never set itself off in a loop */
+function pkHit(e,o,direct){if(!pkMe(o))return;var p=o,dead=e.hp<=0;
+ if(dead&&!e.pkd){e.pkd=1;if(PK.o.g3&&p.hp>0)p.hp=Math.min(p.mhp,p.hp+3);
+  if(PK.o.f1&&PK.in<2){var big=pkAll('f'),R=big?115:75;PK.in++;burst(e.x,e.y,'#fb923c',big?18:10);fxe({k:'boom',x:e.x,y:e.y,r:R*.7,h:-1});pkNear(e.x,e.y,R,e).slice(0,8).forEach(function(q){var dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy)||1;hitEnemy(q,big?2.4:1.1,dx/d,dy/d,160,p);});PK.in--;}}
+ if(!direct||PK.in)return;
+ if(!dead){if(PK.o.f3){e.poi=1.6;e.poD=.2;e.poO=p;}if(PK.o.i1&&Math.random()<.14){e.stun=Math.max(e.stun||0,e.t==='boss'?.4:1.2);e.pkz=GCLK+1.4;burst(e.x,e.y,'#a5f3fc',6);}}
+ if(PK.o.b1&&++PK.hc>=(pkAll('b')?3:5)){PK.hc=0;PK.in++;var cur=e;pkNear(e.x,e.y,190,e).slice(0,pkAll('b')?4:2).forEach(function(q){bolts.push({x1:cur.x,y1:cur.y,x2:q.x,y2:q.y,t:.3,ch:1});var dx=q.x-cur.x,dy=q.y-cur.y,d=Math.hypot(dx,dy)||1;hitEnemy(q,1.3,dx/d,dy/d,90,p);cur=q;});PK.in--;}}
+function pkWave(){if(!pkOk()||!PK.n)return;if(PK.o.i3)enemies.forEach(function(e){e.speed*=.85;});if(pkAll('i'))enemies.forEach(function(e){e.stun=Math.max(e.stun||0,e.t==='boss'?1.2:2.5);e.pkz=GCLK+2.5;burst(e.x,e.y,'#a5f3fc',5);});}
+function pkHtml(){if(!PK.n)return '';return `<div class='pkHv'>${Object.keys(PKF).filter(function(f){return pkCnt(f)>0;}).map(function(f){var F=PKF[f];return `<span style='--c:${F.c}'>${F.e} ${PKC.filter(function(c){return c.f===f&&PK.o[c.k];}).map(function(c){return c.n;}).join(' · ')}${pkAll(f)?' ✅':''}</span>`;}).join('')}</div>`;}
+/* endless scaling: power crystals from chests stack without a cap, so from wave 6 enemies have to grow faster than the hero does */
+function pkHard(t){var k=wave-5;if(k<=0||!pkOk())return 1;return t==='boss'?(mode==='boss'?1:1+.15*k):1+.12*k+.02*k*k;}
+function pkRate(pl){return pkMe(pl)&&PK.o.b2?.8:1;}
+window.__pk=function(){return {o:Object.assign({},PK.o),n:PK.n,open:PK.open,L:PK.L.map(function(c){return c.k;}),rev:PK.rev};};window.__pkGive=function(k){var c=PKC.concat(PKX).filter(function(q){return q.k===k;})[0];PK.L=[c];pkTake(0);};
+
+/* v134 weekly journey: 7 goals, a new one opens each calendar day the player comes. Missing a day never loses anything. Day 7 gives the hero shown from day 1. */
+var WKD=[{m:'survive',s:'wv',n:5,t:'נקו # גלים',e:'🌊',r:{g:150}},{m:'survive',s:'pr',n:1,t:'השלימו שורש בקרב',e:'🔥',r:{b:1}},{m:'team',s:'w_team',n:1,t:'נצחו ב-3 נגד 3',e:'👥',r:{d:10}},{m:'boss',s:'kb',n:2,t:'הביסו # בוסים',e:'👹',r:{g:250}},{m:'ball',s:'w_ball',n:1,t:'נצחו בכדור זירה',e:'⚽',r:{d:15}},{m:'survive',s:'k',n:100,t:'הביסו # אויבים',e:'⚔️',r:{b:2}},{m:'survive',s:'mx',n:8,t:'נקו את גל # בקרב אחד',e:'👑',r:{h:1}}];
+function wkPrize(){var un=[];for(var i=0;i<CH.length;i++)if(sv.owned.indexOf(i)<0)un.push(i);if(!un.length)return -1;var w=sv.wk?sv.wk.w:1,ep=un.filter(function(i){return w<2?RI[i]===2:RI[i]>=2;});if(!ep.length)ep=un;return ep[(w*7)%ep.length];}
+function wkBase(W){W.b=sv.st[WKD[W.i].s]||0;W.m=0;}
+function wkS(){var W=sv.wk,k=dqKey();if(!W||typeof W.i!=='number'||W.i<0||W.i>7){W=sv.wk={w:1,i:0,nd:'',b:0,m:0,p:-1};W.p=wkPrize();wkBase(W);}
+ if(W.nd&&W.nd!==k){W.nd='';if(W.i>=7){W.w++;W.i=0;W.p=wkPrize();}wkBase(W);}return W;}
+function wkNeed(i){var W=sv.wk,D=WKD[i],w=W.w-1;if(D.s==='mx')return Math.min(16,D.n+2*w);if(/^w_|pr/.test(D.s))return Math.min(3,D.n+Math.floor(w/2));return Math.round(D.n*Math.min(3,1+.5*w));}
+function wkTxt(i){return WKD[i].t.replace('#',wkNeed(i));}
+function wkProg(){var W=wkS();if(W.nd||W.i>=7)return 0;var D=WKD[W.i];return Math.max(0,Math.min(wkNeed(W.i),D.s==='mx'?W.m||0:(sv.st[D.s]||0)-W.b));}
+function wkReady(){var W=wkS();return !W.nd&&W.i<7&&wkProg()>=wkNeed(W.i);}
+function wkRw(i){var r=WKD[i].r;if(r.h)return sv.wk.p>=0?'🦸 '+CH[sv.wk.p].nk:'💎 100';return r.g?'🪙 '+r.g:r.d?'💎 '+r.d:r.b===2?'🎊 תיבת על':'📦 תיבה';}
+function wkWave(w){if(NG&&NG.on)return;sv.st.wv=(sv.st.wv||0)+1;if(mode==='survive'&&w>(sv.st.bw||0))sv.st.bw=w;try{var W=wkS();if(mode==='survive'&&!W.nd&&W.i<7&&w>(W.m||0))W.m=w;}catch(e){}save();}
+function wkLine(){try{var W=wkS();if(W.nd||W.i>=7)return '';return `<div class='wkEnd'>${wkReady()?'🎁 פרס יום '+(W.i+1)+' מחכה במסע השבועי!':'📅 יום '+(W.i+1)+': '+wkTxt(W.i)+' · <bdi>'+wkProg()+'/'+wkNeed(W.i)+'</bdi>'}</div>`;}catch(e){return '';}}
+function wkCard(){try{var W=wkS(),rd=wkReady(),tx=W.nd?(W.i>=7?'📅 השבוע הושלם! מחר מסע חדש':'📅 יום '+W.i+' הושלם ✅ · מחר יעד חדש'):rd?'🎁 פרס יום '+(W.i+1)+' מחכה!':'📅 יום '+(W.i+1)+'/7 · '+wkTxt(W.i),pc=W.nd?W.i/7*100:wkProg()/wkNeed(W.i)*100;
+ return `<button class='mNext mWk ${rd?'wait':'nx'}' data-a='wk'><span>${tx}</span><i aria-hidden='true'><b style='width:${pc}%'></b></i></button>`;}catch(e){return '';}}
+function wkScreen(msg){state='menu';var W=wkS(),P=W.p,h=`<i data-scr></i><div class='qsTop'><button class='c bkB' data-a='menu'>◀ חזרה</button><div class='pkH qsH'><i>📅</i><span>מסע שבועי ${W.w}</span></div><div class='wkPz'>${P>=0?`<img src='${prevB(P,0,88,RAR[RI[P]][1])}' width='44' height='44' alt=''><span>פרס יום 7<b>${CH[P].nk} ${CH[P].n}</b></span>`:`<span>פרס יום 7<b>💎 100</b></span>`}</div></div><small class='qsSub'>${msg||'כל יום שנכנסים נפתח יעד אחד. פספסתם יום? לא מפסידים כלום.'}</small><div class='wkG'>`;
+ WKD.forEach(function(D,i){var got=i<W.i,cur=i===W.i,act=cur&&!W.nd,rd=act&&wkReady(),n=wkNeed(i),pr=act?wkProg():0;
+  h+=`<div class='wkC${got?' got':act?' act':' lk'}${i===6?' fin':''}'><small>יום ${i+1}</small>${i===6&&P>=0?`<img src='${prevB(P,0,88,RAR[RI[P]][1])}' width='52' height='52' alt=''>`:`<i>${got?'✅':D.e}</i>`}<b>${wkTxt(i)}</b><em>${wkRw(i)}</em>${act?`<div class='qsBar'><i style='width:${pr/n*100}%'></i></div><small><bdi>${pr}/${n}</bdi></small>${rd?`<button class='c wkB' data-a='wkc'>קבל פרס</button>`:`<button class='c wkB' data-a='wkgo'>שחק</button>`}`:got?'':cur?`<small>נפתח מחר</small>`:`<small>🔒</small>`}</div>`;});
+ showOv(h+'</div>');}
+function wkClaim(){var W=wkS();if(!wkReady())return;var r=WKD[W.i].r,m;if(r.g){sv.gold+=r.g;m='+'+r.g+' 🪙';}else if(r.d){sv.dm+=r.d;m='+'+r.d+' 💎';}else if(r.b)m=(r.b===2?'🎊 ':'📦 ')+giveBox(r.b===2);
+ else if(W.p>=0&&sv.owned.indexOf(W.p)<0){sv.owned.push(W.p);m='📦 🦸 גיבור חדש: '+CH[W.p].nk+' '+CH[W.p].e;}else{sv.dm+=100;m='+100 💎';}
+ W.i++;W.nd=dqKey();save();beep(900,.2,'triangle',.07,1400);var end=W.i>=7?'🎉 סיימתם את השבוע! מחר מתחיל מסע חדש':'🎉 התקבל! מחר נפתח היעד הבא';
+ if(!boxMsg(m,r.b===2||r.h?2:1,function(){wkScreen(end);}))wkScreen('🎉 '+m+' · '+(W.i>=7?'השבוע הושלם!':'מחר נפתח היעד הבא'));}
+window.__wk=function(){var W=wkS();return {w:W.w,i:W.i,nd:W.nd,p:W.p,prog:wkProg(),need:W.i<7?wkNeed(W.i):0,ready:wkReady(),st:W.i<7?WKD[W.i].s:''};};
+window.__wkNextDay=function(){if(sv.wk&&sv.wk.nd)sv.wk.nd='0';wkS();save();};window.__wkFill=function(){var W=wkS(),D=WKD[W.i];if(D.s==='mx')W.m=wkNeed(W.i);else sv.st[D.s]=W.b+wkNeed(W.i);save();};
 function pause(){if(state!=="play")return;state="pause";releaseAll();ngCliIdle();pauseOv();}
-function pauseOv(){showOv('<h1>⏸ מושהה</h1><button class="big" data-a="res">המשך</button><button class="c" style="width:auto;padding:0 14px" data-a="menu">תפריט</button><small>🔊 צליל ו־🎥 מצלמה — בהגדרות ⚙️</small>'+tnHtml());}
-function resume(){if(state!=="pause")return;state="play";ov.classList.add("hide");}
+function pauseOv(){showOv('<h1>⏸ מושהה</h1>'+pkHtml()+'<button class="big" data-a="res">המשך</button><button class="c" style="width:auto;padding:0 14px" data-a="menu">תפריט</button><small>🔊 צליל ו־🎥 מצלמה — בהגדרות ⚙️</small>'+tnHtml());}
+function resume(){if(state!=="pause"||PK.open)return;state="play";ov.classList.add("hide");}
 function gameOver(){
  G1=null;g1Hide();
  window.__lbRes='l';if(NG.on&&NG.host)ngEnd('lose');
  try{if(CMB.mx>(sv.st.mc||0))sv.st.mc=CMB.mx;}catch(e){}musSting(false);
  state="over";releaseAll();
  var rec=score>sv.best,g=earn(false);
- showOv("<i data-scr></i><i data-res></i><div class='vsW' style=\"--vi:url('"+imgU('lose')+"');--vb:url('"+IMGB.lose+"')\"><div class='vsA'>"+isFxH('lose')+"<div class='vsHero' id='vsHero'></div>"+(window.__vxEnd?window.__vxEnd(false):'')+"<div class='lsP'><b>💀 המשחק נגמר</b><small>🪙 +"+g+" לאוצר</small><small>"+(mode==='show'?"🏅 מקום "+showRank()+" מתוך "+(SHOWN+1):"גל "+wave+" · ניקוד "+score)+"</small>"+(CMB.mx>=5?"<small>🔥 קומבו שיא: "+CMB.mx+"</small>":"")+"<small>"+(rec?"🏆 שיא חדש!":"שיא: "+sv.best)+'</small></div><button class="big lsG" data-a="go">שחק שוב</button><button class="c lsM" data-a="menu">תפריט</button></div></div>');
+ showOv("<i data-scr></i><i data-res></i><div class='vsW' style=\"--vi:url('"+imgU('lose')+"');--vb:url('"+IMGB.lose+"')\"><div class='vsA'>"+isFxH('lose')+"<div class='vsHero' id='vsHero'></div>"+(window.__vxEnd?window.__vxEnd(false):'')+"<div class='lsP'><b>💀 המשחק נגמר</b><small>🪙 +"+g+" לאוצר</small><small>"+(mode==='show'?"🏅 מקום "+showRank()+" מתוך "+(SHOWN+1):"גל "+wave+" · ניקוד "+score)+"</small>"+(CMB.mx>=5?"<small>🔥 קומבו שיא: "+CMB.mx+"</small>":"")+"<small>"+(rec?"🏆 שיא חדש!":"שיא: "+sv.best)+'</small></div>'+wkLine()+'<button class="big lsG" data-a="go">שחק שוב</button><button class="c lsM" data-a="menu">תפריט</button></div></div>');
  vsHero(false);
 }
 document.getElementById("pz").addEventListener("click",function(){this.blur();if(state==="play")pause();else if(state==="pause")resume();});
@@ -8351,12 +8418,14 @@ function openChest(pl,c){
 // combat
 function hitEnemy(e,n,nx,ny,f,o){
  if(o&&o.ch.ls&&o.hp>0)o.hp=Math.min(o.mhp,o.hp+n*7);if(o&&Date.now()-(o.supT||0)>1000){var s0=o.sup||0;o.sup=Math.min(100,s0+Math.min(14,n*7));if(s0<100&&o.sup>=100)float(o.x,o.y-34,'⭐ מכת־על מוכנה!','#fde047');}var hb=o&&o.bot;if(fl.length<40&&!hb)float(e.x+(Math.random()-.5)*12,e.y-e.r-8,''+Math.max(1,Math.round(n*10)),n>=2.5?'#fde047':'#ffffff',n);HSTOP=Math.max(HSTOP,o&&!hb&&n>=2.5?FEEL.hsHeavy:0);
- if(e.inv>0&&e.t==='hero')return;e.hp-=n;if(!hb)cmbHit(o,e.hp<=0);e.flash=.15;if(o&&o===ps[0]&&!o.net&&e.hp>0)fbk(n>=2.5?'m':'s',e,nx,ny);e.stun=e.t==='hero'?Math.max(e.stun||0,.08):.3;e.state="chase";e.wind=0;if(e.t==='hero')f*=.6;
+ if(e.inv>0&&e.t==='hero')return;n=pkDmg(e,n,o);e.hp-=n;if(!hb)cmbHit(o,e.hp<=0);e.flash=.15;if(o&&o===ps[0]&&!o.net&&e.hp>0)fbk(n>=2.5?'m':'s',e,nx,ny);e.stun=e.t==='hero'?Math.max(e.stun||0,.08):wave>8&&pkOk()?Math.max(e.pkz>GCLK?e.stun||0:0,.08,.3-.025*(wave-8)):.3;e.state="chase";e.wind=0;if(e.t==='hero')f*=.6;
  if(e.t==="tank")f*=.5;if(e.t==="boss")f*=.25;
  if(f>0&&e.t!=='boss')f*=Math.max(.7,Math.min(1.9,.75+.35*n));e.kx=nx*f;e.ky=ny*f;e._dk=[e.kx*1.5,e.ky*1.5];burst(e.x,e.y,"#fde047",3);
  if(e.hp<=0){if(e.t==='bomber'&&!e.bm)bomBoom(e,true);if(!hb)HSTOP=Math.max(HSTOP,e.t==='boss'?FEEL.hsBoss:FEEL.hsKill);shake=Math.max(shake,e.t==='boss'?.3:.1);if(o&&o===ps[0]&&!o.net)fbk(e.t==='boss'?'b':'l',e,nx,ny);score+=Math.round(T[e.t].pts*Math.max(1,wave)*(o===ps[0]?cmbMul():1));scEl.textContent=score;burst(e.x,e.y,T[e.t].col,10);sfx(e.t==="boss"?"boss":"kill",o===ps[0]?1:.6,pj(),0,o===ps[0]);addCoins(Math.ceil(T[e.t].pts/5));if(e.ch)e._kb=o;dropLoot(e);if(!hb){sv.st.k++;qp("kill",1);}if(o&&o===ps[0]&&!o.net){vxEv('k');ltDrop(e,o);}if(e.t!=='hero')ltBurst(e);if(e.t==='hero')float(e.x,e.y-30,'💥 '+e.ch.nk+' הופל!','#93c5fd');}
  else{sfx(n>=2.5?'hitH':'hit',(o===ps[0]?1:.55)*Math.max(.35,Math.min(1,.35+n*.5)),pj(),0,o===ps[0]);}
+ if(e.t==='boss'&&e.hp<=0&&pkBoss(e,o))sv.st.kb=(sv.st.kb||0)+1;pkHit(e,o,!!(nx||ny||f));
 }
+function pkBoss(e,o){if(e.pkb||!o||o!==ps[0]||o.net)return false;return e.pkb=1;}
 /* v118 combo + perfect dodge (local player only, host-side sim) */
 var CMB={n:0,t:0,mx:0,tier:0,el:null},SLOWT=0,GCLK=0;
 var CMBT=[[10,'יפה!','#93c5fd'],[20,'מעולה!','#86efac'],[35,'בלתי עציר!','#fde047'],[50,'אגדי!','#fb923c'],[80,'אלוהי הזירה!','#f472b6']];
@@ -8379,6 +8448,8 @@ function hurt(pl,dmg,fx,fy){
  if(pl===ps[0]&&!pl.bot&&!pl.net&&pl.inv>0&&pl.pdW!=null&&GCLK-pl.pdW<.4&&pl.hp>0&&state==="play"){perfDodge(pl);return;}
  if(pl.hp<=0||pl.inv>0||pl.sh>0||state!=="play")return;
  if(G1&&wave<=1&&pl===ps[0])dmg*=.5;
+ if(pl===ps[0]&&wave>6&&pkOk())dmg=Math.round(dmg*(1+.08*(wave-6)+.012*(wave-6)*(wave-6)));   /* v134: endless really gets harder, waves 1-6 are unchanged */
+ if(pkMe(pl)){if(PK.o.g2)dmg=Math.max(1,Math.round(dmg*.8));if(dmg>=pl.hp&&pkAll('g')&&!PK.rev){PK.rev=1;pl.hp=Math.round(pl.mhp*.5);pl.inv=2.5;burst(pl.x,pl.y,'#4ade80',24);shake=.3;float(pl.x,pl.y-40,'🛡️ השומר הציל אותך!','#86efac');beep(523,.3,'triangle',.08,1046);return;}}
  pl.hp=Math.max(0,pl.hp-dmg);pl.inv=.9;shake=.2;if(pl===ps[0]&&!pl.net)cmbBreak();if(pl===ps[0]&&!pl.bot&&!pl.net)kick(pl.x-fx,pl.y-fy,.2,1.6,.5);if(!pl.bot){HSTOP=Math.max(HSTOP,FEEL.hsHurt);try{window.__zHurt&&window.__zHurt(Math.min(1,dmg/(pl.mhp||10)+.35));}catch(x){}}
  var dx=pl.x-fx,dy=pl.y-fy,d=Math.hypot(dx,dy)||1;pl.kx=dx/d*230;pl.ky=dy/d*230;
  float(pl.x,pl.y-30,"-"+dmg,"#f87171");vox((pl.ch.vp||180)*.85,'a',.3,.3,.65);sfx("hurt",pl===ps[0]?1:.6,1);
@@ -8387,9 +8458,9 @@ function hurt(pl,dmg,fx,fy){
 }
 /* v77 ammo: cost of one shot (fast weapons use part of a bar) and seconds to refill one bar */
 function amC(pl){var c=pl.ch.cd||.5;return Math.max(.2,Math.min(1,c/.45));}
-function amR(pl){return Math.max(.75,(pl.ch.cd||.5)*1.55)*(pl.rage>0?.4:1);}
+function amR(pl){return Math.max(.75,(pl.ch.cd||.5)*1.55)*(pl.rage>0?.4:1)*pkRate(pl);}
 function doAttack(pl){
- pl.rev=1.2;pl.la=tTime;pl.shN=(pl.shN||0)+1;var ch=pl.ch;pl.cd=ch.cd*(pl.rage>0?.4:1);pl.atk=.18;pl.aimT=.32;
+ pl.rev=1.2;pl.la=tTime;pl.shN=(pl.shN||0)+1;var ch=pl.ch;pl.cd=ch.cd*(pl.rage>0?.4:1)*pkRate(pl);pl.atk=.18;pl.aimT=.32;
  var near=null,nd=pl.aimO>0?0:(pl.ch.kind?pl.ch.rng+30:85),i;if(pl.aimO>0){pl.fx=pl.ax;pl.fy=pl.ay;pl.dir=pl.fx<0?-1:1;}
  if(!(pl.aimO>0)){var lk=pl===ps[0]&&!pl.net?pl._af:null;if(afOk(lk)&&Math.hypot(lk.x-pl.x,lk.y-pl.y)<=nd+(lk.r||0)){near=pl._tg=lk;}else near=autoTgt(pl,nd);if(near)nd=Math.hypot(near.x-pl.x,near.y-pl.y);}
  if(near){var lp=leadPt(pl,near),lx=lp[0]-pl.x,ly=lp[1]-pl.y,l=Math.hypot(lx,ly)||1;pl.fx=lx/l;pl.fy=ly/l;pl.dir=pl.fx<0?-1:1;if(pl.ch.kind==='bomb')nd=l;}
@@ -8418,7 +8489,7 @@ function doSpecial(pl){if(pl.spA){pl.fx=pl.spA[0];pl.fy=pl.spA[1];pl.kx=pl.fx*52
 // waves
 function spawnWave(){
  wave++;banner=1.4;bannerText=wave%5===0?"⚠️ בוס! גל "+wave:"גל "+wave;
- var n=Math.min(1+wave+(np-1)*2,12),list=[],i;
+ var n=Math.min(1+wave+(np-1)*2,12+(pkOk()&&wave>14?Math.min(3,Math.floor((wave-12)/3)):0)),list=[],i;
  var shN=0;for(i=0;i<n;i++){var q=Math.random(),q2=Math.random();list.push(wave>=4&&q2<.12&&shN<2&&(++shN)?"shaman":wave>=3&&q2>.86?"bomber":wave>=5&&q<.2?"tank":wave>=3&&q<.45?"fast":wave>=2&&q<.7?"archer":"grunt");}
  if(mode==="boss"){list=["boss"];for(i=0;i<1+wave;i++)list.push("fast");}else if(wave%5===0)list.push("boss");
  list.forEach(function(t){
@@ -8429,10 +8500,10 @@ function spawnWave(){
    var md=1e9;al.forEach(function(p){md=Math.min(md,Math.hypot(x-p.x,y-p.y));});
   }while(md<150&&tries<30);
   var fq={x:x,y:y,r:(T[t]&&T[t].r)||14};pushOut(fq);x=fq.x;y=fq.y;
-  var d=T[t],hp=d.hp+(t==="grunt"&&wave>=6?1:0)+(t==="boss"?wave*(mode==="boss"?5:1):0);hp=Math.max(1,Math.round(hp*(mode==="siege"?1:stageMul)*dif));
-  enemies.push({t:t,x:x,y:y,r:d.r,hp:hp,maxhp:hp,state:"chase",wind:0,cd:.8+Math.random()*.6,stun:0,kx:0,ky:0,flash:0,dir:1,walk:Math.random()*6,speed:d.sp+Math.min(wave,10)*1.5+Math.random()*6});
+  var d=T[t],hp=d.hp+(t==="grunt"&&wave>=6?1:0)+(t==="boss"?wave*(mode==="boss"?5:1):0);hp=Math.max(1,Math.round(hp*(mode==="siege"?1:stageMul)*dif*pkHard(t)));
+  enemies.push({t:t,x:x,y:y,r:d.r,hp:hp,maxhp:hp,state:"chase",wind:0,cd:.8+Math.random()*.6,stun:0,kx:0,ky:0,flash:0,dir:1,walk:Math.random()*6,speed:d.sp+Math.min(wave,10)*1.5+(pkOk()?Math.min(20,Math.max(0,wave-10))*1.8:0)+Math.random()*6});
  });
- qp("wave",wave);beep(330,.15,"square",.05,440);
+ pkWave();qp("wave",wave);beep(330,.15,"square",.05,440);
 }
 
 // input
@@ -8461,13 +8532,14 @@ function inp(i){
 // update
 function update(dt){
  var i,j,pl,e;
+ if(PK.due>0){PK.due-=dt;if(PK.due<=0&&pkOk()&&ps[0]&&ps[0].hp>0){pkOpen();if(state!=="play")return;}}
  try{g1Tick(dt);}catch(x){G1=null;g1Hide();}
  if(mode==="siege"||mode==="ball"||mode==="show"||mode==="train"||mode==="pvp"||mode==="team")siegeTick(dt);else if(spawnDelay>0){spawnDelay-=dt;if(spawnDelay<=0)spawnWave();}
  else if(!enemies.length){
   if(wave>0){
    bannerText="גל נוקה! ❤️ חיים מלאים";banner=1.6;
    ps.forEach(function(p){if(p.hp<=0){p.hp=p.mhp;p.inv=1.5;float(p.x,p.y-30,"קם לתחייה!","#86efac");}else p.hp=p.mhp;});
-   addCoins(20+wave*5);if(goal&&wave>=goal){victory();return;}spawnChest(false);beep(600,.2,"triangle",.06,900);
+   wkWave(wave);addCoins(20+wave*5);if(goal&&wave>=goal){victory();return;}spawnChest(false);beep(600,.2,"triangle",.06,900);if(pkOk())PK.due=1;
   }
   spawnDelay=wave>0?2.4:1.8;
  }
@@ -9158,6 +9230,29 @@ new MutationObserver(function(){
 @media (orientation:landscape){#ov:has(>.pg-skin) .c[data-a^="sbuy"]{color:#2a1a00;background:linear-gradient(180deg,#ffe36b,#f4b81c 60%,#d99207)!important;border:2px solid #fff1a8}
 #ov:has(>.pg) .c[style*="opacity:0.45"],#ov:has(>.pg) .c[data-a="x"]{opacity:.62!important}}
 @media (orientation:landscape) and (max-width:699px){#ov:has(>.pg-shop)>div{grid-template-columns:repeat(4,1fr)!important}#ov:has(>.pg-maps)>div{grid-template-columns:repeat(5,1fr)!important}}
+/* v134 run powers + weekly journey */
+#ov:has(>i[data-pk]){background:radial-gradient(ellipse at 50% 50%,rgba(8,10,40,.74),rgba(8,10,40,.9))!important}
+.pkT b{display:block;font-size:24px;font-weight:900;text-shadow:0 2px 0 #05071a}.pkT small{font-size:15px;font-weight:700;color:#dbe6ff}
+.pkR{display:flex;gap:12px;justify-content:center;width:100%;max-width:720px;margin-top:4px}
+#ov .pkC{flex:1 1 0;min-width:0;max-width:220px;min-height:210px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 8px;border-radius:18px;border:3px solid var(--c);background:linear-gradient(180deg,#263a8c,#101a4a);color:#fff;font-family:inherit;box-shadow:0 5px 0 #05071a,0 0 18px color-mix(in srgb,var(--c) 45%,transparent);cursor:pointer;animation:pkIn .35s backwards}
+#ov .pkC:nth-child(2){animation-delay:.07s}#ov .pkC:nth-child(3){animation-delay:.14s}
+@keyframes pkIn{from{transform:translateY(40px) scale(.85);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ov .pkC{animation:none}}
+.pkL{width:52px;height:56px;display:grid;place-items:center;border-radius:10px;background:#fff7e0;border:3px solid var(--c);color:#1c1206;font-size:34px;font-weight:900;line-height:1}
+.pkC>b{font-size:19px;font-weight:900}.pkD{font-size:15px;font-weight:700;line-height:1.25}
+.pkF{margin-top:auto;font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px}.pkF i{display:flex;gap:4px}.pkF u{width:11px;height:11px;border-radius:50%;border:2px solid var(--c)}.pkF u.on{background:var(--c)}.pkF u.nx{background:color-mix(in srgb,var(--c) 45%,transparent)}
+.pkC em{font-style:normal;font-size:13px;font-weight:800;color:#ffe27a;line-height:1.2}#ov .pkC.win{border-color:#ffd447;box-shadow:0 5px 0 #05071a,0 0 26px rgba(255,212,71,.8)}
+.pkHv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pkHv span{padding:4px 12px;border-radius:999px;border:2px solid var(--c);background:rgba(10,16,52,.9);font-size:14px;font-weight:800}
+.wkPz{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-align:start}.wkPz b{display:block;font-size:15px;color:#ffe27a}.wkPz img{border-radius:10px}
+.wkG{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;width:100%;max-width:980px}
+.wkC{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:230px;box-sizing:border-box;padding:9px 5px;border-radius:14px;border:2px solid rgba(150,190,255,.5);background:linear-gradient(180deg,rgba(52,92,200,.86),rgba(18,32,96,.94))}
+.wkC>i{font-style:normal;font-size:32px;line-height:1.3}.wkC>b{font-size:14px;line-height:1.25;font-weight:800}.wkC>em{font-style:normal;font-size:13px;font-weight:800;color:#ffe27a;margin-top:auto}.wkC small{font-size:13px;font-weight:700}.wkC .qsBar{width:88%}.wkC img{border-radius:10px}
+.wkC.lk{background:linear-gradient(180deg,rgba(34,46,96,.85),rgba(14,20,56,.92))}.wkC.lk>i{filter:grayscale(.6)}.wkC.got{border-color:#4ade80}.wkC.act{border-color:#ffd447;box-shadow:0 0 18px rgba(255,212,71,.55)}.wkC.fin{border-color:#c084fc}
+#ov .wkB{width:100%;height:44px;padding:0;font-size:15px;font-weight:900;color:#2a1a00;background:linear-gradient(180deg,#ffe36b,#f4b81c 60%,#d99207)!important;border:2px solid #fff1a8;border-radius:12px}
+.wkEnd{position:absolute;top:1.5%;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;padding:5px 16px;border-radius:999px;background:rgba(10,16,52,.94);border:2px solid #ffd447;color:#fff;font-size:14px;font-weight:800}
+#ov.mainM .mInfoL .mWk{margin-bottom:6px}
+.navBig:has([data-a="cg:rw:wk"]){grid-template-columns:repeat(4,1fr);max-width:720px}
+@media (orientation:portrait){.pkR{flex-direction:column;align-items:stretch;padding:0 8px;box-sizing:border-box}#ov .pkC{max-width:none;min-height:0}.wkG{grid-template-columns:1fr 1fr}.wkC{min-height:150px}.navBig:has([data-a="cg:rw:wk"]){grid-template-columns:1fr;max-width:340px}.wkEnd{white-space:normal;width:80%;font-size:13px;top:4px}}
 </style>
 <style id="zHit">
 #zVig{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .35s ease-out;
