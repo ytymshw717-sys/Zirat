@@ -15,7 +15,7 @@ await Promise.all([(async()=>{const pg=await open();await pg.cl('play');await pg
  await pg.evaluate(()=>{for(let i=0;i<11;i++){}});for(let w=0;w<13;w++){if(await clear()!=='pause')break;await pg.cl('pk3:0');}k=await pg.evaluate(()=>__pk());ok('14 waves: all 12 powers taken, then extras',Object.keys(k.o).length===12&&k.n===14,k.n);
  await pg.evaluate(()=>{const e=document.createElement('button');e.dataset.a='go';document.getElementById('ov').appendChild(e);__arena().ps0().hp=1;});await pg.context().close();})(),
 (async()=>{const pg=await open();await pg.cl('play');await pg.waitForTimeout(600);
- const R=await pg.evaluate(()=>{const Q=()=>__arena(),o={};Q().obs.length=0;Q().bushes.length=0;window.__bot0=()=>({x:0,y:0,a:false});window.__pkHold=1;const p=Q().ps0();
+ const R=await pg.evaluate(()=>{Math.random=()=>.5;/* no lucky heals or crits */const Q=()=>__arena(),o={};Q().obs.length=0;Q().bushes.length=0;window.__bot0=()=>({x:0,y:0,a:false});window.__pkHold=1;const p=Q().ps0();
   const mk=(dx,hp)=>{const e={t:'grunt',x:p.x+dx,y:p.y,r:13,hp:hp,maxhp:hp,state:'chase',wind:0,cd:99,stun:99,kx:0,ky:0,flash:0,dir:1,walk:0,speed:50};Q().enemies.push(e);return e;};
   const reset=()=>{Q().enemies.length=0;const d=mk(0,9999);d.x=p.x>480?60:900;d.y=60;d.stun=1e9;};/* a far sleeping enemy keeps the wave open */const atk=n=>{window.__bot0=()=>({x:0,y:0,a:true});Q().sim(n,1/30);window.__bot0=()=>({x:0,y:0,a:false});};
   __pkGive('f1');reset();let a=mk(60,.1),c=mk(95,50);atk(20);o.f1=a.hp<=0&&c.hp<50;
