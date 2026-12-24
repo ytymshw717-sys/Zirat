@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,x===undefined?'':JSON.stringify(x));};
 const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),pg=await c.newPage();pg.on('pageerror',e=>ok('no js error',false,String(e)));
-const url='file://'+path.resolve(__dirname,'..','index.html');await pg.addInitScript(()=>{if(!localStorage.getItem('heroes_arena_save'))localStorage.setItem('heroes_arena_save',JSON.stringify({best:0,gold:100,owned:[0,1,3,5],lv:{},stars:{},tr:{0:20},xp:0,dm:0,g1:1,lt1:1,ck:1,st:{k:70,w:1,g:4,c:0,s:0},ui:{s:[0],m:'survive',mp:0,d:1}}));});
+const url=await require('./serve.js')();await pg.addInitScript(()=>{if(!localStorage.getItem('heroes_arena_save'))localStorage.setItem('heroes_arena_save',JSON.stringify({best:0,gold:100,owned:[0,1,3,5],lv:{},stars:{},tr:{0:20},xp:0,dm:0,g1:1,lt1:1,ck:1,st:{k:70,w:1,g:4,c:0,s:0},ui:{s:[0],m:'survive',mp:0,d:1}}));});
 const cl=a=>pg.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');e&&e.click();return !!e;},a),wk=()=>pg.evaluate(()=>__wk());
 const boot=async()=>{await pg.goto(url+'?r='+Math.random());await pg.waitForTimeout(3300);await cl('legal');await cl('menu');await pg.waitForTimeout(400);};
 await boot();let w=await wk();ok('old save: day 1, progress starts at 0',w.i===0&&w.prog===0&&w.p>=0,w);const prize=w.p;ok('menu card opens it',await cl('wk'));await pg.waitForTimeout(300);

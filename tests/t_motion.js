@@ -1,4 +1,4 @@
-// v135: hero motion - planted feet, no NaN, idle is alive, swing hits on time, duel mode runs. Usage: node tests/t_motion.js [heroes 0,1,..]
+// v137: hero motion - planted feet, no NaN, idle is alive, swing hits on time, duel mode runs. Usage: node tests/t_motion.js [heroes 0,1,..]
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs'),os=require('os');
 const HS=(process.argv[2]||[...Array(20).keys()].join()).split(',').map(Number);
 (async()=>{

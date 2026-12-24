@@ -8,8 +8,8 @@ const go=a=>pg.evaluate(a=>{const o=document.getElementById('ov'),e=document.cre
 await go('legal');await go('menu');await pg.waitForTimeout(500);
 for(const a of ['shop','maps','heroes','skins:0','tr','board']){await go(a);await pg.waitForTimeout(700);
 const r=await pg.evaluate(()=>{const o=document.getElementById('ov'),k=[...o.querySelectorAll('button.c[data-a="menu"]')].pop(),q=k&&k.getBoundingClientRect(),W=innerWidth,H=innerHeight;
-return {pg:!!o.querySelector('.pg'),back:!!q&&q.top>=0&&q.bottom<=H&&q.left>=0&&q.right<=W,hit:!!q&&k.contains(document.elementFromPoint((q.left+q.right)/2,(q.top+q.bottom)/2)),wide:o.scrollWidth>W+1,small:[...o.querySelectorAll('.trR .c,.pgG .c:last-child,[data-a^=sbuy],[data-a^=seq]')].filter(e=>e.getBoundingClientRect().height<40).length};});
-let ok=r.pg===land&&!r.wide&&!errs.length&&(!land||(r.back&&r.hit&&!r.small));
+return {pg:!!o.querySelector('.pg'),jr:!!o.querySelector('.jrS'),back:!!q&&q.top>=0&&q.bottom<=H&&q.left>=0&&q.right<=W,hit:!!q&&k.contains(document.elementFromPoint((q.left+q.right)/2,(q.top+q.bottom)/2)),wide:o.scrollWidth>W+1,small:[...o.querySelectorAll('.trR .c,.pgG .c:last-child,[data-a^=sbuy],[data-a^=seq]')].filter(e=>e.getBoundingClientRect().height<40).length};});
+let ok=(r.pg===land||(land&&a==='board'&&r.jr))&&!r.wide&&!errs.length&&(!land||(r.back&&r.hit&&!r.small));
 if(land&&ok){await pg.evaluate(()=>[...document.querySelectorAll('#ov button.c[data-a="menu"]')].pop().click());await pg.waitForTimeout(400);if(!await pg.evaluate(()=>document.getElementById('ov').classList.contains('mainM')||!document.querySelector('#ov .pg'))){ok=false;r.noBack=1;}}
 if(!ok)bad++;console.log(ok?'PASS':'FAIL',w+'x'+h,a,ok?'':JSON.stringify(r)+errs.join());}
 await pg.setViewportSize({width:w,height:h});await c.close();}));await b.close();process.exit(bad?1:0);})();
