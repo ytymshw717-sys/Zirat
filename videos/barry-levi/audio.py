@@ -3,15 +3,15 @@ import asyncio,ssl,edge_tts,os,json,subprocess,numpy as np,wave
 import edge_tts.communicate as c
 CA='/root/.ccr/ca-bundle.crt'
 if os.path.exists(CA): c._SSL_CTX=ssl.create_default_context(cafile=CA)
-SR=44100; A="he-IL-AvriNeural"
+SR=44100; A="he-IL-AvriNeural"; N_="en-US-BrianMultilingualNeural"
 # id, voice, pitch, rate, spoken text, caption chunks (| separated)
-L=[("town",A,"+8Hz","+22%","בעיר הזאת, כּוּלם אוהבים את בֶּארי לוי.","בעיר הזאת,|כולם אוהבים|את בארי לוי."),
-("me",A,"-4Hz","+8%","חוץ ממני. איתי דהן.","חוץ ממני.|איתי דהן."),
-("love",A,"+8Hz","+24%","הסבתות אוהבות אותו. ראש העיר אוהב אותו.","הסבתות|אוהבות אותו.|ראש העיר|אוהב אותו."),
-("cat",A,"+12Hz","+18%","אפילו החתול שלי אוהב אותו!","אפילו|החתול שלי|אוהב אותו!"),
-("me2",A,"-6Hz","+8%","חוּץ ממני.","חוץ ממני."),
+L=[("town",N_,"+0Hz","+16%","בעיר הזאת, כולם אוהבים את בארי לוי.","בעיר הזאת,|כולם אוהבים|את בארי לוי."),
+("me",N_,"-6Hz","+2%","חוץ ממני. איתי דהן.","חוץ ממני.|איתי דהן."),
+("love",N_,"+0Hz","+18%","הסבתות אוהבות אותו. ראש העיר אוהב אותו.","הסבתות|אוהבות אותו.|ראש העיר|אוהב אותו."),
+("cat",N_,"+4Hz","+14%","אפילו החתול שלי אוהב אותו!","אפילו|החתול שלי|אוהב אותו!"),
+("me2",N_,"-8Hz","+2%","חוץ ממני.","חוץ ממני."),
 ("barry",A,"+48Hz","+16%","אִיתַי, אחי! אני דווקא אוהב אותךָ!","איתי, אחי!|אני דווקא|אוהב אותך!"),
-("hass",A,"-2Hz","+10%","הַאס!","")]
+("hass",N_,"+0Hz","+12%","האס!","")]
 async def al():
   out={}
   for l in L:
@@ -42,17 +42,17 @@ def line(i,gap):
   for c_ in ch: st.append(n); n+=len(c_.split())
   if n!=len(w): print('word mismatch',i,n,len(w)); w=[[off+len(x)/SR*k/n,0] for k in range(n)]
   ts=[t+max(0,w[k][0]-off) for k in st]+[t+len(x)/SR+gap*.8]
-  for k,c_ in enumerate(ch): caps.append([ts[k],ts[k+1],c_])
+  for k,c_ in enumerate(ch): ww=[t+max(0,w[st[k]+j][0]-off) for j in range(len(c_.split()))]; caps.append([ts[k],ts[k+1],c_,[round(float(q),3) for q in ww]])
   secs[i]=[t,t+len(x)/SR]; secs[i+'_w']=ts[:-1]; place.append((t,x,.9)); t+=len(x)/SR+gap
 def hass(n,sp,g):
   global t
   for k in range(n):
     r=[1,1.12,.94,1.2,1.05,1.3][k%6]; x=pit(hs,r)*1; m=int(min(len(x),(sp+.05)*SR)); x=x[:m].copy(); f=min(900,m); x[-f:]*=np.linspace(1,0,f)
-    place.append((t,x,.95)); hits.append(dict(t=t,g=g,k=k)); caps.append([t,t+sp-.03,'האס!']); t+=sp
+    place.append((t,x,.95)); hits.append(dict(t=t,g=g,k=k)); caps.append([t,t+sp-.03,'האס!',[t]]); t+=sp
 line('town',.12); line('me',.08); hass(6,.31,0); t+=.05
 line('love',.1); line('cat',.1); line('me2',.05); hass(6,.26,1); t+=.12
 line('barry',.75)
-secs['final']=[t,t+.6]; x=pit(hs,.82); place.append((t,x,1)); hits.append(dict(t=t,g=2,k=0)); caps.append([t,t+.9,'האס!']); t+=1.15
+secs['final']=[t,t+.6]; x=pit(hs,.82); place.append((t,x,1)); hits.append(dict(t=t,g=2,k=0)); caps.append([t,t+.9,'האס!',[t]]); t+=1.15
 T=t; N=int(T*SR); Z=lambda:np.zeros(N+SR); voice,mus,fx=Z(),Z(),Z(); rng=np.random.default_rng(3)
 def add(B,s,x,v):
   i=int(s*SR); x=x[:max(0,len(B)-i)]; B[i:i+len(x)]+=x*v
@@ -91,8 +91,15 @@ sneaky(g['me2'][0]+.3,g['barry'][0]-.1); party(g['barry'][0],g['barry'][1]+.05)
 for s in (g['love'][0],g['love_w'][2],g['cat'][0],g['barry'][0]): add(fx,s-.12,whoosh(),.4)
 for h in hits: add(fx,h['t']+.03,thud(),.9 if h['g']<2 else 1.5); add(fx,h['t']+.02,card(),.9)
 env=np.convolve(abs(voice),np.ones(3000)/3000,'same'); duck=1-.55*np.clip(env*5,0,1)
-mix=np.tanh((voice+mus*.42*duck+fx*.5)*1.1)[:N]; mix/=abs(mix).max()/.93
-f=wave.open('out/mix.wav','wb');f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((mix*32767).astype('<i2').tobytes());f.close()
+from scipy.signal import butter,sosfilt
+lo=sosfilt(butter(2,220,'low',fs=SR,output='sos'),voice); hi=sosfilt(butter(2,4200,'high',fs=SR,output='sos'),voice)
+v=voice+lo*.35+hi*.3; g_=np.sqrt(np.convolve(v**2,np.ones(1500)/1500,'same')); v=v*np.minimum(2.2,(.2/np.maximum(g_,.02))**.45)
+ir=rng.normal(size=int(.35*SR))*np.exp(-np.arange(int(.35*SR))/SR*16); ir/=np.sqrt((ir**2).sum())
+from scipy.signal import fftconvolve
+wet=fftconvolve(v*.10+fx*.14,ir)[:len(v)]
+D=int(.011*SR); left=v+wet+fx*.62+mus*.46*duck; right=v+np.roll(wet,D)+fx*.62+(mus*.6+np.roll(mus,D)*.4)*.46*duck
+mix=np.tanh(np.stack([left,right],1)*1.05)[:N]; mix/=abs(mix).max()/.93
+f=wave.open('out/mix.wav','wb');f.setnchannels(2);f.setsampwidth(2);f.setframerate(SR);f.writeframes((mix*32767).astype('<i2').tobytes());f.close()
 h=SR//30; e=np.array([np.sqrt((voice[i*h:(i+1)*h]**2).mean()) for i in range(int(T*30)+1)]); e=np.clip(e/np.percentile(e[e>.02],85),0,1)
 json.dump(dict(T=T,secs=secs,hits=hits,caps=caps,env=[round(float(v),3) for v in e]),open('timeline.json','w'),ensure_ascii=False,indent=0)
 print('T',round(T,2),{k:[round(x,2) for x in v] for k,v in secs.items()})
