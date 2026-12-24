@@ -1,4 +1,4 @@
 Picture, characters, music and sound effects: made in code for this film.
-Voices: Microsoft Edge online neural TTS (en-US-BrianMultilingualNeural, he-IL-AvriNeural) through edge-tts; the service's own terms apply.
+Voices: original voices designed from text descriptions with VoxCPM2 (openbmb, Apache-2.0); AI generated, no real speaker was copied.
 Font: Rubik, SIL Open Font License 1.1. 3D: three.js, MIT. Render tools: github.com/lemomo-ai/lemo-opuscar, code MIT.
 Format inspired by the "In this town" trend; no footage, models or audio from other videos are used.
