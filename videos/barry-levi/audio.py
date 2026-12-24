@@ -5,13 +5,13 @@ CA='/root/.ccr/ca-bundle.crt'
 if os.path.exists(CA): c._SSL_CTX=ssl.create_default_context(cafile=CA)
 SR=44100; A="he-IL-AvriNeural"; N_="en-US-BrianMultilingualNeural"
 # id, voice, pitch, rate, spoken text, caption chunks (| separated)
-L=[("town",N_,"+0Hz","+16%","בעיר הזאת, כולם אוהבים את בארי לוי.","בעיר הזאת,|כולם אוהבים|את בארי לוי."),
-("me",N_,"-6Hz","+2%","חוץ ממני. איתי דהן.","חוץ ממני.|איתי דהן."),
-("love",N_,"+0Hz","+18%","הסבתות אוהבות אותו. ראש העיר אוהב אותו.","הסבתות|אוהבות אותו.|ראש העיר|אוהב אותו."),
-("cat",N_,"+4Hz","+14%","אפילו החתול שלי אוהב אותו!","אפילו|החתול שלי|אוהב אותו!"),
-("me2",N_,"-8Hz","+2%","חוץ ממני.","חוץ ממני."),
+L=[("town",N_,"+28Hz","+15%","בעיר הזאת, כולם אוהבים את בארי לוי.","בעיר הזאת,|כולם אוהבים|את בארי לוי."),
+("me",N_,"+28Hz","+15%","חוץ ממני. איתי דהן.","חוץ ממני.|איתי דהן."),
+("love",N_,"+28Hz","+15%","הסבתות אוהבות אותו. ראש העיר אוהב אותו.","הסבתות|אוהבות אותו.|ראש העיר|אוהב אותו."),
+("cat",N_,"+28Hz","+15%","אפילו החתול שלי אוהב אותו!","אפילו|החתול שלי|אוהב אותו!"),
+("me2",N_,"+28Hz","+15%","חוץ ממני.","חוץ ממני."),
 ("barry",A,"+48Hz","+16%","אִיתַי, אחי! אני דווקא אוהב אותךָ!","איתי, אחי!|אני דווקא|אוהב אותך!"),
-("hass",N_,"+0Hz","+12%","האס!","")]
+("hass",A,"+28Hz","+10%","האס!","")]
 async def al():
   out={}
   for l in L:
@@ -47,12 +47,12 @@ def line(i,gap):
 def hass(n,sp,g):
   global t
   for k in range(n):
-    r=[1,1.12,.94,1.2,1.05,1.3][k%6]; x=pit(hs,r)*1; m=int(min(len(x),(sp+.05)*SR)); x=x[:m].copy(); f=min(900,m); x[-f:]*=np.linspace(1,0,f)
+    r=[1.08,1.16,1.04,1.2,1.12,1.24][k%6]; x=pit(hs,r)*1; m=int(min(len(x),(sp+.09)*SR)); x=x[:m].copy(); f=min(900,m); x[-f:]*=np.linspace(1,0,f)
     place.append((t,x,.95)); hits.append(dict(t=t,g=g,k=k)); caps.append([t,t+sp-.03,'האס!',[t]]); t+=sp
-line('town',.12); line('me',.08); hass(6,.31,0); t+=.05
-line('love',.1); line('cat',.1); line('me2',.05); hass(6,.26,1); t+=.12
+line('town',.12); line('me',.08); hass(6,.43,0); t+=.05
+line('love',.1); line('cat',.1); line('me2',.05); hass(6,.39,1); t+=.12
 line('barry',.75)
-secs['final']=[t,t+.6]; x=pit(hs,.82); place.append((t,x,1)); hits.append(dict(t=t,g=2,k=0)); caps.append([t,t+.9,'האס!',[t]]); t+=1.15
+secs['final']=[t,t+.6]; x=pit(hs,.95); place.append((t,x,1)); hits.append(dict(t=t,g=2,k=0)); caps.append([t,t+.9,'האס!',[t]]); t+=1.15
 T=t; N=int(T*SR); Z=lambda:np.zeros(N+SR); voice,mus,fx=Z(),Z(),Z(); rng=np.random.default_rng(3)
 def add(B,s,x,v):
   i=int(s*SR); x=x[:max(0,len(B)-i)]; B[i:i+len(x)]+=x*v
