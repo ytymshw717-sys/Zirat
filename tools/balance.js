@@ -52,7 +52,7 @@ if (sAt) { const txt = grab(sAt.at); for (const m of txt.matchAll(/\{i:'([^']*)'
 const rm = src.match(/var RAR=(\[\[[^\n]*?\]\]),RI=(\[[\d,]+\])/); const RAR = rm ? ev(rm[1]) : null, RI = rm ? ev(rm[2]) : null;
 
 // ---- hero math ----
-const pel = c => c.kind === 'spread' ? (c.pel || 3) : c.kind === 'twin' ? 2 : 1;
+const pel = c => c.kind === 'spread' ? (c.pel || 3) : c.kind === 'twin' ? 2 : c.kind === 'burst' ? 3 : 1;   // burst fires 3 shots, 0.08s apart (index.html fire code)
 const area = c => [c.br && 'splash ' + c.br, c.spR && 'spin ' + c.spR, c.pr && 'pierce', c.kind === 'chain' && 'chain', c.kind === 'slam' && 'slam', c.ls && 'lifesteal'].filter(Boolean).join(', ');
 const rows = CH.map((c, i) => {
   const hit = c.dmg * pel(c);                   // damage if every pellet lands
