@@ -1,6 +1,6 @@
 // v114: shake really plays (sampled every frame), rematch keeps crates consistent, draw-call cost. Usage: node tests/t_crates2.js index.html
 const {chromium}=require('playwright');
-const FILE=process.argv[2];
+const FILE=process.argv[2]||require('path').resolve(__dirname,'..','index.html');
 (async()=>{
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
  const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});

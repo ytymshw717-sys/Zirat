@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
-const OUT='/tmp/claude-0/s/985717489322/scratchpad/';
-const FILE=process.argv[2]||'/home/user/work/index.html',TAG=process.argv[3]||'new';
+const OUT=require('path').resolve(__dirname,'..','qa-after')+'/';
+const FILE=process.argv[2]||require('path').resolve(__dirname,'..','index.html'),TAG=process.argv[3]||'new';
 (async()=>{
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
  const res={};

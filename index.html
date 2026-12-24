@@ -2691,6 +2691,9 @@ function r3obs(g,okey){
 function r3pool(name,make){var p=R3.pools[name];if(!p)p=R3.pools[name]={list:[],n:0,make:make};p.n=0;return p;}
 function r3take(p){var m=p.list[p.n];if(!m){m=p.make();p.list.push(m);R3.sc.add(m);}m.visible=true;p.n++;return m;}
 function r3end(p){for(var i=p.n;i<p.list.length;i++)p.list[i].visible=false;}
+/* v131: soft light pool on the ground under YOUR hero, so a dark hero stands out from the dark floor (one extra draw call) */
+function r3pool0(e,on,s,t){if(!e.pool){if(!on)return;e.pool=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:r3glowTex(),color:'#9fdcff',transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}));e.pool.rotation.x=-Math.PI/2;e.pool.position.y=.025;e.g.add(e.pool);}
+ e.pool.visible=on;if(on){e.pool.scale.setScalar(3.1*s/.62);e.pool.material.opacity=.55+.08*Math.sin(t*3);}}
 function r3hero(key,ch){
  var e=R3.ents.get(key),mk=ch.idx+'_'+(ch.skn||0);
  if(e&&e.mk!==mk){R3.sc.remove(e.g);e.v.g.traverse(function(o){if(o.material&&o.material.dispose&&!o.material._shared)o.material.dispose();});e=null;}
@@ -2838,7 +2841,7 @@ function r3pose(e,pl,t,peer){
  var fl=pl.flash>0;
  for(var i=0;i<v.mats.length-1;i++){var m=v.mats[i];if(m.emissive)m.emissive.setRGB(fl?.85:0,fl?.85:0,fl?.85:0);}
  v.g.visible=!(pl.inv>0&&!peer&&Math.floor(t*14)%2===0);
- var rs=.45*s/.62;e.ring.scale.setScalar(rs);e.ring.material=r3mat(peer?'#a78bfa':(PCOL[pl.i]||'#ffffff'),true,.9);
+ var me0=!peer&&pl.i===0&&!pl.net&&!pl.nm&&e.g.visible,rs=(me0?.6:.45)*s/.62;e.ring.scale.setScalar(rs);r3pool0(e,me0&&!dead,s,t);e.ring.material=r3mat(peer?'#a78bfa':me0?'#ffffff':(PCOL[pl.i]||'#ffffff'),true,.9);
  var rdy=!peer&&(pl.sup||0)>=100;e.aura.visible=rdy;if(rdy)e.aura.scale.setScalar(rs*(1.25+Math.sin(t*6)*.08));
  e.shield.visible=!peer&&pl.sh>0;if(e.shield.visible)e.shield.scale.setScalar(rs*1.45);
  e.spin.visible=!peer&&pl.spin>0;if(e.spin.visible){var pr=pl.spin/.4,R=(pl.ch.spR||82),rad=(R*(1-pr)+10)*R3U;e.spin.scale.setScalar(rad);e.spin.material=r3mat('#facc15',true,Math.max(.05,Math.min(.95,pr)));}
@@ -5967,7 +5970,7 @@ function victory(){
  sv.st.w++;var hpr=ps.reduce(function(a,p){return a+p.hp/p.mhp;},0)/ps.length,st=1+(ps.every(function(p){return p.hp>0;})?1:0)+(hpr>.5?1:0),g=earn(true);
  if(stage>=0)sv.stars[stage]=Math.max(sv.stars[stage]||0,st);
  save();
- var dim='';for(var sk=0;sk<3-st;sk++)dim+=`<i class='vsD' style='left:${[40.6,46.8,53.4][sk]}%'></i>`;
+ var dim='';for(var sk=0;sk<3-st;sk++)dim+=`<i class='vsD' style='left:${[40.6,46.8,53.4][sk]}%;--x:${[40.6,46.8,53.4][sk]}'></i>`;
  showOv(`<i data-scr></i><i data-res></i><div class='vsW' style="--vi:url('${imgU('vic')}');--vb:url('${IMGB.vic}')"><div class='vsA'>${isFxH('vic')}<div class='vsHero' id='vsHero'></div>${window.__vxEnd?window.__vxEnd(true):''}${dim}<div class='vsP'><b>⭐ ניקוד ${score}</b><small>🪙 +${g} לאוצר</small></div>${winBoxHtml().replace("class='play bxbtn'","class='play bxbtn vsX'")}<button class='big vsB' data-a='board'>לוח המסע</button><button class='c vsG' data-a='go'>שחק שוב</button><button class='vsHm' data-a='menu'>🏠 תפריט</button></div></div>`);
  vsHero(true);
 }
@@ -7052,7 +7055,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='130',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='131',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -8137,7 +8140,7 @@ function sfx(name,vol,pit,net,src){
  if(vol==null)vol=1;pit=pit||1;
  if(!net&&NG&&NG.on&&NG.host&&state==='play'&&name!=='step'&&name!=='land'&&name!=='fuse'&&NG.snd.length<10)NG.snd.push([2,name,Math.round(Math.max(.45,Math.min(.8,vol))*100)/100,Math.round(pit*100)/100]);
  if(!snd||vol<.03)return;var f=SFX[name];if(!f)return;var A=sfxCtx();if(!A)return;
- var now=A.currentTime,gk=src?name+'#':name;if(now-(SFXL[gk]||0)<(SFXG[name]||.02))return;
+ var now=A.currentTime,gk=src?name+'#':name;if(SFXL[gk]!=null&&now-SFXL[gk]<(SFXG[name]||.02))return;
  SFXV=SFXV.filter(function(e){return e>now;});if(SFXV.length>16&&name!=='hurt'&&name!=='boss'&&name!=='slam')return;
  SFXL[gk]=now;try{f(now+.001,Math.min(1.4,vol)*.6,pit*(.94+Math.random()*.12),(Math.random()*2-1)*.35);SFXV.push(now+.4);}catch(e){}}
 window.__sfx=sfx;window.__sfxT={SFX:SFX,use:function(a){var o=[AC,MN,SFXR,SFXN];AC=a;MN=null;SFXR=null;SFXN=null;return o;},back:function(o){AC=o[0];MN=o[1];SFXR=o[2];SFXN=o[3];}};
@@ -8315,7 +8318,7 @@ function qp(k,n){
 
 // helpers
 function burst(x,y,c,n){for(var i=0;i<n&&parts.length<160;i++){var a=Math.random()*6.283,s=60+Math.random()*140;parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:.5+Math.random()*.3,c:c,r:Math.random()*3});}}
-function float(x,y,t,c,d){fl.push({x:x,y:y,t:t,c:c,life:1.1,d:d||0,vx:d?(Math.random()-.5)*44:0});}
+function float(x,y,t,c,d){if(!d&&typeof t==='string'&&t.indexOf('🔒')===0&&fl.some(function(f){return f.t===t&&f.life>.35;}))return;fl.push({x:x,y:y,t:t,c:c,life:1.1,d:d||0,vx:d?(Math.random()-.5)*44:0});}
 function alive(){return ps.filter(function(p){return p.hp>0;});}
 /* v74: a chest never spawns inside or hugging an obstacle, crate or corner void, so it can always be reached */
 function chestFree(x,y){for(var i=0;i<obs.length;i++){var b=obs[i];if(Math.hypot(x-b.x,y-b.y)<b.r+34)return false;}return x>40&&x<W-40&&y>60&&y<H-50;}
@@ -8657,9 +8660,10 @@ function overlay3(){
 
  if(rm&&!NG.on&&state!=='menu')opeers.forEach(function(o){var s=o.presence;if(!s||typeof s.x!=='number'||!CH[s.h|0])return;q=P(s.x,s.y,1.85);if(!q[2])return;bar(q[0]-14,q[1]-6,28,4,(s.hp||0)/(s.mh||1));ctx.font='bold 10px ZiratF,system-ui';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(String(s.nm||CH[s.h|0].nk).slice(0,12),q[0],q[1]-10);});
  ctx.font="bold 14px ZiratF,system-ui,Arial";ctx.textAlign="center";ctx.lineWidth=4;
- fl.forEach(function(f){q=P(f.x,f.y,1.3);if(!q[2])return;ctx.globalAlpha=Math.min(1,f.life*2);
+ var flR=[];fl.forEach(function(f){q=P(f.x,f.y,1.3);if(!q[2])return;ctx.globalAlpha=Math.min(1,f.life*2);
   if(f.d){var pop=1+.8*Math.max(0,(f.life-.92)/.18),sz=Math.round((15+Math.min(11,f.d*3.2))*pop);ctx.font='900 '+sz+'px ZiratF,system-ui,Arial';ctx.lineWidth=5;ctx.strokeStyle='rgba(30,10,0,.85)';ctx.strokeText(f.t,q[0],q[1]);ctx.fillStyle=f.c;ctx.fillText(f.t,q[0],q[1]);ctx.font="bold 14px ZiratF,system-ui,Arial";ctx.lineWidth=4;return;}
-  ctx.strokeStyle="rgba(0,0,0,.7)";ctx.strokeText(f.t,q[0],q[1]);ctx.fillStyle=f.c;ctx.fillText(f.t,q[0],q[1]);});
+  var fw=ctx.measureText(f.t).width/2,fx=q[0],fy=q[1];for(var gd=0;gd<6&&flR.some(function(o){return Math.abs(o[0]-fx)<o[2]+fw&&Math.abs(o[1]-fy)<16;});gd++)fy+=17;flR.push([fx,fy,fw]);   /* v131: words stack, never overprint */
+  ctx.strokeStyle="rgba(0,0,0,.7)";ctx.strokeText(f.t,fx,fy);ctx.fillStyle=f.c;ctx.fillText(f.t,fx,fy);});
  ctx.globalAlpha=1;
  try{hmDraw(P);}catch(e){}
  aimDraw(function(x,y){return P(x,y,.08);});
@@ -8854,17 +8858,17 @@ function vxTick(dt){var p=ps[0];
  var su=p.sup||0;if(VX.psup>=100&&su<60)vxEv('u',1);VX.psup=su;}
 function vxDraw(dt,hy){vxTick(dt);if(state!=='play'||VX.t<=0)return;var p=ps[0];if(!p||p.hp<=0){VX.t=0;return;}VX.t-=dt;if(VX.t<=0)return;
  var sx=p.x-camX,sy=(p.y-camY)*T25-46;
- if(r3A()){var pq=window.G3.r3proj(p.x,p.y,2.3);sx=pq[0];sy=pq[1];}
+ var ft=null;if(r3A()){var pq=window.G3.r3proj(p.x,p.y,1.72*p.r/14);sx=pq[0];sy=pq[1]-39;ft=window.G3.r3proj(p.x,p.y,0)[1];}
  else if(YAW){var r0=p.x-camX-VW/2,r1=p.y-camY-VHW()/2,yc=Math.cos(YAW),ys=Math.sin(YAW);sx=VW/2+r0*yc-r1*ys;sy=(VHW()/2+r0*ys+r1*yc)*T25-46;}
  if(EM.t>0)sy-=46;
  ctx.save();ctx.font='800 12.5px ZiratF,system-ui,Arial';var w=Math.min(VW*.6,ctx.measureText(VX.s).width+20),h=26;
- sx=Math.max(w/2+6,Math.min(VW-w/2-6,sx));sy=Math.max(h+50,sy,(hy||0)+h+16);
+ sx=Math.max(w/2+6,Math.min(VW-w/2-6,sx));var top0=Math.max(h+50,(hy||0)+h+12),dn=ft!=null&&sy<top0;sy=dn?ft+20:Math.max(top0,sy);window.__vxR={x:sx,y:dn?sy+8:sy-h-8,w:w,h:h,dn:dn};
  var age=2.4-VX.t,k=Math.min(1,age*8),sc=.55+.45*(1-Math.pow(1-k,3));
  ctx.globalAlpha=Math.min(1,VX.t*3);ctx.translate(sx,sy);ctx.scale(sc,sc);
  var col=(p.ch&&p.ch.col)||'#334155';
- hRR(-w/2,-h-8,w,h,12);ctx.fillStyle='rgba(255,252,240,.96)';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=col;ctx.stroke();
- ctx.beginPath();ctx.moveTo(-6,-9);ctx.lineTo(0,-1);ctx.lineTo(6,-9);ctx.closePath();ctx.fillStyle='rgba(255,252,240,.96)';ctx.fill();
- try{ctx.direction='rtl';}catch(e){}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111827';ctx.fillText(VX.s,0,-h/2-8,w-12);ctx.restore();}
+ var by=dn?8:-h-8;hRR(-w/2,by,w,h,12);ctx.fillStyle='rgba(255,252,240,.96)';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=col;ctx.stroke();
+ ctx.beginPath();if(dn){ctx.moveTo(-6,9);ctx.lineTo(0,1);ctx.lineTo(6,9);}else{ctx.moveTo(-6,-9);ctx.lineTo(0,-1);ctx.lineTo(6,-9);}ctx.closePath();ctx.fillStyle='rgba(255,252,240,.96)';ctx.fill();
+ try{ctx.direction='rtl';}catch(e){}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111827';ctx.fillText(VX.s,0,by+h/2,w-12);ctx.restore();}
 
 /* v109 "שורשים" (roots): enemies drop Hebrew letters in solo wave modes. Three letters that make a root cast its power. Local only, never online. */
 var LTR=[{r:'אשש',n:'אש',e:'🔥',c:'#f97316'},{r:'שמר',n:'שומר',e:'🛡️',c:'#60a5fa'},{r:'רפא',n:'מרפא',e:'💚',c:'#4ade80'},{r:'קפא',n:'קיפאון',e:'❄️',c:'#a5f3fc'},{r:'ברק',n:'ברק',e:'⚡',c:'#fde047'},{r:'כוח',n:'כוח',e:'⭐',c:'#fbbf24'},{r:'זהב',n:'זהב',e:'🪙',c:'#facc15'}];
@@ -9094,6 +9098,26 @@ new MutationObserver(function(){
 #ov button:not(:disabled):active{transform:scale(.96);filter:brightness(.94)}
 #ov button:disabled{cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){#ov button{transition:none}#ov button:not(:disabled):active{transform:none}}
+/* v131: win/lose screens in portrait. The 16:9 painting keeps only its title (faded out below it); panel, hero and
+   thumb-size buttons are laid out over the whole height instead of shrinking with the painting */
+@media (orientation:portrait){#ov .vsA{--aw:min(200vw,100vh);--ah:calc(var(--aw)*.5624);--pt:calc(4vh + var(--ah)*.385);left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;background:none}
+#ov .vsA:before{content:"";position:absolute;left:50%;top:4vh;width:var(--aw);height:var(--ah);transform:translateX(-50%);background:var(--vi) center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(#000 35%,transparent 39.5%);mask-image:linear-gradient(#000 35%,transparent 39.5%)}
+#ov .vsA .isShine{display:none}
+#ov .vsD{left:calc(50% + (var(--x) - 50)*var(--aw)/100)!important;top:calc(4vh + var(--ah)*.28);width:calc(var(--aw)*.057);height:calc(var(--ah)*.1)}
+#ov .lsP,#ov .vsP{left:7%;top:var(--pt);width:86%;height:auto;min-height:92px;padding:10px 12px;gap:3px;border-radius:18px;background:rgba(14,14,44,.94);z-index:2}
+#ov .lsP b,#ov .vsP b{font-size:23px}#ov .lsP small,#ov .vsP small{font-size:17px}
+#ov .vsHero{left:0;width:64%;top:calc(var(--pt) + 136px);height:auto;bottom:146px}
+#ov .vsA:has(.vsG) .vsHero{top:calc(var(--pt) + 100px);bottom:200px}
+#ov .vxB{left:50%;width:44%;top:calc(var(--pt) + 146px);font-size:15px}#ov .vsA:has(.vsG) .vxB{top:calc(var(--pt) + 112px)}#ov .vxB:after{left:22%}
+#ov .lsG{left:9%;width:82%;top:auto;bottom:76px;height:62px;font-size:25px;background:linear-gradient(180deg,#ffe36b,#f4b81c 60%,#d99207);border-color:#fff1a8;box-shadow:0 4px 0 #8a5a00,0 0 14px rgba(255,210,80,.5)}
+#ov .c.lsM{left:25%;width:50%;top:auto;bottom:16px;height:48px;font-size:18px;background:linear-gradient(#334155,#1e293b)!important;border:2px solid #64748b}
+#ov .vsX.vsX{white-space:nowrap;padding:0 4px!important;left:9%;width:82%;top:auto;bottom:130px;height:60px;font-size:min(19px,5vw)!important;color:#fff!important;border:3px solid #e9d5ff;background:linear-gradient(180deg,#a855f7,#6d28d9)!important;box-shadow:0 4px 0 #3b0f7a!important}
+#ov .vsB{left:auto;right:9%;width:40%;top:auto;bottom:70px;height:52px;font-size:18px}#ov .vsG{left:9%;width:40%;top:auto;bottom:70px;height:52px;font-size:18px}
+#ov .vsA .vsHm{left:25%;width:50%;top:auto;bottom:14px;height:46px;font-size:17px}}
+@media (orientation:portrait) and (max-height:640px){#ov .lsP,#ov .vsP{min-height:0;padding:5px 10px;gap:0}#ov .lsP b,#ov .vsP b{font-size:19px}#ov .lsP small,#ov .vsP small{font-size:14.5px;line-height:1.25}
+#ov .vsHero{top:calc(var(--pt) + 92px);bottom:140px}#ov .vsA:has(.vsG) .vsHero{top:calc(var(--pt) + 56px);bottom:190px}#ov .vxB{top:calc(var(--pt) + 100px)}#ov .vsA:has(.vsG) .vxB{top:calc(var(--pt) + 66px)}}
+/* the one-time privacy note must not cover the end-screen buttons */
+@media (orientation:portrait){body:has(#ov:not(.hide) .vsA) #ckN{display:none!important}}
 </style>
 <style id="zHit">
 #zVig{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .35s ease-out;
