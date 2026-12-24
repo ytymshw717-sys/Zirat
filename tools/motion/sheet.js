@@ -26,7 +26,7 @@ if (!h.includes('r3dbg:function(){return R3;}')) throw 'debug hook missing'; h =
       const key = { t: i + act + Math.random() }, e = G3._h(key, ch); S.sc.add(e.g); e.ring.visible = false;
       const c = document.createElement('canvas'); c.width = W * N; c.height = H; const x = c.getContext('2d'), dt = 1 / 60, sp = ch.sp; let k = 0, shots = 0;
       const V = new THREE.Vector3(), slide = [], jerk = [], last = [null, null]; let pa = null, va = null;
-      const dirs = { run: [1, 0], strafe: [0, 1], back: [-1, 0], diag: [.707, .707] };
+      const dirs = { run: [1, 0], strafe: [0, 1], strafeL: [0, -1], back: [-1, 0], diag: [.707, .707] };
       const T0 = dirs[act] ? 100 : act === 'idle' || act === 'attack' || act === 'death' ? 30 : 60, every = EV || { idle: 9, attack: 4, death: 6, stop: 4, turn: 5 }[act] || 4, moving = f => dirs[act] || (act === 'stop' ? (f < T0 + 8 ? [1, 0] : null) : act === 'turn' ? (f < T0 + 8 ? [1, 0] : [-1, 0]) : null);
       for (let f = 0; f < T0 + every * N; f++) {
         S.T += dt; const m = moving(f); if (m) { pl.x += m[0] * sp * dt; pl.y += m[1] * sp * dt; pl.walk += dt * 10; if (act === 'turn') { pl.fx = m[0]; pl.fy = m[1]; } }

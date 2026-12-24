@@ -1869,7 +1869,7 @@ function boot(){
   else if(f.isP&&atkHold&&f.ranged){aimW=1;motOver('aim',0,.92,.4*(1-ww));}e.lp=f.phase;
   if(f.stag>0){var hw=Math.min(1,f.stag/.15);motOver('hit',1-f.stag/.3,.8*hw,.35*hw*(1-ww));}
   if(f.dead){motOver('death',f.deadT/.8,1,1);}
-  motOut(v,e,dt);motHipYaw(v,f.dead?0:e.hy);motUp(v,aimW);if(aimW&&f.phase==='rec')v.arms[1].rotation.x+=.35*Math.pow(f.atkT/REC,3);if(f.dashT>0)v.torso.rotation.x+=.3;motLim(v);motHips(v);v.torso.scale.set(1,1,1);
+  motOut(v,e,dt);motHipYaw(v,f.dead?0:e.hy);motFace(v,.3*(1-aimW),f.dead?0:(e.wS||0)*(f.phase!=='idle'&&!f.ranged?.5:1));motUp(v,aimW);if(aimW&&f.phase==='rec')v.arms[1].rotation.x+=.35*Math.pow(f.atkT/REC,3);if(f.dashT>0)v.torso.rotation.x+=.3;motLim(v);motHips(v);v.torso.scale.set(1,1,1);
   var ek=f.stag>0||f.flash>0?'h':(f.phase==='wind'||f.phase==='rec')?'a':'n',sq=f.phase==='wind'?(1-f.atkT/WIND)*.07:0;
   if(G&&G.endT!=null&&!f.dead&&(f.isP?G.win:!G.win)){var vj=Math.abs(Math.sin(t*5.5));v.arms[0].rotation.x=-2.7;v.arms[1].rotation.x=-2.7;v.arms[0].rotation.z=.5+Math.sin(t*11)*.15;v.arms[1].rotation.z=-.5-Math.sin(t*11)*.15;v.body.position.y=vj*.4;v.legs[0].rotation.x=-.2*vj;v.legs[1].rotation.x=.2*vj;ek='v';}
   v.body.scale.set(1+sq,1-sq,1+sq);expr(v,ek,t);
@@ -2891,34 +2891,40 @@ function motHips(v,amp){var h=v.legs[0].position.y,p=v.body.position;if(!MOq.v)M
 /* damped spring (overshoots a little and settles, like weight) */
 function motSpr(e,k,to,f,z,dt){var S=e.ms||(e.ms={}),s=S[k]||(S[k]=[to,0]),n=Math.max(1,Math.ceil(dt/.012)),h=dt/n,w=6.2832*f;for(var i=0;i<n;i++){s[1]+=(w*w*(to-s[0])-2*z*w*s[1])*h;s[0]+=s[1]*h;}return s[0];}
 /* leg proportions differ per sculpt: play the run once on this hero's own legs and measure how fast its planted sole really travels */
-var MOCAL={};function motCal(v,id){if(MOCAL[id])return MOCAL[id];if(!v.knee||!v.knee[0])return 1;var c=motClip('runA'),h=v.legs[0].position.y,R=[],V=new THREE.Vector3(),n=c.n,i,q;v.g.updateMatrixWorld(true);var inv=new THREE.Matrix4().copy(v.g.matrixWorld).invert(),B=[0,3,4,5,6,7,8],G=[v.body,v.legs[0],v.knee[0],v.foot&&v.foot[0],v.legs[1],v.knee[1],v.foot&&v.foot[1]];
- for(i=0;i<n;i++){B.forEach(function(j,k){var o=i*55+j*4;if(G[k])G[k].quaternion.set(c.f[o],c.f[o+1],c.f[o+2],c.f[o+3]);});for(q=0;q<3;q++)MOP[q]=c.f[i*55+52+q]*2;v.body.scale.set(1,1,1);motLim(v);motHips(v);v.body.updateMatrixWorld(true);
-  R.push([0,1].map(function(s){var k=v.knee[s],f=v.foot&&v.foot[s],y=h+k.position.y+(f?f.position.y:0);V.set(0,-y,.06);(f||k).localToWorld(V);V.applyMatrix4(inv);return [V.y,V.z];}));}
- var gy=1e9,S=[];R.forEach(function(r){gy=Math.min(gy,r[0][0],r[1][0]);});for(i=0;i<n;i++)for(q=0;q<2;q++)if(R[i][q][0]<gy+.05){var sp=-(R[(i+1)%n][q][1]-R[(i+n-1)%n][q][1])/(2*c.d/n)/h;if(sp>0)S.push(sp);}
- S.sort(function(a,b){return a-b;});return MOCAL[id]=S.length?Math.max(.55,Math.min(1.1,S[S.length>>1]/c.v)):.8;}
+var MOCAL={};function motCal(v,id,name,cad){var key=id+name;if(MOCAL[key])return MOCAL[key];var c=motClip(name),A=Math.abs(c.a);if(!v.knee||!v.knee[0])return [1,A];var h=v.legs[0].position.y,R=[],V=new THREE.Vector3(),n=c.n,i,q,sv=MOQ.slice(),sp=MOP.slice(),B=[0,3,4,5,6,7,8],G=[v.body,v.legs[0],v.knee[0],v.foot&&v.foot[0],v.legs[1],v.knee[1],v.foot&&v.foot[1]];
+ v.g.updateMatrixWorld(true);var inv=new THREE.Matrix4().copy(v.g.matrixWorld).invert();
+ for(i=0;i<n;i++){for(q=0;q<52;q++)MOQ[q]=0;MOP[0]=MOP[1]=MOP[2]=0;motAdd(name,i/n,1);motShr(name,1,1/cad);motNorm();B.forEach(function(j,k){var o=j*4;if(G[k])G[k].quaternion.set(MOQ[o],MOQ[o+1],MOQ[o+2],MOQ[o+3]);});v.body.scale.set(1,1,1);motLim(v);motHips(v);v.body.updateMatrixWorld(true);
+  R.push([0,1].map(function(s){var k=v.knee[s],f=v.foot&&v.foot[s],y=h+k.position.y+(f?f.position.y:0);V.set(0,-y,.06);(f||k).localToWorld(V);V.applyMatrix4(inv);return [V.y,V.z,V.x];}));}
+ for(q=0;q<52;q++)MOQ[q]=sv[q];for(q=0;q<3;q++)MOP[q]=sp[q];
+ var gy=1e9,X=[],Z=[],md=function(L){L.sort(function(a,b){return a-b;});return L[L.length>>1]||0;};R.forEach(function(r){gy=Math.min(gy,r[0][0],r[1][0]);});
+ for(i=0;i<n;i++)for(q=0;q<2;q++)if(R[i][q][0]<gy+.05){var w=cad/(2*c.d/n)/h,f1=R[(i+1)%n][q],f0=R[(i+n-1)%n][q],vz=(f0[1]-f1[1])*w,vx=(f0[2]-f1[2])*w;if(vz*Math.cos(c.a)+vx*Math.sin(c.a)>0){X.push(vx);Z.push(vz);}}
+ if(!X.length)return MOCAL[key]=[.8,A];var mx=md(X),mz=md(Z);return MOCAL[key]=[Math.max(.4,Math.min(1.2,Math.hypot(mx,mz)/c.v)),A<.1?0:Math.max(A-.6,Math.min(A+.5,Math.abs(Math.atan2(mx,mz))))];}
 function mstep(a,b,x){x=(x-a)/(b-a);return x<0?0:x>1?1:x*x*(3-2*x);}
 /* idle/walk/run/strafe/backpedal blend. I = {ww move weight, V speed in hip heights/s, rel travel angle vs facing, idle clip, g gait} */
 function motLoco(v,e,I,dt,t){var g=I.g,ww=I.ww;for(var i=0;i<52;i++)MOQ[i]=0;MOP[0]=MOP[1]=MOP[2]=0;
  if(e.rl==null||ww<.05)e.rl=I.rel;else{var dr=I.rel-e.rl;dr=Math.atan2(Math.sin(dr),Math.cos(dr));e.rl+=dr*(1-Math.exp(-13*dt));e.rl=Math.atan2(Math.sin(e.rl),Math.cos(e.rl));}
- var a=Math.abs(e.rl),wF=1-mstep(.95,1.3,a),wB=mstep(1.9,2.25,a),wS=1-wF-wB,sg=e.rl<0?-1:1,yaw=e.rl-sg*(wS*Math.abs(motClip('sL').a)+wB*3.1416);
- if(!MOq)MOq=[0,1,2,3].map(function(){return new THREE.Quaternion();});var cal=e.cal||(e.cal=motCal(v,(v.gid==null?'p':'')+I.id));
+ var a=Math.abs(e.rl),wF=1-mstep(.95,1.3,a),wB=mstep(1.9,2.25,a),wS=1-wF-wB,sg=e.rl<0?-1:1;
+ if(!MOq)MOq=[0,1,2,3].map(function(){return new THREE.Quaternion();});var cad=Math.max(1,Math.min(1.45,1.2*Math.sqrt(g[0]))),ck=(v.gid==null?'p':'g')+I.id,cR=motCal(v,ck,'runA',cad),cS=motCal(v,ck,'sL',cad),yaw=e.rl-sg*(wS*cS[1]+wB*3.1416);
  var V=I.V,wk=1-mstep(1.6,3.2,V),jg=(1-wk)*(1-mstep(3.6+(1-g[0])*3,6+(1-g[0])*3,V)),rn=1-wk-jg,W=g[2]>1.25?'walkB':g[0]<.86?'walkC':'walkA';
  var cw=motClip(W),cb=motClip('runB'),ca=motClip('runA'),cs=motClip('sL');
- var sF=wk*cw.v*cw.d+jg*cb.v*cb.d+rn*ca.v*ca.d,sd=(wF+wB*.8)*sF+wS*cs.v*cs.d*(.45+.55*(1-wk));
- var cad=Math.max(1,Math.min(1.45,1.2*Math.sqrt(g[0])));e.cad=1+(cad-1)*ww;var om=V*e.cad/Math.max(.8,sd*cal)*(ww>.02?1:0);om=Math.min(2.8,om);e.u=(e.u||0)+om*dt*(e.bkd?-1:1);if(wB>.5)e.bkd=1;else if(wB<.3)e.bkd=0;e.ph=e.u*6.2832;var u=e.u;
+ var sF=wk*cw.v*cw.d+jg*cb.v*cb.d+rn*ca.v*ca.d,sd=(wF+wB)*sF*cR[0]+wS*cs.v*cs.d*(.45+.55*(1-wk))*cS[0];
+ e.cad=1+(cad-1)*ww;var om=V*e.cad/Math.max(.8,sd)*(ww>.02?1:0);om=Math.min(2.8,om);e.u=(e.u||0)+om*dt*(e.bkd?-1:1);if(wB>.5)e.bkd=1;else if(wB<.3)e.bkd=0;e.ph=e.u*6.2832;var u=e.u;
  if(ww<.999){var id=I.idle,it=t*.62*(.75+.25*g[6])+(e.io==null?(e.io=Math.random()*9):e.io);motAdd(id,it/motClip(id).d,1-ww);}
  var f=ww*(wF+wB);motAdd(W,u,f*wk);motAdd('runB',u,f*jg);motAdd('runA',u,f*rn,0,I.bk?13:9);if(!I.bk)motAdd('runB',u,f*rn,9,13);
  if(wS>.001)motAdd(sg<0?'sL':'sR',u,ww*wS);if(ww>.5)motShr(wS>.5?(sg<0?'sL':'sR'):'runA',ww,1/e.cad);
- e.hy=yaw*ww;e.wB=wB*ww;return u;}
+ e.hy=yaw*ww;e.wB=wB*ww;e.wS=wS*ww;return u;}
 /* turn the hips toward the travel direction and keep the chest on the target */
 function motHipYaw(v,y){if(Math.abs(y)<.002)return;var Y=MOq[2].set(0,Math.sin(y/2),0,Math.cos(y/2)),k=.12,Z=MOq[3].set(0,Math.sin(y*k/2),0,Math.cos(y*k/2)),B=v.body.quaternion,T=v.torso.quaternion;Z.multiply(B).multiply(T);B.premultiply(Y);T.copy(B).invert().multiply(Z);}
-function motLim(v){if(!v.glb)return;var K=v.aK||0;v.aK=0;function cl(x,a,b){return x<a?a:x>b?b:x;}function soft(x,a){return x<-a?-a-(-a-x)*.4:x>a?a+(x-a)*.4:x;}
+/* sidestepping: legs go sideways, chest and eyes stay on the target. want = yaw the chest may keep toward the travel side, k = strength */
+function motFace(v,want,k){if(k<=.01)return;var F=MOq.v||(MOq.v=new THREE.Vector3()),Y=MOq[2],I=MOq[3],yaw=function(q){F.set(0,0,1).applyQuaternion(q);return Math.atan2(F.x,F.z);},fix=function(P,o,w){I.copy(P).multiply(o.quaternion);var d=yaw(I),t=Math.max(-w,Math.min(w,d)),r=(t-d)*k;Y.set(0,Math.sin(r/2),0,Math.cos(r/2)).multiply(I);o.quaternion.copy(I.copy(P).invert().multiply(Y));};
+ fix(v.body.quaternion,v.torso,want);v.tK=k;var C=MOq[1].copy(v.body.quaternion).multiply(v.torso.quaternion);fix(C,v.head,want*.4);}
+function motLim(v){if(!v.glb)return;var K=v.aK||0,TK=v.tK||0;v.aK=0;v.tK=0;function cl(x,a,b){return x<a?a:x>b?b:x;}function soft(x,a){return x<-a?-a-(-a-x)*.4:x>a?a+(x-a)*.4:x;}
  v.arms.forEach(function(a,i){a.rotation.set(cl(soft(a.rotation.x,1.3),-1.75,.95),cl(a.rotation.y,-.55-(i?K*.6:0),.55),cl(soft(a.rotation.z,.45),-.7,.7));});
  if(v.fore)v.fore.forEach(function(f,i){f.rotation.set(cl(f.rotation.x,-1.6,v.up?1:.12+(i?K*.4:0)),cl(f.rotation.y,-.35-(i?K*.7:0),.35+(i?K*.3:0)),cl(f.rotation.z,-.4-(i?K*.3:0),.4+(i?K*.3:0)));});
  v.legs.forEach(function(l){l.rotation.set(cl(soft(l.rotation.x,1),-1.3,1.05),cl(l.rotation.y,-.6,.6),cl(l.rotation.z,-.85,.85));});
  if(v.knee)v.knee.forEach(function(k){if(k)k.rotation.set(cl(soft(k.rotation.x,1.25),0,1.6),0,0);});
  if(v.foot)v.foot.forEach(function(k){k.rotation.set(cl(k.rotation.x,-.55,.6),cl(k.rotation.y,-.3,.3),cl(k.rotation.z,-.3,.3));});
- v.torso.rotation.set(cl(v.torso.rotation.x,-.45,.5),cl(v.torso.rotation.y,-.75,.75),cl(v.torso.rotation.z,-.3,.3));v.head.rotation.set(cl(v.head.rotation.x,-.4,.4),cl(v.head.rotation.y,-.8,.8),cl(v.head.rotation.z,-.3,.3));}
+ v.torso.rotation.set(cl(v.torso.rotation.x,-.45,.5),cl(v.torso.rotation.y,-.75-TK*.4,.75+TK*.4),cl(v.torso.rotation.z,-.3,.3));v.head.rotation.set(cl(v.head.rotation.x,-.4,.4),cl(v.head.rotation.y,-.8,.8),cl(v.head.rotation.z,-.3,.3));}
 /* aim: raise the weapon arm at the target. Solved per sculpt from its own arm + forearm directions; sculpts whose hand is already raised swing the forearm */
 function motAimQ(v){var a=v.fore[1].position.clone().normalize(),f=a.clone(),j=v.glb&&GLBM[v.gid]&&GLBM[v.gid].j;if(j&&j.hdR)f.set(j.hdR[0]-j.elR[0],j.hdR[1]-j.elR[1],j.hdR[2]-j.elR[2]).normalize();
  var qa=new THREE.Quaternion().setFromUnitVectors(a,new THREE.Vector3(.34,-.3,.89).normalize()),t=new THREE.Vector3(.02,-.02,1).normalize().applyQuaternion(qa.clone().invert());return [qa,new THREE.Quaternion().setFromUnitVectors(f,t)];}
@@ -2968,7 +2974,7 @@ function r3pose(e,pl,t,peer){
  var TN=window.__TN||{},dF=d*(1-Math.exp(-(TN.turn||16)*dt));e.face+=dF;if(dt>0)e.turn+=((dF/dt)-e.turn)*Math.min(1,dt*10);
  // walk weight from intent (walk counter moves) and real speed
  var mv=pl.walk!==e.lw;e.lw=pl.walk;e.mvT=mv?.15:Math.max(0,(e.mvT||0)-dt);var moving=e.mvT>0;
- var spd=Math.hypot(e.vx,e.vz)/(s/.62),tw=moving?Math.max(.35,Math.min(1,spd/3)):0;
+ var spd=Math.hypot(e.vx,e.vz)/(s/.62),tw=moving?Math.max(.35,Math.min(1,spd/1.8)):0; /* 1.8: even the slowest hero (2.1) reaches the full stride; below that the idle pose used to shorten the step and the feet slid */
  e.ww+=(tw-e.ww)*(1-Math.exp(-10*dt));var ww=e.ww;
  var vs=Math.hypot(e.vx,e.vz),rel=0;if(vs>.4){var sf=Math.sin(e.face),cf=Math.cos(e.face);rel=Math.atan2(e.vx*cf-e.vz*sf,e.vx*sf+e.vz*cf);}
  var gt0=GAIT[pl.ch&&pl.ch.idx]||GAIT_D,hipH=v.legs[0].position.y*s;
@@ -3013,7 +3019,7 @@ function r3pose(e,pl,t,peer){
    if(CK[0]>1.1)r3gl(hp2.x+fx/fl3*.2,Math.max(.6,hp2.y),hp2.z+fy/fl3*.2,{c:'#9ca3af',life:.55,vy:.5,s0:.1,s1:.4,op:.35,fi:.1},true);}}}
  var swingP=e.aT!=null?e.aT/.42:-1;
  if(swingP>=0){var lu=swingP<.22?-.06*ease(swingP/.22):swingP<.45?-.06+.3*ease((swingP-.22)/.2):.24*(1-ease((swingP-.45)/.55));v.body.position.z+=lu;if(swingP>.22&&swingP<.5){var k3=Math.sin((swingP-.22)/.28*Math.PI);v.body.scale.set(1+.05*k3,1-.05*k3,1+.05*k3);}}
- e.uw=(e.uw||0)+(aw*(1-ow)-(e.uw||0))*(1-Math.exp(-28*dt));motUp(v,e.uw);
+ e.uw=(e.uw||0)+(aw*(1-ow)-(e.uw||0))*(1-Math.exp(-28*dt));motFace(v,.3*(1-aw),(e.wS||0)*(e.aT!=null?.5:1));motUp(v,e.uw);
  if(ranged&&e.rc>.01){var rc=e.rc,rv=e.rv||0;v.arms[1].rotation.x+=.42*rc*aw;v.arms[1].rotation.y+=rv*.25*rc*aw;v.torso.rotation.x-=.13*rc;v.torso.rotation.y+=rv*.12*rc;v.head.rotation.x+=.07*rc;v.body.position.z-=.06*rc;}
  // super: crouch, jump up with arms open, land with a squash
  if(!e.supI){e.supI=1;e.supW=pl.supT;}if(pl.supT!==e.supW){e.supW=pl.supT;if(pl.supT)e.sT=0;}
@@ -7321,7 +7327,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='137',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='138',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
