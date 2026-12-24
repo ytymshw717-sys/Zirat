@@ -20,3 +20,18 @@
 - `comp.py`: צבע אחיד לכל הסרטון (`grade`), `gm` מבהיר שוטים חשוכים, `imp` פריים דיו ברגע מכה.
 - `diag.py`: מודד תנועה וצבע לכל שוט.
 - תיקיית העבודה של הגרסה הזאת היא `moon3/`, והקריינות והמוזיקה נשארו מ-`moon2/`.
+
+## מה השתנה בגרסה 3
+
+הגיבור הוא עכשיו דמות תלת-ממד אחת בכל השוטים (שוטי הפעולה והפנים), על רקעים מצוירים. הירח, המפלצת, אבא וסצנות הזיכרון נשארו ציורים. הקול והמוזיקה זהים לגרסה 2 (אותו `final.wav`).
+
+- `act3d/act.js`: כל השוטים (three.js + three-vrm). `rs.sh <shot> <frames>` מרנדר 60fps בגודל מלא, `t.sh run:61` עושה גיליון תצוגה, `fl.py` בודק צפיפות הבזקים.
+- שמות השוטים: `run` (פריימים 21-213), `leap`, `dash`, `slash`, `clash`, `slash2`, `turnh`, `fearh`, `griph`, `powerh`, `kneelh`, `tearh`.
+- `enc.sh` הופך פריימים לקליפ, `mk.py` בונה את `edit.json` מתוך העריכה של גרסה 2 (`moon3/`), ו-`full.sh` מרכיב. התוצאה שמורה ב-`edit3.json`. תיקיית העבודה היא `moon4/`.
+- לא שמורים כאן, צריך להוריד: `hero.vrm`, תנועות אל `mo/`, `nm/` (three 0.170, @pixiv/three-vrm 3, three-vrm-animation 3), והמרת `tex/city.webp` ל-`city.png`.
+
+### קרדיטים
+
+- דמות: AvatarSample_C של VRoid Project (חבילת npm `@v-idol/vidol-agent-sample-c`; שימוש מסחרי ושינויים מותרים לפי הרישיון שבקובץ). הז'קט, הפס בשיער, העיניים, הצעיף והחרב נוספו בקוד.
+- תנועות: Quaternius Universal Animation Library (CC0), דרך HF `Sanami/open-vrma`.
+- קפיצה (`49_04`): The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

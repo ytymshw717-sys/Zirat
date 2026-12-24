@@ -68,6 +68,7 @@ def frame(t):
             o=int(9*k); im=im.copy(); im[:,o:,2]=im[:,:-o,2].copy(); im[:,:-o,0]=im[:,o:,0].copy()
         im=im.astype(np.float32)
         if s.get('gm'): im=255*np.power(np.clip(im,0,255)/255,s['gm'])
+        if s.get('d3') and s.get('gr','N')=='N': g_=im[...,1]-im[...,2]; im=im*np.float32([1.06,1.17,.93]); im[...,1]+=np.clip(-g_,0,14)*(im[...,0]>im[...,2])*.6
         im=grade(im,s.get('gr','N'),s.get('gk',.5))
         if s.get('imp') and lt<.075:
             q=cv2.GaussianBlur(im@np.float32([.2,.5,.3]),(0,0),2.2); th=np.percentile(q[::16,::16],62); q=np.clip((q-th)/14+.5,0,1); q=q if lt<.0375 or s['imp']==1 else 1-q; im=RAMP['N'][(q*225+8).astype(np.uint8)]
