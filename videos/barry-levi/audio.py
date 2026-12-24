@@ -89,7 +89,7 @@ sneaky(g['me'][0]+.3,g['love'][0]-.05)
 party(g['love'][0]-.02,g['me2'][0]-.05); add(fx,g['love'][0],cheer(g['me2'][0]-g['love'][0]),.25); add(fx,g['me2'][0]-.1,scratch(),.35)
 sneaky(g['me2'][0]+.3,g['barry'][0]-.1); party(g['barry'][0],g['barry'][1]+.05)
 for s in (g['love'][0],g['love_w'][2],g['cat'][0],g['barry'][0]): add(fx,s-.12,whoosh(),.4)
-for h in hits: add(fx,h['t']+.03,thud(),.9 if h['g']<2 else 1.5); add(fx,h['t']+.02,card(),.9)
+for h in hits: add(fx,h['t']+.13,thud(),.9 if h['g']<2 else 1.5); add(fx,h['t']+.11,card(),.9)
 env=np.convolve(abs(voice),np.ones(3000)/3000,'same'); duck=1-.55*np.clip(env*5,0,1)
 from scipy.signal import butter,sosfilt
 lo=sosfilt(butter(2,220,'low',fs=SR,output='sos'),voice); hi=sosfilt(butter(2,4200,'high',fs=SR,output='sos'),voice)
