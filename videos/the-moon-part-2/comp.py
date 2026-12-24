@@ -1,15 +1,32 @@
 # compositor: python comp.py edit.json out.mp4 [part/parts] | --still t1,t2 sheet
 import json,sys,numpy as np,cv2,subprocess,random,math,os
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-cv2.setNumThreads(1); W,H,FPS=1080,1920,24
+cv2.setNumThreads(1); W,H,FPS=1080,1920,60
 E=json.load(open(sys.argv[1])); S=E['shots']; HITS=E['hits']; CAPS=E['caps']; DUR=E['dur']
 ff=lambda s:ImageFont.truetype('../fonts/Anton.ttf',s)
 _c={}
+class Clip:
+    def __init__(s,n): s.f=f'hi/{n}.mp4'; s.n=int(cv2.VideoCapture(s.f).get(7)); s.open()
+    def __len__(s): return s.n
+    def open(s): s.c=cv2.VideoCapture(s.f); s.i=-1; s.b={}
+    def __getitem__(s,k):
+        if k in s.b: return s.b[k]
+        if k<s.i: s.open()
+        while s.i<k:
+            ok,x=s.c.read()
+            if not ok: break
+            s.i+=1; s.b[s.i]=x
+            while len(s.b)>3: s.b.pop(min(s.b))
+        return s.b.get(k,s.b[max(s.b)])
 def clip(n):
-    if n not in _c:
-        while len(_c)>1: _c.pop(next(iter(_c)))
-        raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',f'up/{n}.mp4','-f','rawvideo','-pix_fmt','bgr24','-']); _c[n]=np.frombuffer(raw,np.uint8).reshape(-1,H,W,3)
+    if n not in _c: _c.clear(); _c[n]=Clip(n)
     return _c[n]
+def ramp(st): x=np.linspace(0,1,len(st)); return np.stack([np.interp(np.linspace(0,1,256),x,[q[c] for q in st]) for c in range(3)],-1).astype(np.float32)
+RAMP=dict(N=ramp([(16,7,4),(66,33,16),(142,84,44),(222,170,118),(255,243,230)]),G=ramp([(16,7,4),(68,36,19),(128,94,64),(158,204,234),(212,242,255)]))
+def grade(im,g,k):  # pull every shot to one palette; crimson and electric blue glows survive
+    L=im@np.float32([.2,.5,.3]); t=cv2.LUT(np.clip(L,0,255).astype(np.uint8)[...,None].repeat(3,2),RAMP[g][None]) if 0 else RAMP[g][np.clip(L,0,255).astype(np.uint8)]
+    b,gg,r=im[...,0],im[...,1],im[...,2]; red=np.clip((r-1.35*np.maximum(b,gg)-18)/50,0,1); el=np.clip((b-1.7*r-70)/90,0,1)*.75; w=(k*(1-np.maximum(red,el)))[...,None]
+    o=im*(1-w)+t*w; o[...,0]-=red*np.maximum(0,o[...,0]-.32*r)*.7; q=np.clip((o[...,2]-o[...,0])/22,0,1)*np.maximum(0,o[...,0]-o[...,1])*.85; o[...,0]-=q; return o
 ease=lambda x:x*x*(3-2*x)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VIG=1-.42*np.clip((((xx-W/2)/(W*.78))**2+((yy-H*.47)/(H*.68))**2)-.32,0,1); VIG=VIG[...,None].astype(np.float32); del yy,xx
 rg=np.random.default_rng(3); GR=[rg.normal(0,1,(H//2,W//2)).astype(np.float32) for _ in range(5)]
@@ -37,8 +54,8 @@ def frame(t):
     i=max(j for j,s in enumerate(S) if s['t0']<=t+1e-6 or j==0); s=S[i]; u=(t-s['t0'])/max(.01,s['t1']-s['t0']); lt=t-s['t0']
     if s['clip']=='black': im=np.zeros((H,W,3),np.float32)
     else:
-        v=clip(s['clip']); n=len(v); sp=min(s.get('speed',1),(n-1-s.get('from',0))/(24*max(.1,s['t1']-s['t0']))); f=s.get('from',0)+lt*24*sp; f=min(max(f,0),n-1); a=int(f); im=v[a]
-        if sp<.8 and a+1<n: w=f-a; im=cv2.addWeighted(im,1-w,v[a+1],w,0)
+        v=clip(s['clip']); n=len(v); sp=min(s.get('speed',1),(n-1-s.get('from',0)*2.5)/(60*max(.1,s['t1']-s['t0']))); f=s.get('from',0)*2.5+lt*60*sp; f=min(max(f,0),n-1); a=int(f); im=v[a]
+        if abs(sp-1)>.02 and a+1<n and f-a>.02: w=f-a; im=cv2.addWeighted(im,1-w,v[a+1],w,0)
         z0,z1=s.get('z',[1.02,1.09]); z=z0+(z1-z0)*(ease(min(1,max(0,u))) if s.get('ease') else u); dx,dy=[a0+(b0-a0)*u for a0,b0 in(s.get('x',[0,0]),s.get('y',[0,0]))]; k=0; rot=0
         for h in HITS:
             q=t-h['t']
@@ -50,6 +67,10 @@ def frame(t):
         if k>.25:
             o=int(9*k); im=im.copy(); im[:,o:,2]=im[:,:-o,2].copy(); im[:,:-o,0]=im[:,o:,0].copy()
         im=im.astype(np.float32)
+        if s.get('gm'): im=255*np.power(np.clip(im,0,255)/255,s['gm'])
+        im=grade(im,s.get('gr','N'),s.get('gk',.5))
+        if s.get('imp') and lt<.075:
+            q=cv2.GaussianBlur(im@np.float32([.2,.5,.3]),(0,0),2.2); th=np.percentile(q[::16,::16],62); q=np.clip((q-th)/14+.5,0,1); q=q if lt<.0375 or s['imp']==1 else 1-q; im=RAMP['N'][(q*225+8).astype(np.uint8)]
         if s.get('pt'): im=parts(im,t,s['pt'],s.get('pn',40),s.get('wind',.5))
         sm=cv2.resize(im,(W//4,H//4),interpolation=cv2.INTER_AREA); b=np.clip(sm-140,0,None)*1.5; b=cv2.GaussianBlur(b,(0,0),9)+.7*cv2.GaussianBlur(b,(0,0),28); im+=cv2.resize(b,(W,H))*s.get('bloom',.42)
         im*=VIG
@@ -73,7 +94,7 @@ def frame(t):
         if x['t0']<=t<x['t1']:
             p=min(1,(t-x['t0'])/.25)*min(1,(x['t1']-t)/.2+(x['t1']>=DUR)); key=('T',x['s']); 
             if key not in _cap:
-                f=ff(x['sz']); m=Image.new('RGBA',(W,x['sz']*2),(0,0,0,0)); d=ImageDraw.Draw(m); d.text((W/2,x['sz']),x['s'],font=f,fill=x['col'],anchor='mm'); g=m.filter(ImageFilter.GaussianBlur(26)); g2=np.array(g).astype(np.float32); o=np.array(m).astype(np.float32); _cap[key]=(o[...,2::-1],o[...,3:]/255,g2[...,2::-1]*g2[...,3:]/255)
+                f=ff(x['sz']); m=Image.new('RGBA',(W,x['sz']*2),(0,0,0,0)); d=ImageDraw.Draw(m); d.text((W/2,x['sz']),x['s'],font=f,fill=x['col'],anchor='mm',stroke_width=10,stroke_fill='#04060d'); g=Image.new('RGBA',m.size,(0,0,0,0)); ImageDraw.Draw(g).text((W/2,x['sz']),x['s'],font=f,fill='#5fb8ff',anchor='mm'); g=g.filter(ImageFilter.GaussianBlur(26)); g2=np.array(g).astype(np.float32); o=np.array(m).astype(np.float32); _cap[key]=(o[...,2::-1],o[...,3:]/255,g2[...,2::-1]*g2[...,3:]/255)
             o,a,g=_cap[key]; y=x['y']-o.shape[0]//2; a=a*p; im[y:y+o.shape[0]]=(im[y:y+o.shape[0]]+g*1.3*p)*(1-a)+o*a
     return np.clip(im,0,255).astype(np.uint8)
 if sys.argv[2]=='--still':
@@ -82,6 +103,6 @@ if sys.argv[2]=='--still':
     cv2.imwrite(sys.argv[4],Z)
 else:
     p,q=map(int,sys.argv[3].split('/')); N=int(DUR*FPS); a,b=N*p//q,N*(p+1)//q
-    P=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','24','-i','-','-c:v','libx264','-preset','medium','-crf','12','-threads','1','-pix_fmt','yuv420p',sys.argv[2]],stdin=subprocess.PIPE)
+    P=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','60','-i','-','-c:v','libx264','-preset','medium','-crf','12','-threads','1','-pix_fmt','yuv420p',sys.argv[2]],stdin=subprocess.PIPE)
     for n in range(a,b): P.stdin.write(frame(n/FPS).tobytes())
     P.stdin.close(); P.wait(); print('done',p,b-a,flush=True)

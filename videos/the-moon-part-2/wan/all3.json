@@ -1,0 +1,311 @@
+[
+{
+"n": "slash",
+"img": "../draw/art3/slash_7.png",
+"emb": "slash",
+"frames": 37,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "turn",
+"img": "../draw/art3/turn_3.png",
+"emb": "turn",
+"frames": 57,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "run",
+"img": "../draw/art3/run_3.png",
+"emb": "run",
+"frames": 33,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "father",
+"img": "../draw/art3/father_3.png",
+"emb": "father",
+"frames": 89,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "fear",
+"img": "../draw/art3/fear_3.png",
+"emb": "fear",
+"frames": 57,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "moon",
+"img": "../draw/art3/moon_3.png",
+"emb": "moon",
+"frames": 41,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "red",
+"img": "../draw/art4/red_3.png",
+"emb": "red",
+"frames": 41,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "face",
+"img": "../draw/art4/facec2_3.png",
+"emb": "face",
+"frames": 37,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "leap",
+"img": "../draw/art4/leapb_3.png",
+"emb": "leap",
+"frames": 49,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "grip",
+"img": "../draw/art3/grip_4.png",
+"emb": "grip",
+"frames": 45,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "clash",
+"img": "../draw/art3/clash_4.png",
+"emb": "clash",
+"frames": 37,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "dash",
+"img": "../draw/art4/dashb_3.png",
+"emb": "dash",
+"frames": 37,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "slash2",
+"img": "../draw/art3/slash2_9.png",
+"emb": "slash2",
+"frames": 37,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "kneel",
+"img": "../draw/art3/kneel_3.png",
+"emb": "kneel",
+"frames": 61,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "hide",
+"img": "../draw/art3/hide_3.png",
+"emb": "hide",
+"frames": 77,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "power",
+"img": "../draw/art3/power_3.png",
+"emb": "power",
+"frames": 37,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "bound",
+"img": "../draw/art4/bound_3.png",
+"emb": "bound",
+"frames": 57,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "boundb",
+"img": "../draw/art4/bound_3.png",
+"emb": "red",
+"frames": 53,
+"w": 576,
+"h": 1024,
+"s": 2,
+"crop": [
+190,
+120,
+622,
+888
+]
+},
+{
+"n": "claw",
+"img": "../draw/art4/claw_3.png",
+"emb": "claw",
+"frames": 41,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "claw2",
+"img": "../draw/art4/claw2_3.png",
+"emb": "claw2",
+"frames": 37,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "cut",
+"img": "../draw/art4/cut_3.png",
+"emb": "cut",
+"frames": 57,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "chains",
+"img": "../draw/art3/chains_3.png",
+"emb": "chains",
+"frames": 77,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "snap",
+"img": "../draw/art4/snap_3.png",
+"emb": "snap",
+"frames": 45,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "flash",
+"img": "../draw/art3/flash_14.png",
+"emb": "flash",
+"frames": 65,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "crack",
+"img": "../draw/art4/crack_3.png",
+"emb": "crack",
+"frames": 85,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "tear",
+"img": "../draw/art3/tear_3.png",
+"emb": "tear",
+"frames": 45,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "moonb",
+"img": "../draw/art3/moonb_8.png",
+"emb": "moonb",
+"frames": 57,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "light",
+"img": "../draw/art3/light_3.png",
+"emb": "light",
+"frames": 33,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "grip2",
+"img": "../draw/art3/grip2_6.png",
+"emb": "grip2",
+"frames": 29,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "blade",
+"img": "../draw/art4/blade_3.png",
+"emb": "blade",
+"frames": 33,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "shatter",
+"img": "../draw/art4/shatter_3.png",
+"emb": "shatter",
+"frames": 73,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "crowd",
+"img": "../draw/art4/crowd_3.png",
+"emb": "crowd",
+"frames": 69,
+"w": 576,
+"h": 1024,
+"s": 2
+},
+{
+"n": "moonend",
+"img": "../draw/art3/moon_3.png",
+"emb": "moonend",
+"frames": 89,
+"w": 576,
+"h": 1024,
+"s": 2,
+"crop": [
+40,
+60,
+728,
+1283
+]
+}
+]

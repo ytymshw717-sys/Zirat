@@ -1,6 +1,6 @@
 import torch,soundfile as sf,voxcpm,os
 from lines import *
-B='/tmp/claude-0/s/756413530612/scratchpad/'
+import os; B=os.environ.get('B','../')
 m=voxcpm.VoxCPM.from_pretrained(B+'tts/VoxCPM2',load_denoiser=False,optimize=False); sr=m.tts_model.sample_rate
 def save(k,w): sf.write(f'raw/{k}.wav',w,sr); print('OK',k,round(len(w)/sr,1),flush=True)
 R=B+'moon/v2/a2.wav';RT="The moon just opened its eye. And the whole city... went dark. Everybody ran. Except him."

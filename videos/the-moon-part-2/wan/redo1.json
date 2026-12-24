@@ -1,0 +1,1 @@
+[{"n": "moon", "img": "../draw/art3/moon_3.png", "emb": "moon_old", "frames": 41, "w": 576, "h": 1024, "s": 5}, {"n": "moonend", "img": "../draw/art3/moon_3.png", "emb": "moon_old", "frames": 89, "w": 576, "h": 1024, "s": 7, "crop": [40, 60, 728, 1283]}, {"n": "leap", "img": "../draw/art3/leap_6.png", "emb": "leap", "frames": 49, "w": 576, "h": 1024, "s": 4}]

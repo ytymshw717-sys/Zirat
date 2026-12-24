@@ -5,7 +5,7 @@ from diffusers import WanTransformer3DModel,AutoencoderKLWan
 torch.set_num_threads(4); torch.set_grad_enabled(False); dt=torch.bfloat16
 # jobs: {n,img,emb,frames(4k+1),w,h,s}
 jobs=json.load(open(sys.argv[1])); out=sys.argv[2]; os.makedirs(out,exist_ok=True)
-E=torch.load('emb.pt'); jobs=[j for j in jobs if not os.path.exists(f"{out}/{j['n']}.lat.pt")]
+E=torch.load(os.environ.get('EMB','emb.pt')); jobs=[j for j in jobs if not os.path.exists(f"{out}/{j['n']}.lat.pt")]
 def norm(vae):
     m=torch.tensor(vae.config.latents_mean).view(1,-1,1,1,1); s=torch.tensor(vae.config.latents_std).view(1,-1,1,1,1); return m,s
 vae=AutoencoderKLWan.from_pretrained('m/vae',torch_dtype=dt); m,s=norm(vae)
