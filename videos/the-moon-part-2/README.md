@@ -35,3 +35,12 @@
 - דמות: AvatarSample_C של VRoid Project (חבילת npm `@v-idol/vidol-agent-sample-c`; שימוש מסחרי ושינויים מותרים לפי הרישיון שבקובץ). הז'קט, הפס בשיער, העיניים, הצעיף והחרב נוספו בקוד.
 - תנועות: Quaternius Universal Animation Library (CC0), דרך HF `Sanami/open-vrma`.
 - קפיצה (`49_04`): The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+## מה השתנה בגרסה 4
+
+כל שוט שיש בו דמות הוא עכשיו מונפש. נשארו כציורים רק תקריבי העיניים, השרשראות מול הירח, השמיים המתנפצים והסיום.
+
+- `act3d/act9.js` (כולל את כל `act.js`): אבא (`dadh`, `hideh`), המפלצת על שלד אנושי (`beast1`, `beastf`, `beasts`, `beastc`, `beast2`, `faceh`), הזיכרון (`field`), הקהל (`crowdh`), היציאה מהאור (`inlight`). להריץ עם `JS=act9`. `SUB=3` מקצר את טשטוש התנועה בשוטים כבדים.
+- `act3d/lip.json`: עוצמת הקול לכל פריים, לתנועת הפה.
+- `mk4.py` בונה את העריכה; התוצאה ב-`edit4.json`.
+- דמויות הקהל: AvatarSample_A של VRoid Project (npm `@v-idol/vidol-agent-sample-a`), לשמור כ-`a.vrm`. אותו רישיון חופשי.

@@ -1,0 +1,1 @@
+export NODE_PATH=$(npm root -g); s=$1; n=$2; rm -rf o/$s; JS=act9 STEP=$(((n-1)/3)) timeout 105 node r.js $s 60 $n ${W:-360} ${H:-640} o/$s > o/$s.log 2>&1; grep -i "ERR \|error" o/$s.log | head -3; ffmpeg -v error -y -i o/$s/%04d.jpg -vf tile=4x1 -frames:v 1 o/$s.jpg
