@@ -25,7 +25,7 @@ async t1_link_lands_in_lobby(){const c='ta'+Date.now()%1e5;const h=await hostOpe
  ok('host sees guest',(await h.evaluate(()=>window.__net().opeers.length))===1);
  ok('no page errors',!g.errs.length&&!h.errs.length,[g.errs,h.errs]);},
 async t2_solo_not_kicked_by_late_join(){const c='tb'+Date.now()%1e5;const h=await L.page(env,'host',{init:RAF});await h.goto(URL0);await sleep(h,4500);await clk(h,'[data-a="menu"]');await sleep(h,600);
- const g=await guestOpen('http://127.0.0.1:8080/index.html?v=94#room-'+c);await sleep(g,7000);await toMenuAndPlay(g);const s0=await st(g);ok('guest solo running',s0.state==='play'&&s0.ovHidden,s0);
+ const g=await guestOpen('http://127.0.0.1:8080/index.html?v=94#room-'+c);await sleep(g,7000);await toMenuAndPlay(g);const s0=await st(g);ok('no local opening inside a room',await g.evaluate(()=>!window.__ms()&&!document.getElementById('msO')));ok('guest solo running',s0.state==='play'&&s0.ovHidden,s0);
  await h.evaluate(c=>window.__net().host(c),c);
  for(let i=0;i<8;i++){await sleep(g,2000);}
  const s1=await st(g);ok('guest joined room in background',s1.rm,s1);ok('guest still playing solo (not thrown to menu)',s1.state==='play'&&s1.ovHidden&&s1.raf>s0.raf,{s0,s1});
