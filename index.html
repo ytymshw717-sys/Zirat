@@ -1857,14 +1857,15 @@ var NRa=null;
 function nrStep(v,I,dt,t){var R=v.nr,L=R.L||(R.L={ph:0,f:2.8,j:[0,0,0],k:0}),e=R.e||(R.e={}),HR=NRH[v.idx]||0,lk=L.k=R.k,st=HR?'':window.__RUN||'ninja',A=HR?HR.run:NRS[st],FD=HR?HR.fid:NRF,IV=I.V/R.k,i;if(!NRa)NRa=[new Float32Array(NRN),new Float32Array(NRN)];var a=NRa[0],b=NRa[1],P=R.P;
  if(L.ww==null)L.ww=I.ww;var going=I.V>.6;L.ww+=((going?1:0)-L.ww)*(1-Math.exp(-(going?26:22)*dt));if(I.V>.6){var dr=Math.atan2(Math.sin(I.rel-(L.rel||0)),Math.cos(I.rel-(L.rel||0)));L.rel=(L.rel||0)+dr*(1-Math.exp(-14*dt));}
  L.f=A.f*(.55+.45*Math.min(1.1,IV/6.4));var o=L.ph;L.ph+=L.f*dt*(L.ww>.03?1:0);if(L.ph>=1){L.ph%=1;L.n=(L.n||0)+1;L.j=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1];}
- if(L.ww>.2||I.sh||L.th!=null||I.busy){L.fg=null;L.fn=.9+Math.random();}else if(L.fg){L.fg.t+=dt;if(L.fg.t>=FD[L.fg.k][0]){L.fg=null;L.fn=1+Math.random()*2.2;}}else{L.fn=(L.fn==null?1.2:L.fn)-dt;if(L.fn<=0){L.fk=((L.fk==null?Math.random()*5|0:L.fk)+1+(Math.random()*3|0))%5;L.fg={k:L.fk,t:0};}}
+ if(L.ww>.2||I.sh||L.th!=null||I.busy){if(L.fg)R.fc=1;L.fg=null;L.fn=.9+Math.random();}else if(L.fg){L.fg.t+=dt;if(L.fg.t>=FD[L.fg.k][0]){L.fg=null;L.fn=1+Math.random()*2.2;}}else{L.fn=(L.fn==null?1.2:L.fn)-dt;if(L.fn<=0){L.fk=((L.fk==null?Math.random()*5|0:L.fk)+1+(Math.random()*3|0))%5;L.fg={k:L.fk,t:0};}}
  if(HR)HR.idle(a,t+(R.t0||(R.t0=Math.random()*20)),L);else nrIdle(a,t,L,st);if(L.fg){var fq=L.fg.t/FD[L.fg.k][0];FD[L.fg.k][1](a,fq,mstep(0,.14,fq)*(1-mstep(.82,1,fq)));}if(L.ww>.01){nrRun(b,st,L,Math.max(IV,1),L.rel||0,A);if(st==='ninja'){var hm=NRa[2]||(NRa[2]=new Float32Array(NRN));nrRun(hm,'human',L,Math.max(IV,1),L.rel||0);for(i=0;i<27;i++)b[i]+=(hm[i]-b[i])*(i<15?.2:.27);}}var wU=Math.max(-.12,Math.min(1.12,motSpr(e,'u',L.ww,4.6,.5,dt)));
  for(i=0;i<NRN;i++){var w=L.ww<=.01?0:(i<6||i>26)?L.ww:wU;P[i]=w?a[i]+(b[i]-a[i])*w:a[i];}
  /* weight: lean into a start, throw the body back when stopping, sink on it */
  var ac=motSpr(e,'a',I.acc||0,3,.36,dt);P[3]+=ac*.32;P[6]+=ac*.16;P[9]+=ac*.1;P[12]-=ac*.25;P[1]-=Math.min(.12,Math.abs(ac)*.1);for(i=0;i<2;i++){P[15+i*6]-=ac*(R.hq[i]?.25:.55);P[16+i*6]+=Math.abs(ac)*.2;}
  var tn=motSpr(e,'t',Math.max(-1,Math.min(1,(I.turn||0)*.09)),2.8,.45,dt);P[5]-=tn*.2;P[8]-=tn*.12;P[10]+=tn*.2;P[13]+=tn*.25;
  /* throw: wound up, snap from the hips up, long follow-through; hands take turns */
- if(I.sh){R.fr=L.th!=null?P.slice.call(R.Q||P):null;R.ft=0;L.th=0;L.hd=L.hd?0:1;L.at=L.at?0:1;}
+ if(I.sh){R.fr=L.th!=null?P.slice.call(R.Q||P):null;R.ft=0;L.th=0;L.hd=L.hd?0:1;L.at=L.at?0:1;R.fa=0;}
+ if(R.fc){R.fc=0;if(R.Q){R.fr=R.Q.slice();R.ft=0;R.fa=1;}} /* cut out of a fidget: blend the whole body, no snap */
  if(L.th!=null){L.th+=dt;var q=L.th/(HR?HR.dur:.46);if(q>=1){L.th=null;}else if(HR)HR.atk(P,q,mstep(-.08,.25,q)*(1-mstep(.62,1,q)),L);else{var h=L.hd,s=h?1:-1,A1=15+h*6,A0=15+(1-h)*6,wt=mstep(-.08,.25,q)*(1-mstep(.6,1,q)),hp=mstep(.04,.28,q),cp=mstep(.1,.44,q),ar=mstep(.2,.6,q),fo=mstep(.2,.6,q),fl=mstep(.44,.82,q),mx=function(k,x){P[k]+=(x-P[k])*wt;},air=Math.sin(Math.min(1,q/.4)*3.1416)*.07*wt;
    P[4]+=wt*s*(.42-.85*hp);P[2]+=wt*(-.1+.3*hp);P[1]+=air-wt*.09*fl;P[6]+=wt*(-.2+.42*cp);P[7]+=wt*s*(.3-.62*cp);P[10]+=wt*s*(.5-1.05*cp);P[9]+=wt*(-.14+.32*cp);P[13]-=wt*s*(1.05-2.1*cp)*.85;P[12]-=wt*(-.2+.45*cp);P[5]-=wt*s*.1*(1-2*hp);
    mx(A1,2.6-1*ar-1*fl);mx(A1+1,.5-.38*ar);mx(A1+2,1.95-1.85*fo);mx(A1+3,.1+.35*fl);mx(A1+4,-.6+1.1*fo);mx(A1+5,1.3-1.25*fo);mx(A0,1.15-2*cp);mx(A0+1,.45);mx(A0+2,.9+.4*cp);mx(A0+5,1.3);
@@ -1879,8 +1880,8 @@ function nrStep(v,I,dt,t){var R=v.nr,L=R.L||(R.L={ph:0,f:2.8,j:[0,0,0],k:0}),e=R
  if(I.tuck>0){cw=I.tuck;P[6]+=.4*cw;P[9]+=.35*cw;P[12]+=.45*cw;for(i=0;i<2;i++){k=15+i*6;P[k]+=(1-P[k])*cw;P[k+1]+=(.25-P[k+1])*cw;P[k+2]+=(1.2-P[k+2])*cw;P[k+5]+=(1.3-P[k+5])*cw;k=27+i*6;P[k+1]+=.42*cw;P[k+2]+=(.3-P[k+2])*cw;P[k]+=((i?.2:-.16)-P[k])*cw;P[k+3]+=(.7-P[k+3])*cw;}}
  for(i=0;i<2;i++)if(R.hq[i]){k=19+i*6;var up2=Math.max(I.cheer||0,I.tuck||0,I.sup!=null?Math.sin(Math.min(1,I.sup/.74)*3.1416):0,!i&&R.hq[1]?I.wave||0:0);P[k]=k4[i*2]+((i?.05:.5)-k4[i*2])*up2;P[k+1]=k4[i*2+1]*(1-up2);}
  if(I.hit>0){var k=I.hit,hs=I.hs||1;P[2]-=.1*k;P[1]-=.07*k;P[3]-=.18*k;P[6]-=.25*k;P[9]-=.2*k;P[7]+=.25*hs*k;P[12]+=.35*k;P[14]+=.2*hs*k;for(i=0;i<2;i++){P[15+i*6]+=.6*k;P[16+i*6]+=.45*k;P[17+i*6]+=.3*k;P[20+i*6]*=1-.8*k;}}
- if(R.fr){R.ft+=dt;var rk=1-mstep(0,.15,R.ft);if(rk<=0)R.fr=null;else for(i=6;i<27;i++)P[i]+=(R.fr[i]-P[i])*rk;}
- if(L.th!=null)R.Q=P.slice();
+ if(R.fr){R.ft+=dt;var rk=1-mstep(0,.15,R.ft);if(rk<=0)R.fr=null;else for(i=R.fa?0:6;i<(R.fa?NRN:27);i++)P[i]+=(R.fr[i]-P[i])*rk;}
+ (R.Q||(R.Q=new Float32Array(NRN))).set(P);
  nrSolve(v,P);var bz=L.ww*(A.sq||(st==='toon'?.07:.03))*-Math.cos(12.566*(L.ph-.16));v.body.scale.set(1-bz*.5,1+bz,1-bz*.5);v.torso.scale.set(1,1,1);}
 
 /* knocked out: thrown back, folds and lies down */
