@@ -1,0 +1,25 @@
+// v145: living hero (ninja): blinking eyes, moods, headband tails and hair that follow late, throw with alternating hands; other heroes untouched; window.__LIVE=0 = old look. node tests/t_living.js
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),os=require('os');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++;};
+const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'zliv-')),'i.html');let h=fs.readFileSync(path.resolve(__dirname,'..','index.html'),'utf8');if(!h.includes('r3dbg:function(){return R3;}'))throw 'debug hook missing';fs.writeFileSync(tmp,h.replace('r3dbg:function(){return R3;}','r3dbg:function(){return R3;},_h:r3hero,_p:r3pose,_sh:function(){return SH;}'));
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const open=async live=>{const p=await b.newPage({viewport:{width:844,height:390}});p.errs=[];p.on('pageerror',e=>p.errs.push(String(e.stack).slice(0,300)));p.on('console',m=>{if(m.type()==='error'&&/THREE|shader/i.test(m.text()))p.errs.push(m.text().slice(0,300));});
+ await p.addInitScript(l=>{window.__LIVE=l;window.__noIntro=1;localStorage.setItem('heroes_arena_save',JSON.stringify({best:9,gold:100,owned:[...Array(20).keys()],lv:{},stars:{},tr:{},cl:{},dm:30,sk:{},so:{},ui:{s:[0],m:'survive',mp:0,d:1}}));},live);
+ await p.goto('file://'+tmp);await p.waitForTimeout(3000);for(const a of ['legal','menu','cat:md','sm:survive','play']){await p.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');e&&e.click();},a);await p.waitForTimeout(400);}
+ await p.waitForFunction(()=>window.__arena().state==='play'&&G3.r3dbg()&&G3.r3dbg().sc,null,{timeout:60000});await p.waitForTimeout(500);return p;};
+const p=await open(1);
+const r=await p.evaluate(()=>{const CH=window.__arena().CH;let T=5000;const mk=i=>{const ch=Object.assign({},CH[i]);ch.idx=i;ch.skn=0;const pl={x:480,y:270,r:14,ch,fx:1,fy:0,dir:1,walk:0,hp:100,mhp:100,i:9,atk:0,shN:0,sup:0,flash:0},e=G3._h({t:'q'+Math.random()},ch);G3.r3dbg().sc.add(e.g);return {pl,e};};
+ const step=(o,n,f)=>{for(let i=0;i<n;i++){T+=1/60;f&&f(o,i);G3._p(o.e,o.pl,T,false);}};
+ const D4=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z,a.w-b.w),o={},A=mk(0),B=mk(0);o.live=[...Array(20).keys()].filter(i=>{const q=mk(i),l=!!q.e.v.live;q.e.g.parent.remove(q.e.g);return l;});o.own=A.e.v.live.U!==B.e.v.live.U;
+ const U=A.e.v.live.U,nan=()=>Object.values(U).some(u=>u.value&&u.value.toArray&&u.value.toArray().some(x=>!isFinite(x)));
+ let bl=0,was=0,lk=new Set();step(A,60*20,()=>{const l=U.lvA.value.x>.9;if(l&&!was)bl++;was=l;lk.add(Math.round(U.lvA.value.w*5));});o.blinks=bl;o.looks=lk.size;
+ step(A,20);const q0=U.lvQ.value.clone();let far=0,hair=0;step(A,60,(a)=>{a.pl.x+=a.pl.ch.sp/60;a.pl.walk+=.16;far=Math.max(far,D4(U.lvQ.value,q0));});o.slant0=0;step(A,30,()=>{hair=Math.max(hair,U.lvH.value.length());far=Math.max(far,D4(U.lvQ.value,q0));});o.far=+far.toFixed(2);o.hair=+hair.toFixed(3);
+ step(A,60);A.pl.flash=.2;step(A,8);o.hurtLid=+U.lvA.value.x.toFixed(2);A.pl.flash=0;step(A,60);
+ const hands=[];for(let s=0;s<4;s++){A.pl.atk=.15;A.pl.shN++;let m=[0,0];const z=[0,1].map(j=>A.e.v.arms[j].rotation.x);step(A,30,()=>{A.pl.atk=Math.max(0,A.pl.atk-1/60);[0,1].forEach(j=>m[j]=Math.min(m[j],A.e.v.arms[j].rotation.x-z[j]));});hands.push(m[0]<m[1]?0:1);}o.hands=hands.join('');
+ const Q=[0,1].map(()=>null);let jp=0;const V=new THREE.Vector3();step(A,120,(a,i)=>{if(i%14===0){a.pl.atk=.15;a.pl.shN++;}a.pl.atk-=1/60;a.e.g.updateMatrixWorld(true);[0,1].forEach(j=>{const p=a.e.v.arms[j].localToWorld(V.set(0,-.5,0)).clone().sub(a.e.g.position);if(Q[j])jp=Math.max(jp,p.distanceTo(Q[j]));Q[j]=p;});});o.fastJump=+jp.toFixed(2);step(A,60);A.pl.atk=0;
+ A.pl.hp=0;step(A,30);A.pl.hp=100;A.pl.x=100;step(A,60);o.nan=nan();step(A,1,()=>{T+=5;});o.nan2=nan();
+ const t0=performance.now();step(A,3000);o.msLive=+((performance.now()-t0)/3000).toFixed(4);const C=mk(1),t1=performance.now();step(C,3000);o.msOld=+((performance.now()-t1)/3000).toFixed(4);return o;});
+console.log('     '+JSON.stringify(r));
+ok(r.live.join()==='0','only the ninja is changed');ok(r.own,'two ninjas have separate faces');ok(r.blinks>=4&&r.blinks<=16,'blinks '+r.blinks+' times in 20 s');ok(r.looks>=3,'eyes look around');ok(r.far>.1,'headband tails move when running');ok(r.hair>.01,'hair bends when stopping');ok(r.hurtLid>.7,'eyes squeeze when hurt');ok(r.hands==='0101'||r.hands==='1010','hands take turns: '+r.hands);ok(r.fastJump<.34,'quick fire: hands never jump, biggest step '+r.fastJump);ok(!r.nan&&!r.nan2,'no broken numbers after death, teleport and a long pause');ok(r.msLive-r.msOld<.25,'extra work per frame '+(r.msLive-r.msOld).toFixed(3)+' ms');
+await p.waitForTimeout(500);ok(!p.errs.length,'no errors '+(p.errs[0]||''));await p.close();
+const q=await open(0);ok(await q.evaluate(()=>{const ch=Object.assign({},window.__arena().CH[0]);ch.idx=0;ch.skn=0;return !G3._h({t:1},ch).v.live;}),'__LIVE=0 gives the old hero');ok(!q.errs.length,'no errors when off '+(q.errs[0]||''));
+await b.close();console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);})();
