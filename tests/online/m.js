@@ -21,6 +21,7 @@ async function streamCheck(g,h,label){const lq=()=>g.evaluate(()=>window.__net()
 const tests={
 async t1_link_lands_in_lobby(){const c='ta'+Date.now()%1e5;const h=await hostOpen(c);const g=await guestOpen(await linkOf(h,c));
  const j=await waitRm(g,40000);ok('guest joined via link',j);await g.waitForFunction(()=>!!document.querySelector('#ov [data-main]'),null,{timeout:30000}).catch(()=>{});await sleep(g,800);let s=await st(g);
+ /* the loading screen has no chip: wait for the menu behind it */await g.waitForFunction(()=>!document.querySelector('#ov [data-sp]')&&/מחובר לחבר/.test((document.getElementById('netChip')||{}).textContent||''),null,{timeout:10000}).catch(()=>{});s=await st(g);
  ok('guest is in LOBBY (menu), not room screen',s.state==='menu'&&s.menuV&&!s.roomBox,s);ok('chip shows connected',/מחובר לחבר/.test(s.chip),s);
  ok('host sees guest',(await h.evaluate(()=>window.__net().opeers.length))===1);
  ok('no page errors',!g.errs.length&&!h.errs.length,[g.errs,h.errs]);},
