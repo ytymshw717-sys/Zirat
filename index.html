@@ -3515,7 +3515,7 @@ function shBody(m,st){var T=R3.T,g=new THREE.Group(),u=g.userData;
  return g;}
 function r3shotMake(k,st){st=st||DSTY;var g=new THREE.Group(),body=shBody(k,st);g.add(body);var u=g.userData=body.userData;u.body=body;
  if(fx2())r3solid(body,k,st);if(u.trail){var tr=r3trail(st.tr);if(u.sol)tr.material=r3tailMat(st.g);g.add(tr);u.tr=tr;}if(fx2()){var gs=new THREE.Mesh(R3.T.disc,r3mat('#1a1440',true,.26));gs.rotation.x=-Math.PI/2;gs.scale.set(.15,.15,1);g.add(gs);u.gs=gs;}g.traverse(function(o){o.castShadow=false;});return g;}
-/* ---------- v142: solid shots, crisp short hits. window.__FX=0 = the old look ---------- */
+/* ---------- v143: solid shots, crisp short hits. window.__FX=0 = the old look ---------- */
 function fx2(){return window.__FX!==0;}
 /* hit flash: a tenth of a second and never full white, so the hero stays readable. Long fire re-triggers it instead of holding it */
 function fxFlash(e,raw,dt){raw=raw||0;if(raw>(e.flP||0)+.001&&!(e.flT<.11))e.flT=0;else if(e.flT!=null)e.flT+=dt;e.flP=raw;if(!(e.flT<.1))return 0;var k=1-e.flT/.1;return .5*k;}
@@ -7415,7 +7415,7 @@ var NetP=(function(){
   function rsend(dst,o){if(o.t!=='peers'&&o.t!=='sn')nlog('>relay '+o.t+' '+sh(dst));S.send({type:'CANDIDATE',dst:dst,payload:{candidate:{candidate:'',sdpMid:'0',sdpMLineIndex:0},type:'data',connectionId:'zr',relay:o}});}
   function drop(id){var c=cl[id];if(!c)return;delete cl[id];try{c.ch&&c.ch.close();}catch(e){}try{c.pc.close();}catch(e){}}
   function snap(){var l=[{p:me,d:mine}];for(var k in cl)if(cl[k].ok)l.push({p:k,d:cl[k].d});for(var q in rl)l.push({p:q,d:rl[q].d});return l;}
-  function push(){if(!alive)return;var now=Date.now();for(var q in rl)if(now-rl[q].seen>12000)delete rl[q];var l=snap(),s=J({t:'peers',l:l});for(var k in cl){var c=cl[k];if(c.ok&&c.ch&&c.ch.readyState==='open')try{c.ch.send(s);}catch(e){}}
+  var psT=0;function push(){if(!alive)return;var now=Date.now();if(NG.on&&now-psT<500)return;psT=now;   /* during a shared match the snapshots carry everything: the room list only has to say who is here */for(var q in rl)if(now-rl[q].seen>12000)delete rl[q];var l=snap(),s=J({t:'peers',l:l});for(var k in cl){var c=cl[k];if(c.ok&&c.ch&&c.ch.readyState==='open')try{c.ch.send(s);}catch(e){}}
    if(now-rlT>=250){rlT=now;for(var q2 in rl)rsend(q2,{t:'peers',l:l});}if(cb)try{cb(list2peers(l,me));}catch(e){}}
   var tick=setInterval(push,100);
   function onSig(m){var src=m.src;if(!src)return;
@@ -7445,7 +7445,7 @@ var NetP=(function(){
   R={net:1,isHost:true,code:code,max:MAX,me:me,
    onPeers:function(f){cb=f;push();},onEnd:function(){},onTry:function(f){tryCb=f;},onMsg:function(f){msgCb=f;},
    via:function(id){return cl[id]&&cl[id].ok?'d':rl[id]?'r':'';},
-   send:function(id,o,fast){var c=cl[id];if(c&&c.ok){var ch=fast&&c.u&&c.u.readyState==='open'?c.u:c.ch;if(ch&&ch.readyState==='open'){if(fast&&ch.bufferedAmount>65536)return false;try{ch.send(J(o));return true;}catch(e){}}return false;}if(rl[id]){rsend(id,o);return true;}return false;},
+   send:function(id,o,fast){var c=cl[id];if(c&&c.ok){var ch=fast&&c.u&&c.u.readyState==='open'?c.u:c.ch;if(ch&&ch.readyState==='open'){if(fast&&ch.bufferedAmount>16384)return false;try{ch.send(J(o));return true;}catch(e){}}return false;}if(rl[id]){rsend(id,o);return true;}return false;},
    presence:function(o){mine=o;},
    leave:function(){if(!alive)return;alive=false;clearInterval(tick);if(rcT)clearTimeout(rcT);document.removeEventListener('visibilitychange',onVis);var s=J({t:'end'});for(var k in cl){try{cl[k].ch&&cl[k].ch.send(s);}catch(e){}}for(var q in rl)rsend(q,{t:'end'});setTimeout(function(){for(var k in cl)drop(k);},300);S.close();}};
   return R;
@@ -7472,7 +7472,7 @@ var NetP=(function(){
      if(away&&pc.localDescription&&!window.__NODIRECT){nlog('>OFFER again');S.send({type:'OFFER',dst:hostId,payload:{sdp:pc.localDescription,type:'data',connectionId:'dc_'+rid()}});myC.forEach(function(k){S.send({type:'CANDIDATE',dst:hostId,payload:{candidate:k,type:'data'}});});}}
     R={net:1,isHost:false,code:code,max:x.max||MAX,me:me,_end:null,relay:viaRelay,
      onPeers:function(f){cb=f;},onEnd:function(f){R._end=f;},onMsg:function(f){msgCb=f;},relayed:function(){return !direct();},
-     send:function(o,fast){if(direct()){var c2=fast&&u&&u.readyState==='open'?u:ch;if(fast&&c2.bufferedAmount>65536)return false;try{c2.send(J(o));return true;}catch(e){}return false;}if(relay&&!gone){rsend(o);return true;}return false;},
+     send:function(o,fast){if(direct()){var c2=fast&&u&&u.readyState==='open'?u:ch;if(fast&&c2.bufferedAmount>16384)return false;try{c2.send(J(o));return true;}catch(e){}return false;}if(relay&&!gone){rsend(o);return true;}return false;},
      presence:function(o){if(direct()){try{ch.send(J({t:'p',d:o}));}catch(e){}}else if(relay&&!gone){var n=Date.now();if(n-rpT>=250){rpT=n;rsend({t:'p',d:o});}}},
      leave:function(){gone=true;stopT();try{ch.send(J({t:'bye'}));}catch(e){}if(relay)rsend({t:'bye'});setTimeout(function(){try{ch.close();}catch(e){}try{pc.close();}catch(e){}S.close();},150);}};
     res(R);return;}
@@ -7500,7 +7500,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='142',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='143',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
@@ -7576,10 +7576,26 @@ function ngA(n){switch(n){case 'ps':return ps;case 'enemies':return enemies;case
 function ngSA(n,v){switch(n){case 'ps':ps=v;break;case 'enemies':enemies=v;break;case 'tbots':tbots=v;break;case 'structs':structs=v;break;case 'shots':shots=v;break;case 'eshots':eshots=v;break;case 'drops':drops=v;break;case 'chests':chests=v;break;case 'allies':allies=v;break;case 'dly':dly=v;break;case 'bolts':bolts=v;break;case 'acid':acid=v;break;}}
 function ngO(n){switch(n){case 'zone':return zone;case 'gas':return gas;case 'bl':return bl;case 'safeS':return safeS;case 'tmark':return tmark;}return null;}
 function ngSO(n,v){switch(n){case 'zone':zone=v;break;case 'gas':gas=v;break;case 'bl':bl=v;break;case 'safeS':safeS=v;break;case 'tmark':tmark=v;break;}}
-function ngGlob(){return {sc:score,wv:wave,gl:goal,bn:banner,bt:bannerText,sk:shake,sf:sflash,bs:bscore,gm:gems,gg:gemGoal,rg:rgem,ho:hot,mc:mClk,tk:tko,tt:tTime,ts:tSudden,hs:HSTOP,gT:gT,cn:coins,st:state,up:UP};}
+function ngR3(v){return typeof v==='number'?Math.round(v*1000)/1000:v;}
+function ngGlob(){var g={sc:score,wv:wave,gl:goal,bn:banner,bt:bannerText,sk:shake,sf:sflash,bs:bscore,gm:gems,gg:gemGoal,rg:rgem,ho:hot,mc:mClk,tk:tko,tt:tTime,ts:tSudden,hs:HSTOP,gT:gT,cn:coins,st:state,up:UP};for(var k in g)g[k]=ngR3(g[k]);return g;}
 function ngSetGlob(g){if(!g)return;score=g.sc|0;wave=g.wv|0;goal=g.gl|0;if(!(NG.side===1&&banner>0&&/הופלת/.test(bannerText))){banner=+g.bn||0;bannerText=g.bt||'';}shake=Math.max(shake,+g.sk||0);sflash=Math.max(sflash,+g.sf||0);if(g.bs)bscore=g.bs;gems=g.gm|0;gemGoal=g.gg|0;rgem=+g.rg||0;hot=+g.ho||0;mClk=+g.mc||0;if(g.tk)tko=NG.side===1?[g.tk[1],g.tk[0]]:g.tk;tTime=+g.tt||0;tSudden=!!g.ts;gT=+g.gT||0;if(g.up)UP=g.up;if(g.cn!=null&&g.cn!==coins){coins=g.cn|0;try{cnEl.textContent=coins;}catch(e){}}try{if(scEl.textContent!==String(score))scEl.textContent=score;}catch(e){}NG.st=g.st||'play';}
 /* ---- playout clock: the other side's timestamps -> ours. o = near-minimum offset, j = how late messages usually are (wifi bursts) ---- */
 function ngClk(c,off){if(c.o==null||off<c.o)c.o=off;else c.o+=(off-c.o)*.001;var j=off-c.o;c.j=c.j==null?j:c.j+(j-c.j)*(j>c.j?.25:.03);}
+/* friend side: which host moment to draw. Behind the newest snapshot by one whole interval (to always have a next point to walk to) + the usual lateness; it runs evenly and only drifts to its target, so changes in the network never show as jumps */
+function ngPlay(now){var C=NG.ck||{};if(C.o==null){NG.rt=null;return;}var D=Math.max(30,Math.min(500,(C.iv||50)+2.5*(C.j||0)+12)),T=now-C.o-D,el=now-(NG.rn||now);NG.rn=now;
+ if(NG.rt==null||Math.abs(T-NG.rt-el)>300){NG.rt=T;return;}NG.rt+=el*Math.max(.85,Math.min(1.15,1+(T-NG.rt-el)/400));}
+/* ---- small snapshots: only what changed since the last snapshot this friend confirmed (k in his messages). Whole = several network packets, lost if one is lost; small = one packet ---- */
+function ngEq(a,b){return a===b||(a&&b&&typeof a==='object'&&typeof b==='object'&&JSON.stringify(a)===JSON.stringify(b));}
+function ngDf(a,b){var d={},n=0,x=[];for(var k in a)if(!ngEq(a[k],b[k])){d[k]=a[k]===undefined?null:a[k];n++;}for(k in b)if(!(k in a))x.push(k);if(x.length){d.$x=x;n++;}return n?d:null;}
+function ngPt(b,d){var o={},k;for(k in b)o[k]=b[k];if(d){for(k in d)if(k!=='$x')o[k]=d[k];(d.$x||[]).forEach(function(q){delete o[q];});}return o;}
+function ngDelta(S,B){var D={t:'sn',q:S.q,ht:S.ht,b:B.q,a:{}},g=ngDf(S.g,B.g),o=ngDf(S.o,B.o);if(g)D.g=g;if(o)D.o=o;
+ NGA.forEach(function(n){var L=S.a[n],P=B.a[n]||[],m={};if(!L.length)return;P.forEach(function(e){if(e&&e.$i!=null)m[e.$i]=e;});
+  D.a[n]=L.map(function(e){var p=e&&m[e.$i];if(!p)return e;var d=ngDf(e,p);if(!d)return e.$i;d.$i=e.$i;d.$d=1;return d;});});return D;}
+function ngWhole(D,B){var S={t:'sn',q:D.q,ht:D.ht,ev:D.ev,a:{},g:ngPt(B.g,D.g),o:ngPt(B.o,D.o)};
+ NGA.forEach(function(n){var m={};(B.a[n]||[]).forEach(function(e){if(e&&e.$i!=null)m[e.$i]=e;});
+  S.a[n]=(D.a[n]||[]).map(function(e){if(typeof e==='number')return m[e]||null;if(!e||!e.$d)return e;if(!m[e.$i])return null;var o=ngPt(m[e.$i],e);delete o.$d;return o;});});return S;}
+function ngKeep(H,S){H[S.q]={q:S.q,a:S.a,g:JSON.parse(JSON.stringify(S.g||{})),o:S.o||{}};for(var k in H)if(+k<S.q-45)delete H[k];}
+function ngEvAdd(A,E){A.fx=A.fx.concat(E.fx).slice(-40);A.fl=A.fl.concat(E.fl).slice(-16);A.pt=A.pt.concat(E.pt).slice(-24);A.sd=A.sd.concat(E.sd).slice(-10);return A;}
 /* a friend's hero on the host: positions are played back from a short buffer, so bursts arrive as smooth walking instead of freeze-and-jump */
 function ngPos(N,tpMin){var B=N.buf;if(!B||!B.length||N.ck==null)return null;var now=performance.now(),C=N.ck,D=Math.max(25,Math.min(300,(N.iv||45)+2.5*(C.j||0)+10)),t=now-C.o-D,i,a=null,b=null;
  for(i=B.length-1;i>=0;i--){if((B[i].tp|0)<tpMin)break;if(B[i].t<=t){a=B[i];b=B[i+1]||null;break;}b=B[i];}
@@ -7612,10 +7628,10 @@ function ngHostWant(){return !!(rm&&rm.net&&rm.isHost&&rm.send&&opeers.length&&m
 function ngAddPeers(vs){NG.vs=vs?1:0;NG.sides={};NG.mp=[];NG.vsB=[];NG.gone={};NG.pl={};opeers.forEach(function(q,qi){var s=q.presence||{};if(NG.mp.length>=5)return;var sd=vs?(qi%2===0?1:0):0;NG.sides[q.peer]=sd;NG.mp.push(q.peer);
  if(sd===1){var hB=CH[s.h|0]?s.h|0:0;NG.vsB.push({peer:q.peer,h:hB,k:s.k|0,nm:String(s.nm||CH[hB].nk).slice(0,14),lm:Math.max(1,Math.min(2,+s.lm||1)),lv:s.lv|0});NG.pl[q.peer]={x:0,y:0,tp:0,ac:0,sc:0,uc:0,gc:0,t:Date.now()};return;}var h=CH[s.h|0]?s.h|0:0,k=s.k|0,lm=Math.max(1,Math.min(2,+s.lm||1));
  var p=mkPlayer(0);p.i=ps.length;p.ch=skinnedK(h,k);p.ch.idx=h;p.ch.skn=k;p.lm=lm;p.mhp=p.hp=Math.round(p.ch.hp*lm);p.nlv=s.lv|0;p.net=q.peer;p.nm=String(s.nm||p.ch.nk).slice(0,14);p.x=ps[0].x+44*p.i;p.y=ps[0].y;p.tpN=0;ps.push(p);NG.pl[q.peer]={x:p.x,y:p.y,tp:0,ac:0,sc:0,uc:0,gc:0,t:Date.now()};});}
-function ngHostBegin(){NG.on=1;NG.host=1;NG.cli=0;NG.acc={fx:[],fl:[],pt:[],sd:[]};NG.snd=[];NG.sT=0;NG.rT=0;NG.seen=new WeakSet();fl.forEach(function(f){NG.seen.add(f);});parts.forEach(function(f){NG.seen.add(f);});
+function ngHostBegin(){NG.on=1;NG.host=1;NG.cli=0;NG.acc={fx:[],fl:[],pt:[],sd:[]};NG.snd=[];NG.sT=0;NG.rT=0;NG.hs={};NG.pe={};NG.seen=new WeakSet();fl.forEach(function(f){NG.seen.add(f);});parts.forEach(function(f){NG.seen.add(f);});
  ps.forEach(function(p){if(p.net){p._lx=p.x;p._ly=p.y;p._ix=p.x;p._iy=p.y;}});
  NG.mp.forEach(function(id){var gs={t:'gs',m:mode,sg:stage,wi:WI,df:dfi,W:W,H:H,hn:String(sv.nm||'').slice(0,14),hh:ps[0]?ps[0].ch.idx:0,vs:NG.vs,sd:NG.sides[id]|0};try{rm.send(id,gs);}catch(e){}});
- var s0=ngSnap(true);NG.mp.forEach(function(id){try{rm.send(id,s0);}catch(e){}});NG.sT=0;}
+ var s0=ngSnap(true);ngKeep(NG.hs,s0);NG.mp.forEach(function(id){try{rm.send(id,s0);}catch(e){}});NG.sT=0;}
 function ngInp(pl){var N=NG.pl[pl.net];if(!N)return {x:0,y:0,a:false,s:false,u:false,g:false};
  if(Math.hypot(pl.x-(pl._ix==null?pl.x:pl._ix),pl.y-(pl._iy==null?pl.y:pl._iy))>50)pl.tpN=(pl.tpN||0)+1;
  var m0=Math.hypot(pl.kx||0,pl.ky||0);if(m0>(pl._km1||0)+40){pl.kn=(pl.kn||0)+1;pl.kix=Math.round(pl.kx);pl.kiy=Math.round(pl.ky);}pl._km0=m0;pl._km1=m0;   /* moved by the game (respawn, goal reset…): the friend must jump there too */
@@ -7653,14 +7669,19 @@ function ngHostFrame(dt){if(!NG.on||!NG.host)return;
  if(!rm){ngStop();return;}
  for(var i=0;i<fxq.length&&NG.acc.fx.length<40;i++){var v=ngV(fxq[i],1);if(v)NG.acc.fx.push(v);}
  for(i=0;i<fl.length;i++){var f=fl[i];if(NG.seen.has(f))continue;NG.seen.add(f);if(NG.acc.fl.length<16)NG.acc.fl.push(ngV(f,1));}
- for(i=0;i<parts.length;i++){var q=parts[i];if(NG.seen.has(q))continue;NG.seen.add(q);if(NG.acc.pt.length<60)NG.acc.pt.push([Math.round(q.x),Math.round(q.y),Math.round(q.vx),Math.round(q.vy),Math.round(q.life*100)/100,q.c,q.r||0]);}
+ for(i=0;i<parts.length;i++){var q=parts[i];if(NG.seen.has(q))continue;NG.seen.add(q);if(NG.acc.pt.length<24)NG.acc.pt.push([Math.round(q.x),Math.round(q.y),Math.round(q.vx),Math.round(q.vy),Math.round(q.life*100)/100,q.c,q.r||0]);}
  if(NG.snd.length){NG.acc.sd=NG.acc.sd.concat(NG.snd).slice(-10);NG.snd=[];}
  var alive={},tn=Date.now();opeers.forEach(function(q){alive[q.peer]=1;});
  NG.mp.slice().forEach(function(id){if(alive[id]){delete NG.gone[id];return;}if(!NG.gone[id])NG.gone[id]=tn;else if(tn-NG.gone[id]>9000)ngDrop(id);});   /* a short drop (switching to the backup path) is not a leave */
  var fr=Math.max(0,1-10*Math.min(dt,.034));ps.forEach(function(p){if(!p.net)return;   /* the game runs in steps of up to 1/30 s */var m=Math.hypot(p.kx||0,p.ky||0);if(m>(p._km0||0)*fr+40){p.kn=(p.kn||0)+1;p.kix=Math.round(p.kx);p.kiy=Math.round(p.ky);}p._km1=m;p._lx=p.x;p._ly=p.y;});
  var nw=performance.now();if(nw<NG.sT)return;
- var rel=false;NG.mp.forEach(function(id){if(rm.via&&rm.via(id)==='r')rel=true;});NG.sT=nw+(rel?220:66);
- var S=ngSnap(false);NG.mp.forEach(function(id){if(!NG.gone[id])try{rm.send(id,S,true);}catch(e){}});
+ NG.sT=nw-(NG.sT||0)>50?nw+50:NG.sT+50;
+ var S=ngSnap(false),E0=S.ev;ngKeep(NG.hs,S);
+ NG.mp.forEach(function(id){if(NG.gone[id])return;var N=NG.pl[id]||{},Q=NG.pe[id]||(NG.pe[id]={t:0,ev:{fx:[],fl:[],pt:[],sd:[]}});ngEvAdd(Q.ev,E0);
+  /* each friend has his own pace: one on the slow backup path no longer slows the rest */
+  if(nw<Q.t)return;var B=N.k?NG.hs[N.k]:null;Q.t=nw+(rm.via&&rm.via(id)==='r'?210:B?0:58);
+  var M=B?ngDelta(S,B):{t:'sn',q:S.q,ht:S.ht,a:S.a,o:S.o,g:S.g};if(Q.ev.fx.length||Q.ev.fl.length||Q.ev.pt.length||Q.ev.sd.length)M.ev=Q.ev;
+  try{rm.send(id,M,true);}catch(e){}Q.ev={fx:[],fl:[],pt:[],sd:[]};});
  if(!NG.mp.length){NG.on=0;NG.host=0;}}
 function ngHostIdle(){if(!NG.on||!NG.host||!rm)return;var n=Date.now();if(n-NG.rT<400)return;NG.rT=n;var S={t:'sn',q:++NG.sq,ht:Math.round(performance.now()),a:null,g:ngGlob(),ev:{fx:[],fl:[],pt:[],sd:[]}};NG.mp.forEach(function(id){try{rm.send(id,S,true);}catch(e){}});}
 function ngEnd(why){if(!NG.on)return;
@@ -7678,12 +7699,15 @@ function ngInvite(gs){ngInvClr();NG.inv={gs:gs,f:null};if(state==='menu'){NG.inv
 function ngCliMsg(x){if(!x)return;
  if(x.t==='gs'){if(!NG.cli&&!ngIdle()){ngInvite(x);return;}ngCliStart(x);return;}
  if(!NG.cli){if(NG.inv){if(x.t==='sn'&&x.f)NG.inv.f=x;else if(x.t==='ge')ngInvClr();}return;}
- if(x.t==='sn'){NG.rx=Date.now();if((x.q|0)<=(NG.lq|0))return;NG.lq=x.q|0;if(x.ht!=null)ngClk(NG.ck,performance.now()-x.ht);NG.pend.push(x);if(NG.pend.length>14)ngApply(NG.pend.shift(),performance.now());}
+ if(x.t==='sn'){NG.rx=Date.now();if((x.q|0)<=(NG.lq|0))return;
+  if(x.b){var B0=NG.hs[x.b];if(!B0)return;x=ngWhole(x,B0);}NG.lq=x.q|0;if(x.a){ngKeep(NG.hs,x);NG.k=x.q|0;}
+  if(x.ht!=null){var C0=NG.ck;ngClk(C0,performance.now()-x.ht);if(x.a){var g0=x.ht-(C0.lh||0);if(C0.lh&&g0>5&&g0<600){C0.iv=C0.iv||50;C0.iv+=(g0-C0.iv)*(g0>C0.iv?.3:.05);}C0.lh=x.ht;}else C0.lh=0;}
+  NG.pend.push(x);if(NG.pend.length>22)ngApply(NG.pend.shift(),performance.now());}
  else if(x.t==='ge'){var w=x.w,ab=x.ab;ngStop();if(state==='pause')state='play';if(state!=='play')return;if(ab){netMsg='';menu();netToast('👋 המארח יצא מהמשחק');return;}score=x.sc|0;wave=x.wv|0;if(w)victory();else gameOver();}}
 function ngCliStart(x){
  ngInvClr();
  if(state==='play'||state==='pause'||state==='shop'){state='menu';try{releaseAll();}catch(e){}}
- NG.on=1;NG.cli=1;NG.host=0;NG.O={};NG.pend=[];NG.lq=0;NG.sq=0;NG.rx=Date.now();NG.vs=x.vs?1:0;NG.side=x.sd|0;NG.mySid=0;NG.ac=NG.sc=NG.uc=NG.gc=0;NG.kp={};NG.hn=x.hn||'';NG.me=rm&&rm.me||'';NG.iT=0;NG.rT=0;NG.ivA=90;NG.last=0;NG.lht=0;NG.ck={};NG.st='play';NG.lost=0;
+ NG.on=1;NG.cli=1;NG.host=0;NG.O={};NG.pend=[];NG.lq=0;NG.sq=0;NG.rx=Date.now();NG.vs=x.vs?1:0;NG.side=x.sd|0;NG.mySid=0;NG.ac=NG.sc=NG.uc=NG.gc=0;NG.kp={};NG.hn=x.hn||'';NG.me=rm&&rm.me||'';NG.iT=0;NG.rT=0;NG.ivA=90;NG.last=0;NG.lht=0;NG.ck={};NG.hs={};NG.k=0;NG.rt=null;NG.rn=0;NG.ra=null;NG.st='play';NG.lost=0;
  mode=x.m;stage=x.sg==null?-1:x.sg;if(DF[x.df])dfi=x.df;NG.wiF=x.wi|0;np=1;
  try{start();}catch(e){}
  if(state!=='play'){ngStop();return;}
@@ -7697,7 +7721,7 @@ function ngDec(v,refs){if(v==null||typeof v!=='object')return v;
  var o={};for(var k in v)o[k]=ngDec(v[k],refs);return o;}
 function ngRes(o,depth){if(!o||typeof o!=='object'||depth>3)return o;for(var k in o){var v=o[k];if(v&&typeof v==='object'){if(v.$r!=null)o[k]=NG.O[v.$r]||null;else if(!v.isObject3D)ngRes(v,depth+1);}}return o;}
 function ngApply(S,now){
- if(S.g)ngSetGlob(S.g);
+ if(S.g)ngSetGlob(JSON.parse(JSON.stringify(S.g)));
  if(S.f){obs=S.f.obs.map(function(o){return ngDec(o,[]);});bushes=S.f.bu.map(function(o){return ngDec(o,[]);});}
  var ev=S.ev||{};
  (ev.fx||[]).forEach(function(f){fxq.push(ngDec(f,[]));});
@@ -7715,6 +7739,7 @@ function ngApply(S,now){
    var refs=[];for(var k in enc){if(k==='$i')continue;var v=ngDec(enc[k],refs);
     if(NGI[k]&&typeof v==='number'&&!fresh&&typeof o[k]==='number'&&!(k==='x'&&Math.abs(v-o[k])>140)&&!(k==='y'&&Math.abs(v-o[k])>140)){o['_f'+k]=segF&&typeof o['_t'+k]==='number'?o['_t'+k]:o[k];o['_t'+k]=v;}
     else{o[k]=v;if(NGI[k]){delete o['_f'+k];delete o['_t'+k];}}}
+   if(n==='shots'||n==='eshots'){o._bx=+enc.x;o._by=+enc.y;}
    o._t0=now;out.push(o);});
   if(n==='ps')out.unshift(me);
   ngSA(n,out);});
@@ -7733,15 +7758,16 @@ function ngApply(S,now){
  if(NG.side===1){var foes=ps.filter(function(o){return o!==me;}).concat(tbots),mates=enemies.filter(function(o){return o.t==='hero';}),mons=enemies.filter(function(o){return o.t!=='hero';});
   foes.forEach(function(o){o.t='hero';if(o.maxhp==null||o.mhp!=null)o.maxhp=o.mhp||o.maxhp;if(!o.net&&!o.bot)o.nm=NG.hn||o.nm;});mates.forEach(function(o){if(o.mhp==null)o.mhp=o.maxhp;});
   ps=[me];tbots=mates;enemies=mons.concat(foes);}}
-function ngLerp(now){var iv=Math.max(40,Math.min(400,NG.ivA)),rt=NG.ra!=null&&NG.lht&&NG.ck&&NG.ck.o!=null?now-NG.ck.o-Math.max(15,Math.min(300,2.5*(NG.ck.j||0)+15)):null,aR=rt==null?null:Math.max(0,(rt-NG.ra)/Math.max(1,NG.lht-NG.ra));
+function ngLerp(now){var iv=Math.max(40,Math.min(400,NG.ivA)),rt=NG.ra!=null&&NG.lht?NG.rt:null,sg=Math.max(20,NG.lht-NG.ra),aR=rt==null?null:Math.max(0,(rt-NG.ra)/Math.max(1,NG.lht-NG.ra)),aX=sg<400?1+80/sg:1;   /* aX: when the next snapshot is late or lost, keep walking up to 80 ms instead of stopping */
  NGA.forEach(function(n){ngA(n).forEach(function(o){if(o===ps[0]||o._t0==null)return;var a=aR!=null&&o._t0===NG.last?aR:Math.min(1.25,(now-o._t0)/iv);
+  if((n==='shots'||n==='eshots')&&typeof o.vx==='number'&&o._bx!=null&&rt!=null){var ts=Math.max(-.05,Math.min(.25,(rt-NG.lht+50)/1000));o.x=o._bx+o.vx*ts;o.y=o._by+(o.vy||0)*ts;return;}
   if((n==='shots'||n==='eshots')&&typeof o.vx==='number'&&o._tx!=null){var tt=(now-o._t0)/1000;o.x=o._tx+o.vx*tt;o.y=o._ty+(o.vy||0)*tt;return;}
-  for(var k in NGI){var f=o['_f'+k];if(f==null)continue;var t=o['_t'+k];o[k]=f+(t-f)*Math.min(1,a);}});});}
+  for(var k in NGI){var f=o['_f'+k];if(f==null)continue;var t=o['_t'+k];o[k]=f+(t-f)*Math.min(k==='x'||k==='y'||k==='walk'?aX:1,a);}});});}
 function ngCliUpdate(dt){
  var now=performance.now();
  /* playout: draw the host world a little in the past (rt, host clock). The next snapshot is taken in when rt reaches the previous one, then everything walks to it exactly by its time */
- var C=NG.ck||{};NG.rt=C.o==null?null:now-C.o-Math.max(15,Math.min(300,2.5*(C.j||0)+15));
- while(NG.pend.length){var S=NG.pend[0];if(NG.rt!=null&&S.ht!=null&&S.a&&!S.f&&NG.lht&&NG.rt<NG.lht&&NG.pend.length<10)break;NG.pend.shift();try{ngApply(S,now);}catch(e){}}
+ ngPlay(now);
+ while(NG.pend.length){var S=NG.pend[0];if(NG.rt!=null&&S.ht!=null&&S.a&&!S.f&&NG.lht&&NG.rt<NG.lht&&NG.pend.length<16)break;NG.pend.shift();try{ngApply(S,now);}catch(e){}}
  if(!NG.on||!NG.cli)return;
  var gap=Date.now()-(NG.rx||Date.now());
  if(!rm||gap>40000){ngStop();netMsg='';menu();netToast(rm?'📡 החיבור למארח נותק.':'📡 החיבור לחדר נותק.');return;}
@@ -7767,10 +7793,10 @@ function ngCliUpdate(dt){
  try{ps.forEach(function(p){p.inBush=p.hp>0&&!!inBush(p);});}catch(e){}
  try{uiBtns(me);var cc=Math.ceil(Math.max(0,me.spcd||0));if(cc!==spShown){spShown=cc;if(cc>0)spBtn.textContent=cc;else spBtn.innerHTML=ICO.boom;spBtn.classList.toggle('cool',cc>0);}}catch(e){}
  if(now>=NG.iT&&rm&&me){var rel=rm.relayed&&rm.relayed();NG.iT=now+(rel?120:45);
-  try{rm.send({t:'in',q:++NG.sq,ct:Math.round(performance.now()),x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,fx:Math.round(me.fx*100)/100,fy:Math.round(me.fy*100)/100,d:me.dir,w:Math.round(me.walk*10)/10,tp:me.tpA|0,sid:NG.mySid|0,ah:NG.ah?1:0,ac:NG.ac,sc:NG.sc,uc:NG.uc,gc:NG.gc,ax:Math.round((me.ax||0)*100)/100,ap:Math.round((me.aimP==null?1:me.aimP)*100)/100,ay:Math.round((me.ay||0)*100)/100,ao:NG.aoA||0,ms:me.manS?1:0,sp:me.manS&&me.supP!=null?Math.round(me.supP*100)/100:null,sa:me.spA||null},true);}catch(e){}
+  try{rm.send({t:'in',k:NG.k|0,q:++NG.sq,ct:Math.round(performance.now()),x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,fx:Math.round(me.fx*100)/100,fy:Math.round(me.fy*100)/100,d:me.dir,w:Math.round(me.walk*10)/10,tp:me.tpA|0,sid:NG.mySid|0,ah:NG.ah?1:0,ac:NG.ac,sc:NG.sc,uc:NG.uc,gc:NG.gc,ax:Math.round((me.ax||0)*100)/100,ap:Math.round((me.aimP==null?1:me.aimP)*100)/100,ay:Math.round((me.ay||0)*100)/100,ao:NG.aoA||0,ms:me.manS?1:0,sp:me.manS&&me.supP!=null?Math.round(me.supP*100)/100:null,sa:me.spA||null},true);}catch(e){}
   me.manS=false;}
  ngWaitUI();}
-function ngCliIdle(){if(!NG.on||!NG.cli||!rm||!ps[0])return;var me=ps[0];try{rm.send({t:'in',q:++NG.sq,ct:Math.round(performance.now()),x:me.x,y:me.y,fx:me.fx,fy:me.fy,d:me.dir,w:0,tp:me.tpA|0,sid:NG.mySid|0,ah:0,ac:NG.ac,sc:NG.sc,uc:NG.uc,gc:NG.gc,ao:0});}catch(e){}}
+function ngCliIdle(){if(!NG.on||!NG.cli||!rm||!ps[0])return;var me=ps[0];try{rm.send({t:'in',k:NG.k|0,q:++NG.sq,ct:Math.round(performance.now()),x:me.x,y:me.y,fx:me.fx,fy:me.fy,d:me.dir,w:0,tp:me.tpA|0,sid:NG.mySid|0,ah:0,ac:NG.ac,sc:NG.sc,uc:NG.uc,gc:NG.gc,ao:0});}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(document.hidden)try{ngCliIdle();}catch(e){}});
 function ngWaitUI(){var t=(NG.gap||0)>2500?'📡 מחכה לחיבור עם המארח…':NG.st==='pause'?'⏸ המארח עצר את המשחק…':NG.st==='shop'?'🏪 המארח בוחר שדרוגים לכל הקבוצה…':NG.lost>40?'📡 מחכה לחיבור עם המארח…':'';var w=document.getElementById('ngWait');
  if(!t){if(w)w.remove();return;}if(!w){w=document.createElement('div');w.id='ngWait';document.body.appendChild(w);}if(w.textContent!==t)w.textContent=t;}
@@ -9521,6 +9547,7 @@ var AQ={n:0,s:0};
 function aq(ms){if(state!=='play'){AQ.n=0;AQ.s=0;return;}AQ.n++;AQ.s+=ms;if(AQ.n>=90){var avg=AQ.s/AQ.n;AQ.n=0;AQ.s=0;if(avg>26&&dpr>1){dpr=Math.max(1,dpr-1);cv.width=VW*dpr;cv.height=VH*dpr;bg.width=W*dpr;bg.height=H*dpr;try{paintBg(WORLDS[WI]||WORLDS[0]);}catch(e){}}}}
 function loop(t){
  var raw=t-last,dt=Math.max(0,Math.min(raw/1000||0,(NG.on||rm)?.05:.1));last=t;   /* online keeps the old 0.05 cap (room timing); offline a slow phone still plays at real speed */try{if(raw>0&&raw<1000)aq(raw);}catch(e){}
+ if(NG.on)HSTOP=0;   /* online: one player's hit must not freeze the world of the others */
  if(HSTOP>0){HSTOP-=dt;dt*=.12;}else if(SLOWT>0&&state==='play'&&!(NG.on||rm))dt*=.35;
  /* slow phone: the game still runs at real speed, in small steps (no tunnelling, same physics as 60 fps) */
  if(MS)try{msTick(Math.min(raw/1000||0,.1));}catch(e){msEnd();}

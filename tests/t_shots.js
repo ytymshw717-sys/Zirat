@@ -1,4 +1,4 @@
-// v142: hit flash is short and never white-out, every hero's shot has a body/tail/shadow, star pops are cleaned up. node tests/t_shots.js
+// v143: hit flash is short and never white-out, every hero's shot has a body/tail/shadow, star pops are cleaned up. node tests/t_shots.js
 const {chromium}=require('playwright'),path=require('path');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++;};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),c=await b.newContext({viewport:{width:640,height:300},hasTouch:true,isMobile:true}),p=await c.newPage(),errs=[];
 p.on('pageerror',e=>errs.push(String(e).slice(0,200)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push(m.text().slice(0,200));});
