@@ -1685,6 +1685,54 @@ function hnMat(H){var m=new THREE.MeshToonMaterial({color:'#ffffff',gradientMap:
  m.onBeforeCompile=function(sh){for(var k in U)sh.uniforms[k]=U[k];sh.vertexShader=HN_V+sh.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=hnB(normal,0.);').replace('#include <begin_vertex>','vec3 transformed=hnB(position,1.);vHk=hk.x;');
   sh.fragmentShader='uniform vec3 hC;uniform vec3 hF;uniform vec3 hK;varying float vHk;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=vHk>1.5?hK:mix(hC,hF,smoothstep(.45,.55,vHk));');rimHook(sh);};
  m.customProgramCacheKey=function(){return 'hand150';};return m;}
+/* ===== v151 grid body: every free arm is measured slice by slice (width from the front, depth from the side), the corners of the slices are joined into one clean tube,
+   and the painting is projected back on it. Straight rings at the elbow bend without stretching, and nothing is left of the old sculpted hand =====
+   GRB[hero]: arm [from, to] along the limb (0 = shoulder, 1 = elbow, 2 = wrist), which arms. A leg:[from,to] also works, but it measured worse than the sculpted leg, so nobody uses it.
+   Heroes 1, 3, 8, 19 measured no better with it and keep the sculpted arm */
+var GRB={0:{arm:[.42,1.93],l:1,r:1},4:{arm:[.45,1.9],l:1},5:{arm:[.45,1.9],l:1},6:{arm:[.45,1.9],l:1},7:{arm:[.45,1.9],l:1},9:{arm:[.45,1.9],l:1,r:1},15:{arm:[.45,1.85],l:1}};
+function nrLoft(g,N,h){var T=GRB[h];if(!T||window.__LOFT===0||g.userData.loft)return;g.userData.loft={};
+ var P=g.attributes.position,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,X=g.index.array,n=P.count,nm=['position','normal','pcol','pvis','lvW'].filter(function(k){return g.attributes[k];}),A={},SI=Array.prototype.slice.call(I),SW=Array.prototype.slice.call(W),kill=new Uint8Array(n),add=[],V3=THREE.Vector3;
+ nm.forEach(function(k){A[k]=Array.prototype.slice.call(g.attributes[k].array);});
+ function v3(a){return new V3(a[0],a[1],a[2]);}
+ function limb(js,bones,ends,rng,up,arm,sd){
+  var a=v3(js[0]),b=v3(js[1]),c=v3(js[2]),L1=a.distanceTo(b),L2=b.distanceTo(c),d1=b.clone().sub(a).divideScalar(L1),d2=c.clone().sub(b).divideScalar(L2),i,j,k,q;
+  function at(s){return s<=L1?a.clone().addScaledVector(d1,s):b.clone().addScaledVector(d2,s-L1);}
+  function dir(s){var m=mstep(L1-.07,L1+.07,s);return d1.clone().multiplyScalar(1-m).addScaledVector(d2,m).normalize();}
+  var lw=new Float32Array(n);for(i=0;i<n;i++)for(k=0;k<4;k++)if(bones.indexOf(I[i*4+k])>=0||ends.indexOf(I[i*4+k])>=0)lw[i]+=W[i*4+k];
+  /* where along the limb is each point */
+  var pr=new Float32Array(n),t=new V3();for(i=0;i<n;i++){t.fromBufferAttribute(P,i);var u=t.clone().sub(b).dot(d1),w=t.clone().sub(b).dot(d2),hf=d1.clone().add(d2).dot(t.clone().sub(b));pr[i]=hf<0?L1+Math.min(0,u):L1+Math.max(0,w);}
+  var s0=rng[0]*L1,s1=L1+(rng[1]-1)*L2,TR=[];
+  for(i=0;i<X.length;i+=3){var x0=X[i],x1=X[i+1],x2=X[i+2];if(lw[x0]+lw[x1]+lw[x2]>1.2&&Math.max(pr[x0],pr[x1],pr[x2])>s0-.1)TR.push(x0,x1,x2);}
+  var e1=new V3(),e2=new V3(),pv=new V3(),tv=new V3(),qv=new V3(),A0=new V3(),A1=new V3(),A2=new V3();
+  function ray(o,d,mx){var best=-1,H=null;for(var i=0;i<TR.length;i+=3){A0.fromBufferAttribute(P,TR[i]);A1.fromBufferAttribute(P,TR[i+1]);A2.fromBufferAttribute(P,TR[i+2]);e1.subVectors(A1,A0);e2.subVectors(A2,A0);pv.crossVectors(d,e2);var dt=e1.dot(pv);if(Math.abs(dt)<1e-9)continue;tv.subVectors(o,A0);var u=tv.dot(pv)/dt;if(u<-.001||u>1.001)continue;qv.crossVectors(tv,e1);var v=d.dot(qv)/dt;if(v<-.001||u+v>1.001)continue;var r=e2.dot(qv)/dt;if(r>.005&&r<mx&&r>best){best=r;H=[TR[i],TR[i+1],TR[i+2],1-u-v,u,v];}}return H?{r:best,h:H}:null;}
+  var RN=Math.max(6,Math.round((s1-s0)/.026)),SG=22,rings=[],fr=new V3(0,0,1);
+  for(j=0;j<=RN;j++){var s=s0+(s1-s0)*j/RN,D=dir(s),Z=fr.clone().addScaledVector(D,-fr.dot(D)).normalize(),Y=new V3().crossVectors(D,Z),o=at(s),hit=[],mx=arm?.24:.32;
+   /* width from the front, depth from the side: centre the slice, then read its corners */
+   for(q=0;q<3;q++){var ex=[Y,Z].map(function(ax){var p=ray(o,ax,mx),m=ray(o,ax.clone().negate(),mx);return p&&m?(p.r-m.r)/2:0;});o.addScaledVector(Y,Math.max(-.05,Math.min(.05,ex[0]))).addScaledVector(Z,Math.max(-.05,Math.min(.05,ex[1])));}
+   for(k=0;k<SG;k++){var an=k/SG*6.28319;hit.push(ray(o,Y.clone().multiplyScalar(Math.cos(an)).addScaledVector(Z,Math.sin(an)),mx));}
+   rings.push({s:s,o:o,Y:Y,Z:Z,h:hit});}
+  /* holes and spikes: take the middle of the neighbours */
+  rings.forEach(function(R,j){for(k=0;k<SG;k++){var nb=[];[[0,-1],[0,1],[-1,0],[1,0],[0,-2],[0,2]].forEach(function(e){var Q=rings[j+e[0]];if(Q){var q=Q.h[(k+e[1]+SG)%SG];if(q)nb.push(q.r);}});nb.sort(function(x,y){return x-y;});var md=nb.length?nb[nb.length>>1]:.08,H=R.h[k];R[k]=!H?md:Math.max(md*.86,Math.min(md*1.16,H.r));}});
+  var base=A.position.length/3,p0=new V3();
+  rings.forEach(function(R,j){for(k=0;k<SG;k++){var an=k/SG*6.28319,r=R[k]*(j===0?.975:j===1?.995:1);p0.copy(R.o).addScaledVector(R.Y,Math.cos(an)*r).addScaledVector(R.Z,Math.sin(an)*r);var H=R.h[k];if(!H)for(var z=1;z<SG&&!H;z++)H=R.h[(k+z)%SG]||R.h[(k-z+SG)%SG];
+    A.position.push(p0.x,p0.y,p0.z);nm.forEach(function(nn){if(nn==='position')return;var it=g.attributes[nn].itemSize,ar=g.attributes[nn].array;for(var c2=0;c2<it;c2++)A[nn].push(nn==='lvW'||!H?0:ar[H.h[0]*it+c2]*H.h[3]+ar[H.h[1]*it+c2]*H.h[4]+ar[H.h[2]*it+c2]*H.h[5]);});
+    /* bones: the seam copies the body, further down it is only this limb, half and half exactly at the joint */
+    var w={},f=mstep(s0,s0+(arm?.22:.09),R.s),e=mstep(L1-(arm?.16:.075),L1+(arm?.16:.075),R.s),en=arm?0:mstep(s1-.2,s1,R.s);w[bones[0]]=f*(1-e);w[bones[1]]=f*e*(1-en);
+    if(en>0)w[ends[0]]=en;if(f<1&&H)for(c=0;c<3;c++)for(var m=0;m<4;m++){var bi=I[H.h[c]*4+m];w[bi]=(w[bi]||0)+W[H.h[c]*4+m]*H.h[3+c]*(1-f);}
+    var ks=Object.keys(w).sort(function(x,y){return w[y]-w[x];}).slice(0,4),tt=0;ks.forEach(function(b){tt+=w[b];});for(m=0;m<4;m++){SI.push(ks[m]!=null?+ks[m]:0);SW.push(ks[m]!=null?w[ks[m]]/(tt||1):0);}}});
+  for(j=0;j<RN;j++)for(k=0;k<SG;k++){var p=base+j*SG+k,p1=base+j*SG+(k+1)%SG;add.push(p,p+SG,p1,p1,p+SG,p1+SG);}
+  /* the old surface under the tube goes; past the wrist everything goes */
+  for(i=0;i<n;i++)if(lw[i]>.5&&pr[i]>s0+(arm?.06:.034)&&(arm||pr[i]<s1-.012))kill[i]=1;
+  if(!arm)for(i=0;i<n;i++)if(lw[i]>.5&&!kill[i]&&pr[i]>=s1-.02){SI[i*4]=ends[0];SW[i*4]=1;for(k=1;k<4;k++)SW[i*4+k]=0;}
+  if(arm){var RL=rings[RN],cn=A.position.length/3;p0.copy(RL.o);A.position.push(p0.x,p0.y,p0.z);nm.forEach(function(nn){if(nn==='position')return;var it=g.attributes[nn].itemSize;for(var c2=0;c2<it;c2++)A[nn].push(A[nn][(base+RN*SG)*it+c2]);});SI.push(bones[1],0,0,0);SW.push(1,0,0,0);for(k=0;k<SG;k++)add.push(base+RN*SG+k,cn,base+RN*SG+(k+1)%SG);
+   var rm=0;for(k=0;k<SG;k++)rm+=RL[k]/SG;g.userData.loft[sd]={o:RL.o.toArray(),d:d2.toArray(),r:rm};}
+  return [base,RN,SG];}
+ var tb=[];
+ [0,1].forEach(function(s){if(s?T.r:T.l)tb.push(limb([N.sho[s],N.elb[s],N.wri[s]],[7+s*2,8+s*2],[14+s,16+s],T.arm,0,1,s));if(T.leg)tb.push(limb([N.hip[s],N.kne[s],N.ank[s]],[3+s*2,4+s*2],[11+s],T.leg,0,0,s));});
+ var ix=[];for(var i=0;i<X.length;i+=3)if(!(kill[X[i]]||kill[X[i+1]]||kill[X[i+2]]))ix.push(X[i],X[i+1],X[i+2]);var keep=ix.length;ix=ix.concat(add);
+ nm.forEach(function(k){var it=g.attributes[k].itemSize;g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(A[k]),it));});g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Float32Array(SW),4));g.setIndex(ix);
+ /* normals of the tubes come from their own faces */
+ var q=g.clone();q.setIndex(add);q.deleteAttribute('normal');q.computeVertexNormals();var qn=q.attributes.normal.array,gn=g.attributes.normal.array;for(i=n*3;i<gn.length;i++)gn[i]=qn[i];g.attributes.normal.needsUpdate=true;}
 /* the old sculpted hand shrinks into the cuff of the new one */
 function hnHide(g,N,h){var H=HND[h];if(!H||window.__HND===0)return;var P=g.attributes.position=g.attributes.position.clone(),I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,i,c,s;
  for(i=0;i<P.count;i++)for(s=0;s<2;s++){if(!(s?H.r:H.l))continue;var w=0;for(c=0;c<4;c++)if(I[i*4+c]===14+s||I[i*4+c]===16+s)w+=W[i*4+c];if(w<.3)continue;
@@ -1693,7 +1741,7 @@ function hnHide(g,N,h){var H=HND[h];if(!H||window.__HND===0)return;var P=g.attri
  P.needsUpdate=true;}
 function hnAdd(V,h,D){var H=HND[h],R=V.nr;if(!H||!R||window.__HND===0)return;R.hand=[null,null];R.ho=H.o||.92;R.hw=h;[0,1].forEach(function(s){if(!(s?H.r:H.l))return;var a=R.N.wri[s],b=R.N.knu[s],Y=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),Z=new THREE.Vector3(0,0,1).addScaledVector(Y,-Y.z);if(Z.lengthSq()<.2)Z.set(0,1,0).addScaledVector(Y,-Y.y);Z.normalize();var X=new THREE.Vector3().crossVectors(Y,Z),q={c:H.c,f:H.f,k:D&&(D.skn||0)>0&&D.c?D.c:H.k};
   if(D&&(D.skn||0)>0){q.c=D.b;if(H.f===H.c)q.f=D.b;}
-  var m=hnMat(q),o=new THREE.Mesh(hnGeo(),m);o.matrixAutoUpdate=true;o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));o.position.copy(Y).multiplyScalar(.025*H.s);o.scale.setScalar(H.s*1.12);o.castShadow=true;o.userData.acc=1;m.userData.U.uH.value.set(.3,s?1:-1);R.hnd[s].add(o);R.hand[s]=m.userData.U.uH.value;V.mats.splice(V.mats.length-1,0,m);});}
+  var m=hnMat(q),o=new THREE.Mesh(hnGeo(),m);o.matrixAutoUpdate=true;o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));o.position.copy(Y).multiplyScalar(.025*H.s);var lf=V.glb.geometry.userData.loft;if(lf&&lf[s])o.position.set(lf[s].o[0]-a[0],lf[s].o[1]-a[1],lf[s].o[2]-a[2]).addScaledVector(Y,.004*H.s);o.scale.setScalar(H.s*1.12);o.castShadow=true;o.userData.acc=1;m.userData.U.uH.value.set(.3,s?1:-1);R.hnd[s].add(o);R.hand[s]=m.userData.U.uH.value;V.mats.splice(V.mats.length-1,0,m);});}
 /* the new skeleton has its own copy of the skin weights; portraits and the duel mode keep the old one. NRW is raised only while a battle or stage hero is built */
 var NRW=0;function nrBase(id,h){var tw=TW[h],k=(tw?'tw'+h:id)+'nr';if(!tw&&h!==id&&HND[h])k+=h;if(!GLBG[k]){var g=tw?twGeo(id,h):glbGeo(id),c=new THREE.BufferGeometry();for(var a in g.attributes)c.setAttribute(a,a==='skinIndex'||a==='skinWeight'?g.attributes[a].clone():g.attributes[a]);c.setIndex(g.index);c.boundingSphere=g.boundingSphere;c.boundingBox=g.boundingBox;c.userData={ft:g.userData.ft};GLBG[k]=c;}return GLBG[k];}
 function nrSet(V,N){function G(){return new THREE.Group();}function rel(o,a,b){o.position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}var Z=[0,0,0],R={N:N,chs:G(),hnd:[G(),G()],fng:[G(),G()]};
@@ -2095,7 +2143,7 @@ function glbHero(V,T,id0,ch){
  V.foot=V.knee&&V.knee[0]&&V.knee[1]?V.knee.map(function(k){var f=new THREE.Group();f.position.set(0,-J.knee[1]*.68,J.knee[2]*0);k.add(f);return f;}):null;if(V.foot)glbFeet(G,J.knee[1]*.32);
  if(J.hdR)V.wp.position.set(J.hdR[0]-J.elR[0],J.hdR[1]-J.elR[1],J.hdR[2]-J.elR[2]+.04);else V.wp.position.set(J.hd[0]-J.el[0],J.hd[1]-J.el[1],J.hd[2]-J.el[2]+.04);
  if(mt.userData.live){lvGeo(G,LIVE[id]);V.live={U:mt.userData.live,L:LIVE[id]};V.glbJ=J.nk;}
- var nb=[];if(NR&&V.foot){if(!G.userData.nr){nrGeo(G,NR);hnHide(G,NR,id0);}nb=nrSet(V,NR);V.glbJ=NR.nek;}
+ var nb=[];if(NR&&V.foot){if(!G.userData.nr){nrGeo(G,NR);nrLoft(G,NR,id0);if(!G.userData.loft)hnHide(G,NR,id0);}nb=nrSet(V,NR);V.glbJ=NR.nek;}
  var sm=new THREE.SkinnedMesh(G,mt);sm.castShadow=true;sm.frustumCulled=false;sm.userData.glb=1;V.g.add(sm);
  V.g.updateMatrixWorld(true);
  sm.bind(new THREE.Skeleton([V.body,V.torso,V.head,V.legs[0],V.knee[0],V.legs[1],V.knee[1],V.arms[0],V.fore[0],V.arms[1],V.fore[1]].concat(V.foot||[],nb)));
@@ -8119,7 +8167,7 @@ var NetP=(function(){
 
 var room=null,rm=null,ocode='',opeers=[],lastPres=0,hostNext=false,netMsg='',joinBusy=false;
 /* GAME_URL: the game's own web address (outside Claude). Fill it in after publishing the file, e.g. 'https://NAME.github.io/zirat/' */
-var NETVER='150',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
+var NETVER='151',ART_URL='https://claude.ai/artifact/RyUPgXnkbWpaE4QZ2ZSzvQ',GAME_URL='https://ytymshw717-sys.github.io/Zirat/',pendRoom=null,badLink=false,hostAuto=false;window.__NETVER=NETVER;
 try{var hm=/^#room-([a-z0-9]{3,20})$/i.exec(location.hash||'');if(hm)pendRoom=hm[1].toLowerCase();else if(/^#room/i.test(location.hash||''))badLink=true;else if(location.hash==='#host')hostAuto=true;}catch(e){}
 function viaSite(){return inClaude()&&!!GAME_URL;}
 function siteA(u,t){return "<a href='"+u+"' target='_blank' rel='noopener' style='color:#fde047;font-weight:900;word-break:break-all'>"+t+"</a>";}
