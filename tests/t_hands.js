@@ -1,0 +1,18 @@
+// v150: new hands (fingers that close), skin that does not stretch like rubber, Kap and Boom with bodies of their own. node tests/t_hands.js
+const {chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path');let bad=0,n=0;
+(async()=>{const f=path.resolve(__dirname,'..','index.html'),t=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'zfid-')),'i.html');fs.writeFileSync(t,fs.readFileSync(f,'utf8').replace('r3dbg:function(){return R3;}','r3dbg:function(){return R3;},_h:r3hero,_p:r3pose'));
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:640,height:360}});
+await p.addInitScript(()=>{window.__noIntro=1;localStorage.setItem('heroes_arena_save',JSON.stringify({best:9,gold:100,owned:[...Array(20).keys()],lv:{},stars:{},tr:{},cl:{},dm:30,sk:{},so:{},ui:{s:[0],m:'survive',mp:0,d:1}}));});
+await p.goto('file://'+t);await p.waitForTimeout(2500);p.on('pageerror',e=>{bad++;console.log('FAIL pageerror',String(e).slice(0,200));});for(const a of ['legal','menu','cat:md','sm:survive','play']){await p.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');e&&e.click();},a);await p.waitForTimeout(350);}
+await p.waitForFunction(()=>window.__arena().state==='play'&&G3.r3dbg()&&G3.r3dbg().sc,null,{timeout:60000});
+const ok=(c,m)=>{n++;if(!c)bad++;console.log((c?'  PASS ':'  FAIL ')+m);};const HANDS={0:3,1:1,3:1,4:1,5:1,6:1,7:1,8:3,9:3,15:1,19:1},LIM=150,cnt={};
+for(const h of [0,1,2,3,4,5,6,7,8,9,10,15,19]){const r=await p.evaluate(h=>{const ch=Object.assign({},window.__arena().CH[h]);ch.idx=h;ch.skn=0;let T=3000;const pl={x:200,y:200,r:14,ch,fx:0,fy:1,dir:1,walk:0,hp:100,mhp:100,i:9,atk:0,shN:0,sup:0,flash:0},e=G3._h({t:'y'+h},ch),v=e.v,R=v.nr;G3.r3dbg().sc.add(e.g);let sm=null;v.g.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o;});
+ const g=sm.geometry,I=g.index,P=g.attributes.position,V=new THREE.Vector3(),E=[],seen=new Set();let nan=0;for(const a of ['position','normal','skinWeight'])for(const x of g.attributes[a].array)if(x!==x)nan++;
+ for(let t=0;t<I.count;t+=3)for(let k=0;k<3;k++){const a=I.getX(t+k),b=I.getX(t+(k+1)%3),q=a<b?a*1e5+b:b*1e5+a;if(seen.has(q))continue;seen.add(q);const l=Math.hypot(P.getX(a)-P.getX(b),P.getY(a)-P.getY(b),P.getZ(a)-P.getZ(b));if(l>.008)E.push([a,b,l]);}
+ const rub=()=>{const W=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){V.fromBufferAttribute(P,i);sm.boneTransform(i,V);W[i*3]=V.x;W[i*3+1]=V.y;W[i*3+2]=V.z;}let c=0;for(const [a,b,l] of E){const r=Math.hypot(W[a*3]-W[b*3],W[a*3+1]-W[b*3+1],W[a*3+2]-W[b*3+2]);if(r/l>2.2&&r-l>.05)c++;}return c;};
+ const C=[9,-9];let worst=0;const st=(k,run)=>{for(let i=0;i<k;i++){T+=1/60;if(run){pl.y+=ch.sp/60;pl.walk+=.1;}pl.atk=Math.max(0,pl.atk-1/60);G3._p(e,pl,T,false);if(R.hand)R.hand.forEach(q=>{if(q){C[0]=Math.min(C[0],q.x);C[1]=Math.max(C[1],q.x);}});}e.g.updateMatrixWorld(true);};
+ st(40);worst=rub();for(let i=0;i<4;i++){st(9,1);worst=Math.max(worst,rub());}st(30);pl.atk=.15;pl.shN++;for(let i=0;i<4;i++){st(5);worst=Math.max(worst,rub());}
+ e.g.parent.remove(e.g);return {hd:R.hand?(R.hand[0]?1:0)+(R.hand[1]?2:0):0,c:C,worst,nan,tri:I.count/3};},h);cnt[h]=r.tri;
+ ok(r.hd===(HANDS[h]||0),'hero '+h+' has its new hands');if(HANDS[h])ok(r.c[1]-r.c[0]>.08,'hero '+h+' fingers move '+r.c.map(x=>x.toFixed(2)));ok(r.nan===0,'hero '+h+' clean geometry');ok(r.worst<LIM,'hero '+h+' rubber edges '+r.worst+' < '+LIM);}
+ok(cnt[3]!==cnt[19]&&cnt[8]!==cnt[15],'Kap and Boom have their own bodies');
+console.log((bad?'FAIL ':'PASS ')+(n-bad)+'/'+n);await b.close();process.exit(bad?1:0);})();
