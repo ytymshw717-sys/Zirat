@@ -1,7 +1,7 @@
 // v153: smooth motion. Every hero with the new body plays start / turn / shots / shots while running / aiming / hit / knock-out at 60 fps:
 // no knee, elbow, hand or hip may jump in one frame; a held weapon stays above the ground; the camera follows the frame clock; a hit never makes the run stumble. node tests/t_smooth.js   (HB=0,1 = only these)
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),os=require('os');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++;};
-const HS=(process.env.HB||'0,1,2,3,4,5,6,7,8,9,10,12,13,15,16,17,19').split(',').map(Number),SRC=process.env.SRC||path.resolve(__dirname,'..','index.html');
+const HS=(process.env.HB||'0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19').split(',').map(Number),SRC=process.env.SRC||path.resolve(__dirname,'..','index.html');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'zsm-')),'i.html');fs.writeFileSync(tmp,fs.readFileSync(SRC,'utf8').replace('r3dbg:function(){return R3;}','r3dbg:function(){return R3;},_h:r3hero,_p:r3pose').replace('if(HSTOP>0){','if(window.__hs){HSTOP=window.__hs;window.__hs=0;}if(HSTOP>0){'));
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const open=async clock=>{const p=await b.newPage({viewport:{width:480,height:270}});p.errs=[];p.on('pageerror',e=>p.errs.push(String(e.stack).slice(0,300)));
